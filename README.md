@@ -1,2 +1,2 @@
 # virtualRing
-R package for tree-ring simulation using the Vaganov-Shashkin and RINGS3 model
+R package for tree-ring simulation using the Vaganov-Shashkin and RINGS3 model.
