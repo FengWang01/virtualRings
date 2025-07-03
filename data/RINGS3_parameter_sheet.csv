@@ -1,0 +1,30 @@
+parameter,lower_bnd,upper_bnd,default_value,data_type,note
+r0,0.01,0.25,0.05705,decimal,Cell radial growth rate at T0 (283.15K).
+kb,8.62E-05,8.62E-05,8.62E-05,decimal,Boltzmann constant. DO NOT CHANGE.
+Ea,0.1,2,0.3736,decimal,"Effective activation energy for cell enlargement, calibrated."
+Eaw,0.5,10,1.425,decimal,"Effective activation energy for cell wall thickening, calibrated."
+tf,273.15,273.15,273.15,decimal,Freezing temperature (K).
+res,2000,10000,4359,integer,Resistance to carbohydrate flux between cells (day ml-1).
+m0,4,100,19.4,decimal,"Wall growth constant (mg ml-1 day-1), calibrated."
+Km,0.1,20,5.1,decimal,"Effective Michaelis constant for wall building (mg ml-1), calibrated."
+dd_a,1,50,15,decimal,Asymptote for calculation of heat sum on the day of cambial release.
+mu_b,7,15,8.8,decimal,"Mean cell birth size (radial length, um). DO NOT set this value to small - far from reality."
+f_phloem,0.315,0.315,0.315,decimal,Probability of initial dividing to phloem mother (should not be greater than 1).
+ttl,40,70,50.1,decimal,Cell tangential length (um; should not be greater than 100).
+t_pw,0.8,0.8,0.8,decimal,Primary cell wall thickness (um).
+pz_a,-100,-10,-50.86372,decimal,Proliferation zone intercept (um).
+pz_b,1,15,7.466117,decimal,Proliferation zone slope (um hr-1).
+ez_a,-1000,-10,-743.5649,decimal,Enlargement-only zone intercept (DOY ³ 185; um).
+ez_a0,1257,1257,1257,decimal,Enlargement-only zone intercept (DOY < 185; um).
+ez_b,1,100,51.72611,decimal,Enlargement-only zone slope (DOY ³ 185; um hr-1)
+ez_b0,-5.01,-5.01,-5.01,decimal,Enlargement-only zone slope (DOY < 185; um hr-1)
+tz_a,-1000,-10,-427.3073,decimal,Wall-thickening zone intercept (um).
+tz_b,0.1,100,68.81009,decimal,Wall-thickening zone slope (um).
+sigma_a,0.105,0.105,0.105,decimal,Standard deviation of division asymmetry.
+sigma,0.227,0.227,0.227,decimal,Standard deviation of birth size.
+fd,0.48,0.48,0.48,decimal,Mode of cell size regulation.
+gasym,0.43,0.43,0.43,decimal,Size growth dependence on division asymmetry.
+tal,2680,2680,2680,decimal,Cell axial length (um).
+rho_w,1430,1430,1430,decimal,Secondary cellwall density (g/cm3).
+rho_pw,1540,1540,1540,decimal,Primary cellwall density (g/cm3).
+Cbase,20,200,95.05,decimal,Phloem carbohydrate concentration (mg ml-1).
