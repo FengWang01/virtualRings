@@ -30,7 +30,7 @@
 #' @examples
 
 vsm2rings3_growth_rate <- function(Temp, vsm_out, rings3_gr_param, method = "nonlinear",
-                                   total_rate = TRUE, make_plot = FALSE){ 
+                                   make_plot = FALSE){ 
 
   # Error checks
   if(class(vsm_out) != "vsm_out"){
