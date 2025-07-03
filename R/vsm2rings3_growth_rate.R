@@ -324,8 +324,8 @@ vsm2rings3_growth_rate <- function(Temp, vsm_out, rings3_gr_param, method = "non
         ggplot2::geom_line(linewidth = 1, show.legend = T) +
         ggplot2::geom_ribbon(ggplot2::aes(ymin = P5, ymax = P95, fill = type),  
                              alpha = 0.2, linewidth = 0.2, show.legend = T) + 
-        ggplot2::scale_colour_manual(values = c('gray50', '#e41a1c', 'royalblue3')) + 
-        ggplot2::scale_fill_manual(values = c('gray50', '#e41a1c', 'royalblue3')) + 
+        ggplot2::scale_colour_manual(values = c('gray50', 'royalblue3', '#e41a1c')) + 
+        ggplot2::scale_fill_manual(values = c('gray50', 'royalblue3', '#e41a1c')) + 
         ggplot2::ylab('Calibrate wall growth rate') +
         ggplot2::theme_bw() + 
         ggplot2::theme(aspect.ratio = 1, plot.title = ggplot2::element_text(size = 9, face = "bold"),
