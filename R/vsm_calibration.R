@@ -235,7 +235,7 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
   }
   
   if(length(out$model_out) == 0){
-    stop("Increase number of maxiter for cmaes.")
+    stop("Increase number of interations.")
   }else{
     ## Re-organize output
     # Best parameter

@@ -262,7 +262,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
   }
   
   if (length(out$model_out) == 0) {
-    stop("Increase number of maxiter for cmaes.")
+    stop("Increase number of iterations.")
   } else {
     ## Re-organize output
     # Best parameter
