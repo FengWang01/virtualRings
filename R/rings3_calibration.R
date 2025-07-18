@@ -189,7 +189,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
     out <- cali_output[c("model_out", "runtime")]
     out$cali_method <- "cmaes"
 
-    cat(length(out$model_out), " best simulations returned.")
+    message(paste0(length(out$model_out), " best simulations returned."))
   } else if (method == "boot") {
     # Must be parameter input for cmaes algorithm
     if (class(parameters) != "bootstrap_par_input") {
@@ -255,7 +255,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
     out <- (c(res, runtime=round(as.numeric(end_time - start_time, units="secs"),1)))
     out$cali_method <- "bootstrap"
     
-    cat(length(out$model_out), " best simulations returned from a total of ", nboot, " bootstrap runs.")
+    message(paste0(length(out$model_out), " best simulations returned from a total of ", nboot, " bootstrap runs."))
     
   } else {
     stop("Unsupported calibration method. Use 'boot' or 'cmaes'.")

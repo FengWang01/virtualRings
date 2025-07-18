@@ -171,7 +171,7 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
     out <- cali_output[c("model_out", "runtime")]
     out$cali_method <- "cmaes"
 
-    cat(length(out$model_out), " best simulations returned.")
+    message(paste0(length(out$model_out), " best simulations returned."))
   } else if (method == "boot") {
     # Must be parameter input for cmaes algorithm
     if (class(parameters) != "bootstrap_par_input") {
@@ -228,7 +228,7 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
     res <- list(value = best.fit, model_out = best.out)
     out <- (c(res, runtime=round(as.numeric(end_time - start_time, units="secs"),1)))
 
-    cat(length(out$model_out), " best simulations returned from a total of ", nboot, " bootstrap runs.")
+    message(paste0(length(out$model_out), " best simulations returned from a total of ", nboot, " bootstrap runs."))
     
   }else{
     stop("Unsupported calibration method. Use 'boot' or 'cmaes'.")

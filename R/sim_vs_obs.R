@@ -153,7 +153,7 @@ sim_vs_obs <- function(sim, tr_obs, tr_ind = "trw", normalize = TRUE, stat = "r"
   # In this version we use several metrics including Pearson's r, RMSE, and Kling-Gupta Efficiency (kge) to assess model performance
   if (any(is.na(y)) || 
       !all.equal(dim(y), dim(tr_obs)) || 
-      any(table(unlist(y)) >= length(unlist(y)) / 3)){ # if values are identical for more than 1/3 of the length
+      any(table(unlist(y)) >= length(unlist(y)) / 10)){ # if values are identical for more than 1/10 of the length
     return(1e7)  # penalty value
   } else {
     # Normalize data?
