@@ -4,7 +4,7 @@
 #' 
 #' @param x A list of the output for a single VSM run.
 #' @param use Character indicating whether \code{"sday"} (default) or \code{"fday"} is used as the start of cambial activity.
-#'  \code{"sday"} for the VSM simulated start of cambial growth and \code{"fday"} for thermal controlled start day.
+#'  \code{"sday"} for the VSM simulated start day of cambial growth and \code{"fday"} for thermal controlled start day.
 #' 
 #' @return A logical matrix (366 x number of years) of cambial dormancy.
 #' 
