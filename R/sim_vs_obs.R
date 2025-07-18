@@ -8,6 +8,7 @@
 #' standard performance metrics.
 #' If multiple tree-ring parameters are specified in \code{tr_ind}, the function 
 #' returns the average metric value across all parameters.
+#' Statistics will return NA if the simulated values are identical for more than 10% of the series length.
 #'
 #' @details
 #' The available statistical metrics include:
