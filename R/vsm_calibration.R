@@ -169,7 +169,7 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
                                     stat = stat)
 
     out <- cali_output[c("model_out", "runtime")]
-    out$cali_method <- "cmaes"
+    #out$cali_method <- method
 
     message(paste0(length(out$model_out), " best simulations returned."))
   } else if (method == "boot") {
@@ -297,7 +297,7 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
                     tr_ind = tr_ind,
                     startYear = syear,
                     endYear = eyear,
-                    cali_method = out$cali_method,
+                    cali_method = method,
                     cali_stat = stat,
                     runtime = out$runtime
                     )
