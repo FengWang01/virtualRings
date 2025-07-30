@@ -77,16 +77,16 @@ plot_calibration <- function(x, par = NULL) {
     tr_df <- data.frame(scale(x$best_inx[[ind]]))
     tr_df$Year <- x$startYear:x$endYear
     tr_df_long <- reshape2::melt(tr_df, id = "Year")
-    tr_df_long$type <- "Simulation"
+    tr_df_long$type <- "Simulated"
     tr_obs <- tibble(Year = x$startYear:x$endYear, variable = "obs",
                       value = as.numeric(scale(x$tr_obs[,ind])), type = "Observed")
     tr_df_long <- rbind(tr_df_long, tr_obs)
     
     p2 <- ggplot2::ggplot(tr_df_long, ggplot2::aes(Year, value)) +
       ggplot2::geom_line(ggplot2::aes(group = variable, color = type, alpha = type, linewidth = type)) +
-      ggplot2::scale_color_manual(values = c("Simulation" = "#4573b4", "Observed" = "#d73221")) +
-      ggplot2::scale_alpha_manual(values = c("Simulation" = 0.3, "Observed" = 1)) +
-      ggplot2::scale_linewidth_manual(values = c("Simulation" = 0.5, "Observed" = 0.8)) +
+      ggplot2::scale_color_manual(values = c("Simulated" = "#4573b4", "Observed" = "#d73221")) +
+      ggplot2::scale_alpha_manual(values = c("Simulated" = 0.3, "Observed" = 1)) +
+      ggplot2::scale_linewidth_manual(values = c("Simulated" = 0.5, "Observed" = 0.8)) +
       ggplot2::theme_bw() +
       ggplot2::theme(legend.position = "inside",
                      legend.position.inside = c(0.95, 0.05),
