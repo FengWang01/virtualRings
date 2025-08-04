@@ -37,7 +37,7 @@ run_vsm_boot <- function(Temp, Prec, phi, syear, eyear, parameters, return_all =
                  "endDay", "parameters")
   } else {
     res_out <- c("startYear", "endYear", "trw", "trws", "nXylem", "cellCount", "Gr", "GrT", 
-                 "GrW", "GrE", "startDay", "endDay", "parameters")
+                 "GrW", "GrE", "fday", "startDay", "endDay", "parameters")
   }
   nboot <- length(parameters)
 
