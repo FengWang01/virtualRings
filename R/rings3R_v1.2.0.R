@@ -119,7 +119,7 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL, dor
   # M: Wall mass
   # rasym: Dependence of rate of enlargement on relative birth size
   # I: Radial length at division (um)
-  # L: Radial length at birth (um)
+  # L: Radial length (um)
   # D: Distance of each cell center from phloem on DOY=1 (um)
   M <- rasym <- I <- L <- D <- matrix(NA, nrow = nfi, ncol = ncells_max)
   
@@ -511,8 +511,9 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL, dor
       
       # Recalculate cell positions
       D <- rings3_dist(D, L, nfi, f_phloem, pz, ncells)
+
     }
-  
+
     #################################
     # End of year error catching
     if (max(D) < pz) {
@@ -535,12 +536,17 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL, dor
     #}
     
     # In this R version we first exclude cambial cells before calculating TRW.
-    # To be verified by A. Friend.
+    # A. Friend. suggested using the equation: D[ncells[fi]] + L[ncells[nfi]]/2 -pz to determine the 
+    # total width of each ring.
+    # My inclination is that pz width may not always match with the summation of cell radial size within the cambial zone.
+    # So in this version, we first determine whether is cell is the cambial or xylem cell.
+    # Then, we calculate the sum of radial size for xylem cells.
+    
     for (fi in 1:nfi) {
       last_pz_cell <- max(which(D[fi, ] <= pz))
       trw[cyear] <- trw[cyear] + sum(L[fi, (last_pz_cell+1):ncells[fi]])
     }
-    
+
     ## This is the original code...
     # Work up profile as sum across files of 1um length
     #tM_mean <- 0
@@ -620,7 +626,7 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL, dor
   }
   
   #################################
-  ## Export Outpu
+  ## Export Output
   mxd[is.infinite(mxd)] <- NA
   mnd[is.infinite(mnd)] <- NA
   meanden[is.infinite(meanden)] <- NA
