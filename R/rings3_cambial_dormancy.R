@@ -11,13 +11,13 @@
 #' \deqn{dd_{req} = dd_a + 4401.8 * exp(-0.042 * cd)}
 #' @keywords internal
 
-rings3_calc_dormancy <- function(Temp, tfc, dd_a, eday = 231) {
+rings3_calc_dormancy <- function(Temp, tfc, dd_a, eday = 231, syear) {
   n_years <- ncol(Temp)
   dorm_m <- matrix(TRUE, 366, n_years)
   
   for (cyear in 1:n_years) {
     cd = dd <- 0
-    ndays <- if (lubridate::leap_year(cyear)) {366} else {365}
+    ndays <- if (lubridate::leap_year(cyear + syear - 1)) {366} else {365}
     temp_year <- Temp[1:ndays, cyear]
     for (kday in 1:ndays) {
       tC <- temp_year[kday]
