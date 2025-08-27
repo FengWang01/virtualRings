@@ -54,7 +54,7 @@ day_length <- function(phi, method = 'rings3'){
     
     if(method == "vsm"){
       # dtsi: Daily total solar insolation = ha*sin(latr)*sin(sd) + cos(latr)*cos(sd)*sin(ha)
-      # Note: Solar constant of 1361 W/m2 is not used here, because we calcualte normalized day length
+      # Note: Solar constant of 1361 W/m2 is not used here, because we calculate normalized day length
       dtsi[1:t, wcolumn] <- (ha[1:t, wcolumn] * sin(latr) * sin(sd[1:t, wcolumn])) +
         (cos(latr) * cos(sd[1:t, wcolumn]) * sin(ha[1:t, wcolumn]))
       
