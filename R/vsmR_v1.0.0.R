@@ -129,7 +129,7 @@ vsmR <- function(Temp, Prec, phi, syear, eyear, parameters) {
   for (cyear in 1:length(iyear)) { 
     #cyear <- 7
     #cat("Modeling", iyear[cyear], "...", "\n")
-    if(leap_year(iyear[cyear])){
+    if(lubridate::leap_year(iyear[cyear])){
       ndays[cyear] <- 366
     }else{
       ndays[cyear] <- 365
