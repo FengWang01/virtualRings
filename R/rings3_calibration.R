@@ -20,7 +20,8 @@
 #' @param coupling_method Method for coupling, one of: \code{"linear"}, \code{"nonlinear"}, 
 #' \code{"hybrid1"}, and \code{"hybrid2"}. See details in \code{vsm2rings3_growth_rate()}.
 #' @param vsm_dormancy Logical. Whether or not using cambial dormancy status from VSM output (default: \code{FALSE})?
-#' #' @param nfi Numeric. The number of radial files for simulation (default: \code{1}).
+#' @param vsm_dormancy_use Character. Must be one of \code{"sday"}, \code{"fday"} (default: \code{FALSE})?
+#' @param nfi Numeric. The number of radial files for simulation (default: \code{1}).
 #' @param nbest Numeric. The number of the "best" matches to be returned.
 #' @param cmaes_controls A list of control parameters for CMA-ES calibration,
 #'  including \code{sigma} (default: \code{2}), 
@@ -47,8 +48,9 @@
 rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind = "mxd", 
                                stat = "kge", normalize = TRUE, 
                                gr_coupling = FALSE, vsm_out = NULL, coupling_method = NULL, 
-                               vsm_dormancy = FALSE, nfi = 1, nbest = 100, 
-                               cmaes_controls = list(sigma=2, mu=NULL, lambda=NULL, maxit=100, scale_factor=10)) {
+                               vsm_dormancy = FALSE, vsm_dormancy_use = "sday", nfi = 1, nbest = 100, 
+                               cmaes_controls = list(sigma=2, mu=NULL, lambda=NULL, maxit=100, 
+                                                     scale_factor=10, stoptol = NULL)) {
   
   # Error checks
   if (class(clim) != "clim_input") {
@@ -66,7 +68,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
   if (stat == "all") {
     stop("'stat' cannot equal 'all' for calibration.")
   }
-
+  
   Temp <- clim$Temp
   phi <- clim$phi
   syear <- clim$syear
@@ -120,7 +122,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
     stop("'tr_obs' must be a numeric vector, matrix, or data frame.")
   }
   
-  # Re-order tr_obs data frame
+  # Re-order tr_obs data frame, but excludes first three years (excluding model spin-up)
   tr_obs <- tr_obs[, tr_ind, drop = FALSE]
   
   # tr_ind
@@ -145,7 +147,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
       stop("Start and end years in the input 'vsm_out' object must match with simulation ranges for RINGS3.")
     }
     
-    if(is.null(coupling_method)){
+    if(is.null(coupling_method) & gr_coupling){
       message("'coupling_method' is not provided if gr_coupling or vsm_dormancy is TRUE. So, the 'nonlinear' method is used.")
       coupling_method <- "nonlinear"
     }
@@ -183,10 +185,11 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
                                     vsm_out = vsm_out,
                                     coupling_method = coupling_method,
                                     vsm_dormancy = vsm_dormancy,
+                                    vsm_dormancy_use = vsm_dormancy_use,
                                     nfi = nfi,
                                     stat = stat)
     
-    out <- cali_output[c("model_out", "runtime")]
+    out <- cali_output[c("model_out", "runtime", "convergence", "message")]
     #out$cali_method <- method
 
     message(paste0(length(out$model_out), " best simulations returned."))
@@ -207,6 +210,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
                                    vsm_out = vsm_out, 
                                    coupling_method = coupling_method, 
                                    vsm_dormancy = vsm_dormancy,
+                                   vsm_dormancy_use = vsm_dormancy_use,
                                    return_all = FALSE, 
                                    control = list(nfi = nfi, lmax = 1e+05, TOL = 0.001, itermax = 100, 
                                                   density_diagnostic = FALSE))
@@ -321,6 +325,11 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
                     tr_ind = tr_ind,
                     runtime = out$runtime
                     )
+    
+    if (method == "cmaes") {
+      sim_out$message <- out$message
+      sim_out$convergence <- out$convergence
+    }
     
     class(sim_out) <- "rings3_calibration_result"
     return(sim_out)
