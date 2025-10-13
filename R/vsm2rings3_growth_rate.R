@@ -54,7 +54,7 @@ vsm2rings3_growth_rate <- function(Temp, vsm_out, rings3_gr_param, method = "non
   GrW <- vsm_out$GrW
   # GrE is a length of 366 matrix, need to convert it to a n*year matrix
   GrE <- matrix(rep(vsm_out$GrE, ncol(Gr)), ncol = ncol(Gr), byrow = FALSE)
-  
+
   T_thresh <- c(vsm_out$parameters$Tf1, vsm_out$parameters$Tf2, vsm_out$parameters$Tf3, vsm_out$parameters$Tf4)
   
   # Calculate temperature-dependent growth rate in the RINGS3 model
@@ -107,15 +107,16 @@ vsm2rings3_growth_rate <- function(Temp, vsm_out, rings3_gr_param, method = "non
     GrT_mod_unit <-  exp(-Ea / ((GrT_mod * k1 + T_thresh[1] + 273.15) * kb)) * k0
     GrT_unit <-  exp(-Ea / ((GrT * k1 + T_thresh[1] + 273.15) * kb)) * k0
     Gr_unit <-  exp(-Ea / ((Gr * k1 + T_thresh[1] + 273.15) * kb)) * k0
-    GrT_unit[GrT == 0] <- 0
-    Gr_unit[GrT == 0] <- 0
     
+    GrT_unit[GrT == 0] <- 0
+    Gr_unit[GrT == 0 | Gr == 0] <- 0
+
     GrT_mod_unit_w <-  exp(-Eaw / ((GrT_mod * k1 + T_thresh[1] + 273.15) * kb)) * k0w
     GrT_unit_w <-  exp(-Eaw / ((GrT * k1 + T_thresh[1] + 273.15) * kb)) * k0w
     Gr_unit_w <-  exp(-Eaw / ((Gr * k1 + T_thresh[1] + 273.15) * kb)) * k0w
     
     GrT_unit_w[GrT == 0] <- 0
-    Gr_unit_w[GrT == 0] <- 0
+    Gr_unit_w[GrT == 0 | Gr == 0] <- 0
     
   } else if (method == "linear") {
     points <- tibble(GrT = c(GrT_mod[which.max(GrT_mod)], GrT_mod[which.min(GrT_mod)]),
@@ -141,24 +142,30 @@ vsm2rings3_growth_rate <- function(Temp, vsm_out, rings3_gr_param, method = "non
     Gr_unit_w <-  Gr*klw + alw
     
     GrT_unit[GrT == 0] <- 0
-    Gr_unit[GrT == 0] <- 0
+    Gr_unit[GrT == 0 | Gr == 0] <- 0
     
     GrT_unit_w[GrT == 0] <- 0
-    Gr_unit_w[GrT == 0] <- 0
+    Gr_unit_w[GrT == 0 | Gr == 0] <- 0
     
   } else if (method == "hybrid1") {
-    Gr_unit <- GrT_rings3 * GrW
-    Gr_unit_w <- GrT_rings3_w * GrW
+    GrW_scaled <- scales::rescale(GrW, to = c(0,1))
+    Gr_unit <- GrT_rings3 * GrW_scaled
+    Gr_unit_w <- GrT_rings3_w * GrW_scaled
   } else if (method == "hybrid2"){
-      Gr_unit <- GrT_rings3 * GrW * GrE
-      Gr_unit_w <- GrT_rings3_w * GrW * GrE
+    GrW_scaled <- scales::rescale(GrW, to = c(0,1))
+    Gr_unit <- GrT_rings3 * GrW_scaled * GrE
+    Gr_unit_w <- GrT_rings3_w * GrW_scaled * GrE
   } 
   
+  # In this new version, we rescale Gr according to the range of GrT to avoid a wide range of Ea and Ewa
   if (method %in% c("linear", "nonlinear")) {
+    Gr_unit <- scales::rescale(Gr_unit, to = c(min(GrT_unit, na.rm = T), max(GrT_unit, na.rm = T)))
+    Gr_unit_w <- scales::rescale(Gr_unit_w, to = c(min(GrT_unit_w, na.rm = T), max(GrT_unit_w, na.rm = T)))
+    
     out <- list(r_radial = Gr_unit,
                 r_wall = Gr_unit_w,
                 r_radial_T = GrT_unit,
-                r_wall_T = Gr_unit_w)
+                r_wall_T = GrT_unit_w)
   } else {
     out <- list(r_radial = Gr_unit,
                 r_wall = Gr_unit_w)
