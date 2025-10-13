@@ -190,7 +190,7 @@ sim_vs_obs <- function(sim, tr_obs, tr_ind = "trw", normalize = TRUE, stat = "r"
     # Tang et al. (2021) method
     if (stat == "all" || stat == "kge") {
       kge <- sapply(seq_len(ncol(y_z)), function(i) {
-        hydroGOF::KGE(sim = y_z[, i], obs = obs_z[, i], method = "2021")
+        simple_KGE(sim = y_z[, i], obs = obs_z[, i])
       })
       
       if (length(tr_ind) > 1) {
