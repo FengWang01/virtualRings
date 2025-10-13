@@ -16,7 +16,8 @@
 #' @param nbest Numeric. The number of the "best" matches to be returned.
 #' @param cmaes_controls A list of control parameters for CMA-ES calibration, 
 #' including \code{sigma} (default: \code{2}), \code{mu} (default: \code{NULL}), 
-#' \code{lambda} (default: \code{NULL}), \code{maxit} (default: \code{500}), and \code{scale_factor} (default: \code{10}).
+#' \code{lambda} (default: \code{NULL}), \code{maxit} (default: \code{500}), 
+#' \code{scale_factor} (default: \code{10}, and \code{stoptol} (default: \code{NULL}.).
 #'  
 #' @return A list containing the calibrated VSM simulation output:
 #' \itemize{
@@ -54,7 +55,8 @@
 
 vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind = "trw", 
                             nbest = 100, stat = "rmse",  
-                            cmaes_controls = list(sigma=2, mu=NULL, lambda=NULL, maxit=50, scale_factor=10)) {
+                            cmaes_controls = list(sigma=2, mu=NULL, lambda=NULL, maxit=500, 
+                                                  scale_factor=10, stoptol = NULL)) {
 
   # Error checks
   if (class(clim) != "clim_input") {
@@ -152,7 +154,6 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
     if (is.null(nbest)) {
       nbest <- 100
     }
-    
     cmaes_controls$nbest <- nbest
     
     # Run cmaes
@@ -168,9 +169,9 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
                                     eyear = eyear,
                                     stat = stat)
 
-    out <- cali_output[c("model_out", "runtime")]
+    out <- cali_output[c("model_out", "runtime", "convergence", "message")]
     #out$cali_method <- method
-
+   
     message(paste0(length(out$model_out), " best simulations returned."))
   } else if (method == "boot") {
     # Must be parameter input for cmaes algorithm
@@ -238,7 +239,7 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
     stop("Increase number of interations.")
   }else{
     ## Re-organize output
-    # Best parameter
+    # Best parameters
     best_para <- do.call(cbind, lapply(out$model_out, function(x){
       unlist(x[names(x) == "parameters"])
     }))
@@ -301,7 +302,10 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
                     cali_stat = stat,
                     runtime = out$runtime
                     )
-    
+    if (method == "cmaes") {
+      sim_out$message <- out$message
+      sim_out$convergence <- out$convergence
+    }
     class(sim_out) <- "vsm_calibration_result"
     return(sim_out)
   }
