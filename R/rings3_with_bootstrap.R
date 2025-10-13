@@ -35,7 +35,7 @@
 
 run_rings3_boot <- function(Temp, phi, syear, eyear, parameters, 
                             gr_coupling = FALSE, vsm_out = NULL, coupling_method = NULL, 
-                            vsm_dormancy = FALSE, return_all = FALSE, 
+                            vsm_dormancy = FALSE, vsm_dormancy_use = "sday", return_all = FALSE, 
                             control = list(nfi = 1, lmax = 1e+05, TOL = 0.001, itermax = 100, 
                                            density_diagnostic = FALSE)) {
 
@@ -72,7 +72,7 @@ run_rings3_boot <- function(Temp, phi, syear, eyear, parameters,
       stop("Start and end years in the input 'vsm_out' object must match with simulation ranges for RINGS3.")
     }
     
-    if(is.null(coupling_method)){
+    if(is.null(coupling_method) & gr_coupling){
       message("'coupling_method' is not provided if gr_coupling or vsm_dormancy is TRUE. So, the 'nonlinear' method is used.")
       coupling_method <- "nonlinear"
     }
@@ -82,7 +82,7 @@ run_rings3_boot <- function(Temp, phi, syear, eyear, parameters,
   
   # Dormancy matrix
   if (vsm_dormancy) {
-    dormancy_matrix <- vsm_calc_dormancy(vsm_out)
+    dormancy_matrix <- vsm_calc_dormancy(vsm_out, use = vsm_dormancy_use)
   } else {
     dormancy_matrix <- NULL
   }
@@ -90,11 +90,13 @@ run_rings3_boot <- function(Temp, phi, syear, eyear, parameters,
   future::plan(future::multisession, workers = parallel::detectCores()-1)
 
   res <- future.apply::future_lapply(parameters, FUN = function(par) {
+    require(dplyr)
+    require(lubridate)
     if (gr_coupling) {
       growth_rate <- vsm2rings3_growth_rate(Temp = Temp, vsm_out = vsm_out, 
                                             rings3_gr_param = par, 
                                             method = coupling_method,
-                                            total_rate = TRUE, make_plot = FALSE)
+                                            make_plot = FALSE)
     } else {
       growth_rate <- rings3_growth_rate(Temp = Temp, gr_parameters = par)
     }
