@@ -31,7 +31,8 @@
 rings3_obj_function <- function(cali_par, parameters, scale_factor,
                                 Temp, phi, syear, eyear, 
                                 tr_obs, tr_ind, stat, normalize, 
-                                gr_coupling, vsm_out, coupling_method, vsm_dormancy, nfi) {
+                                gr_coupling, vsm_out, coupling_method, vsm_dormancy, 
+                                vsm_dormancy_use, nfi) {
   # Error checks
   if (!tr_ind %in% c("trw", "mxd", "mnd", "meanden", "wmass")) {
     stop("tr_ind must be one of the following parameters: 'trw', 'mxd', 'mnd', 'meanden', and 'wmass'.")
@@ -70,6 +71,7 @@ rings3_obj_function <- function(cali_par, parameters, scale_factor,
                          vsm_out = vsm_out, 
                          coupling_method = coupling_method, 
                          vsm_dormancy = vsm_dormancy,
+                         vsm_dormancy_use = vsm_dormancy_use,
                          return_all = FALSE, 
                          control = list(nfi = nfi, lmax = 1e+05, TOL = 0.001, itermax = 100, 
                                         density_diagnostic = FALSE))
