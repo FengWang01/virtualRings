@@ -23,7 +23,7 @@ clim_fillmiss <- function(clim, outlier_bnd, missing_flag=-999.90, syear, eyear,
   if (nrow(clim) != 366) {stop("Climate matrix must be 366 rows x number of years.")}
   if (is.null(outlier_bnd)) {stop("Outliers boundary of climate must be defined.")}  
   if (is.null(syear) |is.null(eyear)) {stop("Start and end years of climate data must be defined.")}  
-  if (ncol(Temp) != (eyear-syear+1)) {stop("Simulation period must match with climate length.")}
+  if (ncol(clim) != (eyear-syear+1)) {stop("Simulation period must match with climate length.")}
   
   # Search for missing or clearly bizarrely incorrect numbers
   clim[clim == missing_flag | clim < outlier_bnd[1] | clim > outlier_bnd[2]] <- NA
