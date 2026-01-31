@@ -10,10 +10,10 @@
 #'   \code{\link{vsm_calibration}} or \code{\link{rings3_calibration}} (method = \code{"boot"}).}
 #'   \item{\code{"cmaes"}: Generates a structured list to be used with \code{\link{vsm_calibration}} 
 #'   or \code{\link{rings3_calibration}} (method = \code{"cmaes"}).}
-#'   \item{\code{"stest"}: Constructs sets for sensitivity test to be used with 
+#'   \item{\code{"stest"}: Construct sets for sensitivity test to be used with 
 #'   \code{\link{vsm_sens_test}} or \code{\link{rings3_sens_test}}.}
 #' }
-#' @param s_interval Numeric. Uniform sampling interval for sensitivity test when using \code{method = "stest"}, (default: \code{10})
+#' @param s_point Numeric. Uniform sampling point for sensitivity test when using \code{method = "stest"}, (default: \code{10})
 #' Not recommended to exceed \code{25}.
 #' @param nboot Numeric. Number of parameter sets for bootstrapping calibration (default: \code{1000}). 
 #' Use \code{nboot = 1} to return default parameter settings.
@@ -32,15 +32,15 @@
 #' # For bootstrapping calibration for VSM
 #' # parameters <- build_parameter(param, method = "boot", nboot = 10000)
 #' 
-#' # For sensitivity test with a uniform sampling interval
-#' # parameters <- build_parameter(param, method = "stest", s_interval = 10)
+#' # For sensitivity test with a uniform sampling space
+#' # parameters <- build_parameter(param, method = "stest", s_point = 10)
 #' 
 #' # For CMA-ES (covariance matrix adaptation evolution strategy) calibration for RINGS3
 #' # parameters <- build_parameter(param, method = "cmaes")
 #'      
 #' @export
 
-build_parameter <- function(param, method = "boot", nboot = 1000, s_interval = 10) {
+build_parameter <- function(param, method = "boot", nboot = 1000, s_point = 10) {
   
   #Error checks
   # Check whether the format of the input data frame has been changed...
@@ -143,10 +143,10 @@ build_parameter <- function(param, method = "boot", nboot = 1000, s_interval = 1
       stest_par_i <- stest_par_names[i]
       stest_par_is <- seq(param_df[param_df$parameter == stest_par_i, "lower_bnd"],
                           param_df[param_df$parameter == stest_par_i, "upper_bnd"],
-                          length.out = s_interval)
+                          length.out = s_point)
       
       param_list0 <- list()
-      for (k in 1:s_interval) {
+      for (k in 1:s_point) {
         stest_par_is[k]
         param_k <- insert_cali_par(stest_par_is[k], stest_par_i, para_full)
         if (is_vsm) {
