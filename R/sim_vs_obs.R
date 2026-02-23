@@ -43,7 +43,8 @@
 #' }
 #' @param invert Logical. Whether the metric will be inverted by 1-metric? This only applies 
 #' to \code{stat = "r"} or \code{stat = "kge"} during calibration. Default: \code{FALSE}.
-#' @param message Logical. Whether print error message (default: \code{TRUE})?
+#' @param message Logical. Whether print error messages (default: \code{TRUE})?
+#' @param discard_identical_value Logical. Whether to discard chronologies for which more than 10% of the values are identical (default: \code{TRUE}).
 #' 
 #' @return A numeric vector of assessment metric(s).
 #' 
@@ -59,7 +60,7 @@
 #' # out <- sim_vs_obs(sim, tr_obs = tr_obs, tr_ind = c("trws"), stat = "r")
 
 sim_vs_obs <- function(sim, tr_obs, tr_ind = "trw", normalize = TRUE, stat = "r", 
-                       invert = FALSE, message = TRUE) {
+                       invert = FALSE, message = TRUE, discard_identical_value = TRUE) {
   # Error checks
   # sim
   if (!class(sim) %in% c("vsm_out", "rings3_out") ){
@@ -74,6 +75,7 @@ sim_vs_obs <- function(sim, tr_obs, tr_ind = "trw", normalize = TRUE, stat = "r"
   if (length(tr_ind) > 1 && message) {
     message("Each metrics for ", paste(tr_ind, collapse = " and "), " are averaged.")
   }
+  
   # Format a single numeric vector or a single column data frame / matrix
   if (is.vector(tr_obs) || is.matrix(tr_obs)) { # A vector or a matrix will be converted to a data frame
     if (length(tr_obs) != (sim$endYear - sim$startYear + 1)) {
@@ -152,11 +154,13 @@ sim_vs_obs <- function(sim, tr_obs, tr_ind = "trw", normalize = TRUE, stat = "r"
   y <- y[, tr_ind, drop = FALSE]
   
   # In this version we use several metrics including Pearson's r, RMSE, and Kling-Gupta Efficiency (kge) to assess model performance
-  if (any(is.na(y)) || 
-      !all.equal(dim(y), dim(tr_obs)) || 
-      any(table(unlist(y)) >= length(unlist(y)) / 10)){ # if values are identical for more than 1/10 of the length
-    return(1e7)  # penalty value
-  } else {
+  if (discard_identical_value) {
+    if ((any(is.na(y)) || 
+         !all.equal(dim(y), dim(tr_obs)) || 
+         any(table(unlist(y)) >= length(unlist(y)) / 10))){ # if values are identical for more than 1/10 of the length
+      return(1e7)  # penalty value
+      }
+    } else {
     # Normalize data?
     if (normalize) {
       y_z <- as.data.frame(scale(y))
