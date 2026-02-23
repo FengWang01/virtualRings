@@ -154,7 +154,6 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
     if (is.null(nbest)) {
       nbest <- 100
     }
-    cmaes_controls$nbest <- nbest
     
     # Run cmaes
     cali_output <- cmaes_vectorized(obj_function = vsm_obj_function,
