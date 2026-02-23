@@ -93,6 +93,7 @@ vsm_sens_test <- function(clim, parameters, tr_obs, tr_ind = "trw", test_model_p
   if (is.null(test_model_par)){
     test_model_par <- names(parameters)
   }
+  
   test_model_par_names <- sub("^[^.]*\\.", "", test_model_par)
   
   if (!all(test_model_par %in% names(parameters))) {
@@ -106,10 +107,11 @@ vsm_sens_test <- function(clim, parameters, tr_obs, tr_ind = "trw", test_model_p
     # Remove some large matrices in the output which are less useful...
     run_vsm_boot(Temp, Prec, phi, syear, eyear, parameters = par)
   })
-
+  
   stat_res <- lapply(c(1:length(test_model_par)), function(k) {
     # remove invalid simulation
     vsm_k <- res[[k]][!sapply(res[[k]], function(x) is.null(x) || all(is.na(x)))]
+
     #test_model_par_names_k <- test_model_par[k]
     vsm_sim_k <- do.call("rbind", lapply(vsm_k, function(x) {
       metric_vals <- sim_vs_obs(
@@ -118,7 +120,8 @@ vsm_sens_test <- function(clim, parameters, tr_obs, tr_ind = "trw", test_model_p
         tr_ind = tr_ind,
         normalize = TRUE,
         stat = "all", 
-        message = FALSE
+        message = FALSE,
+        discard_identical_value = FALSE
       )
       
       if (length(metric_vals) == 1) {
