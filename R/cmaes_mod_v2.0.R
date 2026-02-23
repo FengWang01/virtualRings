@@ -315,7 +315,7 @@ cmaes_mod <- function (par, fn, ..., lower, upper, control = list()) {
 #'  using \code{calibration_method = "cmaes"}.
 #' @param controls A list of control parameters including:
 #'  \itemize{
-#'     \item{\code{sigma}}{(default: \code{2}) Normal distriabution parameter.}
+#'     \item{\code{sigma}}{(default: \code{2}) Normal distribution parameter.}
 #'     \item{\code{mu}}{(default: \code{NULL}) The best candidate for each iteration.}
 #'     \item{\code{lambda}}{(default: \code{NULL}) Population size.}
 #'     \item{\code{maxit}}{(default: \code{500}) Maximum number of iterations.}
@@ -333,6 +333,13 @@ cmaes_mod <- function (par, fn, ..., lower, upper, control = list()) {
 cmaes_vectorized <- function(obj_function, parameters, controls = list(sigma=2, mu=NULL, lambda=NULL, maxit=500, nbest = 100, scale_factor = 10),
                              tr_obs, tr_ind, ...) {
   start_time <- Sys.time()
+  
+  if(is.null(controls$stoptol)) {
+    stoprange <- NULL
+  } else {
+    stoprange <- controls$stoptol * controls$scale_factor
+  }
+  
   # Linear scaling
   param_init <- as.numeric(parameters$cali_ini)
   param_lb <- as.numeric(parameters$lower_bnd)
@@ -358,7 +365,7 @@ cmaes_vectorized <- function(obj_function, parameters, controls = list(sigma=2, 
                           ...,
                           control=list(sigma=controls$sigma, mu=controls$mu, lambda=controls$lambda, 
                                        maxit=controls$maxit, nbest = controls$nbest, 
-                                       stoprange = controls$stoptol * controls$scale_factor))
+                                       stoprange = stoprange))
   
   end_time <- Sys.time()
   return(c(cma_output, runtime=round(as.numeric(end_time - start_time, units="secs"),1)))
