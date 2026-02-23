@@ -150,7 +150,8 @@ rings3_sens_test <- function(clim, parameters, tr_obs, tr_ind = "mxd", normalize
         tr_ind = tr_ind,
         normalize = TRUE,
         stat = "all", 
-        message = FALSE
+        message = FALSE,
+        discard_identical_value = FALSE
       )
       
       if (length(metric_vals) == 1) {
