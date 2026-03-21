@@ -1,0 +1,189 @@
+---
+title: "The virtualRings R package: VSM examples"
+author: "Feng Wang, Jeff Atkins, Kevin Anchukaitis, Matthew Dannenberg"
+date: "`r Sys.Date()`"
+abstract: "This vignette provides an overview of the virtualRings R package fucntions and workflow. We provoide working examples to demontrate the basic functionality of the package using example data. \n \n \n"
+output: 
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 3
+vignette: >
+  %\VignetteIndexEntry{Vignette for the virtualRings R package}
+  %\VignetteEngine{knitr::rmarkdown}
+  \usepackage[utf8](inputenc)
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE,
+                      message = FALSE,
+                      warning = FALSE,
+                      cache = F,
+                      collapse = TRUE,
+                      comment = "#>")
+```
+
+## Purpose
+
+`virtualRings` provides implementation of two process-based wood formation models, the Vaganov-Shashkin Model (VSM, Vaganov et al. 2006) and the RINGS3 model (Friend et al. 2022). VSM simulates radial tree growth (i.e., ring width) while RINGS3 simulates radial tree growth and wood density.
+
+To demonstrate the key functions of the package, this vignette will::
+- perform simple or batch simulations of VSM and RINGS3;
+- demonstrate the model calibration; and
+- present sensitivity analyses.
+
+## VSM implementation
+
+In this example, we use one bristlecone pine ring-width chronology (spanning 1956 to 1977) from the White Mountains, California (Salzer et al., 2009) to demonstrate VSM implementation. Daily temperature and precipitation data used to run the model are derived from the Era5-land 0.1º dataset (Muñoz-Sabater et al., 2021).
+
+First, load the internal White Mountain daily climate data and the ring-width chronology.
+
+```{r load data}
+library(virtualRings)
+
+## Load daily climate data
+data(wmclim)
+
+## Load tree-ring chronology
+data(wmcrn)
+```
+
+Then, prepare parameter inputs. Users need to load the VSM parameters in the `VSM_parameter_sheet.csv` file. In this file, users can modify the default parameter values and their bounds.
+
+### Single model run
+
+Note that one does not need to build input climate data for a single model run using `vsmR`.
+
+```{r single vsm run}
+
+## Build parameter inputs
+#file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
+vsm_param <- read.csv("inst/extdata/VSM_parameter_sheet.csv")
+
+## For the single model run, use nboot = 1 and default parameters will be used.
+param_input_single <- build_parameter(vsm_param, method = "boot", nboot = 1)
+
+## Run VSM using a single set of parameters. The altitude of White Mountain site is 37.45 ºN.
+vsm_single_out <- vsmR(Temp = wmclim$Temp, 
+                       Prec = wmclim$Prec, 
+                       phi = wmclim$phi, 
+                       syear = 1956, 
+                       eyear = 1977, 
+                       parameters = param_input_single[[1]])
+
+head(vsm_single_out)
+```
+
+The output of the `vsmR()` function is a list object containing two types of simulated ring width. `trw` is an index normalized using the number of simulated xylem cells in each year divided by the average number of xylem cells across the full simulation periods. `trws` is an index based on simulated cell dimensions. However, the cell dimensions are not calibrated, thus, additional uncertainties may be introduced. Simulated daily growth rates due to temperature, moisture, and sunlight change are also provided in the `vsmR` output.
+
+### Simulations with multiple parameter sets (multiple runs)
+
+VSM simulations can be performed using multiple parameter sets for the same site. This can be implemented with the `run_vsm_boot()` function.
+
+```{r multiple vsm run}
+## For the multiple model run, nboot must be greater than 1 and parameter sets will be randomly generated from the parameter bounds. We use nboot = 100 for a quicker demonstration.
+param_input_multiple <- build_parameter(vsm_param, method = "boot", nboot = 100)
+
+## Run VSM using multiple set of parameters. Only key model outputs will be returned if return_all is set FALSE.
+vsm_multiple_out <- run_vsm_boot(Temp = wmclim$Temp, 
+                                 Prec = wmclim$Prec, 
+                                 phi = wmclim$phi, 
+                                 syear = 1956, 
+                                 eyear = 1977, 
+                                 parameters = param_input_multiple, 
+                                 return_all = TRUE)
+
+```
+
+## VSM calibration
+
+In many cases, the VSM parameters required for simulating tree-ring formation are not directly available and therefore need to be calibrated by comparing observed and simulated ring-width series to obtain optimal model performance.
+
+In this example, we demonstrate how VSM can be calibrated using the `vsm_calibration()` function with two different methods: bootstrapping and the Covariance Matrix Adaptation Evolution Strategy (CMA-ES). Unlike `vsmR()` and `run_vsm_boot()`, the climate input used for `vsm_calibration()` must be an object generated by the `build_climate_input()` function.
+
+### Calibration using the bootstrapping method
+
+The bootstrapping-based VSM calibration is evaluated according to the Root-Mean-Square-Error metric between simulated ("trw" in this example) and observed ring width.
+
+```{r bootstrapping VSM calibration}
+
+## Build climate input object
+# Temperature data can be smoothed to mimic the filtering effect close to cambium using the filter_temp argument. Here, we do not filter the temperature data in the climate input.
+wm_clim_input <- build_climate_input(Temp = wmclim$Temp, 
+                                  Prec = wmclim$Prec, 
+                                  phi = wmclim$phi,
+                                  syear = 1956, 
+                                  eyear = 1977, 
+                                  filter_Temp = FALSE, 
+                                  filter_type = NULL)
+
+## Build parameter input object
+vsm_param_boot <- build_parameter(vsm_param, method = "boot", nboot = 100)
+
+## VSM calibration and return 5 best calibration results
+wmcrn_input <- wmcrn[wmcrn$Year %in% c(1956: 1977), "trw", drop = FALSE]
+vsm_calibration_boot <- vsm_calibration(clim = wm_clim_input, 
+                                        parameters = vsm_param_boot, 
+                                        nbest = 2, 
+                                        method = "boot", 
+                                        tr_obs = wmcrn_input, 
+                                        tr_ind = "trw", 
+                                        stat = "rmse")
+
+## Visualize calibration results
+plot_calibration(vsm_calibration_boot)
+
+## Get optimal parameters and their bounds from the nbest calibration results
+opt_parameters <- get_opt_parameter(vsm_calibration_boot)
+
+```
+
+### Calibration using the CMA-ES method
+
+The CMA-ES VSM calibration is evaluated according to the Kling–Gupta Efficiency between simulated ("trws" in this example) and observed ring width. Note that CMA-ES calibration may take several hours to implement if the maximum number of iteration (generation) is over 1000. We use 30 in this example.
+
+```{r CMA-ES VSM calibration}
+
+names(wmcrn_input) <- "trws"
+
+## Build parameter input object
+vsm_param_cmaes <- build_parameter(vsm_param, method = "cmaes")
+
+## VSM calibration and return 5 best calibration results
+vsm_calibration_cmaes <- vsm_calibration(clim = wm_clim_input, 
+                                         parameters = vsm_param_cmaes, 
+                                         nbest = 5, 
+                                         method = "cmaes", 
+                                         tr_obs = wmcrn_input, 
+                                         tr_ind = "trws", 
+                                         stat = "kge",
+                                         cmaes_controls = list(sigma=2, mu=NULL,
+                                                               lambda=20, maxit=50,
+                                                               scale_factor=10, stoptol
+                                                               = 0.1))
+
+
+## Visualize calibration results
+plot_calibration(vsm_calibration_cmaes)
+
+```
+
+## VSM sensitivity analysis
+
+Sensitivity analysis is also available to test how sensitive VSM is to the model parameters, using the function `vsm_sens_test()`. The analysis runs iteratively by varying only one parameter according to user-defined range while keeping other parameters fixed.
+
+```{r VSM sensitivity analysis}
+
+## Build parameter input object. Use s_points = 10 to sample 10 data points with equal intervals for each parameter.
+vsm_param_stest <- build_parameter(vsm_param, method = "stest", s_points = 10)
+
+## Run sensitivity analysis
+names(wmcrn_input) <- "trw"
+vsm_parameter_sensitivity <- vsm_sens_test(clim = wm_clim_input, 
+                                           parameters = vsm_param_stest, 
+                                           tr_obs = wmcrn_input, 
+                                           tr_ind = "trw")
+
+## Visualize the output
+plot_sens_test(vsm_parameter_sensitivity) 
+
+```

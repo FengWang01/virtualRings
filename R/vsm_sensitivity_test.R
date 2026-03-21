@@ -120,8 +120,7 @@ vsm_sens_test <- function(clim, parameters, tr_obs, tr_ind = "trw", test_model_p
         tr_ind = tr_ind,
         normalize = TRUE,
         stat = "all", 
-        message = FALSE,
-        discard_identical_value = FALSE
+        message = FALSE
       )
       
       if (length(metric_vals) == 1) {

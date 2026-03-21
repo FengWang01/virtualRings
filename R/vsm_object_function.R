@@ -72,7 +72,7 @@ vsm_obj_function <- function(cali_par, parameters, scale_factor,
         normalize = TRUE,
         stat = stat,
         message = FALSE,
-        invert = TRUE
+        invert = TRUE # This ensures that r and kge is inverted for evaluation
       )
     }, error = function(e) {
       return(1e7)  # Penalty for failure or poor-quality output

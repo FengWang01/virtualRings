@@ -44,7 +44,6 @@
 #' @param invert Logical. Whether the metric will be inverted by 1-metric? This only applies 
 #' to \code{stat = "r"} or \code{stat = "kge"} during calibration. Default: \code{FALSE}.
 #' @param message Logical. Whether print error messages (default: \code{TRUE})?
-#' @param discard_identical_value Logical. Whether to discard chronologies for which more than 10% of the values are identical (default: \code{TRUE}).
 #' 
 #' @return A numeric vector of assessment metric(s).
 #' 
@@ -60,7 +59,7 @@
 #' # out <- sim_vs_obs(sim, tr_obs = tr_obs, tr_ind = c("trws"), stat = "r")
 
 sim_vs_obs <- function(sim, tr_obs, tr_ind = "trw", normalize = TRUE, stat = "r", 
-                       invert = FALSE, message = TRUE, discard_identical_value = TRUE) {
+                       invert = TRUE, message = TRUE) {
   # Error checks
   # sim
   if (!class(sim) %in% c("vsm_out", "rings3_out") ){
@@ -154,72 +153,68 @@ sim_vs_obs <- function(sim, tr_obs, tr_ind = "trw", normalize = TRUE, stat = "r"
   y <- y[, tr_ind, drop = FALSE]
   
   # In this version we use several metrics including Pearson's r, RMSE, and Kling-Gupta Efficiency (kge) to assess model performance
-  if (discard_identical_value) {
-    if ((any(is.na(y)) || 
-         !all.equal(dim(y), dim(tr_obs)) || 
-         any(table(unlist(y)) >= length(unlist(y)) / 10))){ # if values are identical for more than 1/10 of the length
-      return(1e7)  # penalty value
-      }
-    } else {
-    # Normalize data?
-    if (normalize) {
-      y_z <- as.data.frame(scale(y))
-      obs_z <- as.data.frame(scale(tr_obs))
-    } else {
-      y_z <- as.data.frame(y)
-      obs_z <- as.data.frame(tr_obs)
-    }
+  # Normalize data?
+  if (normalize) {
+    y_z <- as.data.frame(scale(y))
+    obs_z <- as.data.frame(scale(tr_obs))
+  } else {
+    y_z <- as.data.frame(y)
+    obs_z <- as.data.frame(tr_obs)
+  }
+  
+  # Calculate stats
+  if (stat == "all" || stat == "r") {
+    r <- sapply(seq_len(ncol(y_z)), function(i) {
+      cor(y_z[, i], obs_z[, i], use = "pairwise.complete.obs")
+    })
     
-    # Calculate stats
-    if (stat == "all" || stat == "r") {
-      r <- sapply(seq_len(ncol(y_z)), function(i) {
-        cor(y_z[, i], obs_z[, i], use = "na.or.complete")
-      })
-      
-      if (length(tr_ind) > 1) {
-        r <- mean(r)
-      }
+    if (length(tr_ind) > 1) {
+      r <- mean(r)
     }
+  }
+  
+  if (stat == "all" || stat == "rmse") {
+    rmse <- sapply(seq_len(ncol(y_z)), function(i) {
+      sqrt(mean((y_z[, i] - obs_z[, i])^2, na.rm = TRUE))
+    })
     
-    if (stat == "all" || stat == "rmse") {
-      rmse <- sapply(seq_len(ncol(y_z)), function(i) {
-        sqrt(mean((y_z[, i] - obs_z[, i])^2, na.rm = TRUE))
-      })
-      
-      if (length(tr_ind) > 1) {
-        rmse <- mean(rmse)
-      }
+    if (length(tr_ind) > 1) {
+      rmse <- mean(rmse)
     }
+  }
+  
+  # Tang et al. (2021) method
+  if (stat == "all" || stat == "kge") {
+    kge <- sapply(seq_len(ncol(y_z)), function(i) {
+      simple_KGE(sim = y_z[, i], obs = obs_z[, i])
+    })
     
-    # Tang et al. (2021) method
-    if (stat == "all" || stat == "kge") {
-      kge <- sapply(seq_len(ncol(y_z)), function(i) {
-        simple_KGE(sim = y_z[, i], obs = obs_z[, i])
-      })
-      
-      if (length(tr_ind) > 1) {
-        kge <- mean(kge)
-      }
+    if (length(tr_ind) > 1) {
+      kge <- mean(kge)
     }
-    
-    if (stat == "all") {
-      out <- c(r = r, rmse = rmse, kge = kge)
-    } else if (stat == "r") {
-      out <- c(r = r)
-    } else if (stat == "rmse") {
-      out <- c(rmse = rmse)
-    } else if (stat == "kge") {
-      out <- c(kge = kge)
-    } 
-    
-    if (invert && stat %in% c("r", "kge")) {
-      out <- 1 - out
-    }
-    
-    if (any(is.na(out))) {
-      return(1e7)
-    } else {
-      return(out)
-    }
+  }
+  
+  if (stat == "all") {
+    out <- c(r = r, rmse = rmse, kge = kge)
+  } else if (stat == "r") {
+    out <- c(r = r)
+  } else if (stat == "rmse") {
+    out <- c(rmse = rmse)
+  } else if (stat == "kge") {
+    out <- c(kge = kge)
+  } 
+  
+  if (invert && stat %in% c("r", "kge")) {
+    out <- 1 - out
+  }
+  
+  if (any(is.na(out))) {
+    out <- 1e7
+  } 
+  
+  if (any(is.na(out))) {
+    return(1e7)
+  } else {
+    return(out)
   }
 }

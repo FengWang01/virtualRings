@@ -191,6 +191,12 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
     end_time <- Sys.time()
     
     # Keep nbest outputs
+    for (i in 1:100) {
+      print(boot_output_clean[[i]]$trw)
+      print(i)
+    }
+    x = boot_output_clean[[81]]
+    sim$trw
     boot_output_clean <- boot_output[!sapply(boot_output, function(x) is.null(x) || all(is.na(x)))]
     metric_out <- do.call("c", lapply(boot_output_clean, function(x) {
       tryCatch({
@@ -201,7 +207,7 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
           normalize = TRUE,
           stat = stat,
           message = FALSE,
-          invert = TRUE
+          invert = TRUE # This ensures that r and kge is inverted for evaluation
         )
       }, error = function(e) {
         return(1e7)  # Penalty for failure or poor-quality output

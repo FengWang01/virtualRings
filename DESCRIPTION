@@ -1,0 +1,10 @@
+Package: vituralRings
+Type: Package
+Title: R package for tree-ring simulation using the Vaganov-Shashkin and RINGS3 model
+Version: 0.1.0
+Author: Feng Wang; Jeff Atkins
+Maintainer: The package maintainer <feng-wang@uiowa.edu>
+Description: This package provides realization and calibration of two process-based models that simulate tree ring formation. The Vaganov-Shashkin model is widely used in dendrochronology and simulates unitless ring width. The RINGS3 model is a recent published model that simulates both cell largement and wall thicknening, thus simulating ring width and density. 
+License: What license is it under?
+Encoding: UTF-8
+LazyData: true
