@@ -15,5 +15,8 @@ LaTeX: pdfLaTeX
 BuildType: Package
 PackageUseDevtools: Yes
 PackageInstallArgs: --no-multiarch --with-keep.source
+<<<<<<< HEAD
 PackageCheckArgs: R CMD --check --as-cran
 PackageRoxygenize: rd,collate,namespace,vignette
+=======
+>>>>>>> 23e2646cc2f99a6b54e4fe1628a0a27cd961ccce

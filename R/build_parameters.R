@@ -6,13 +6,16 @@
 #' @param method Character. Method to build parameter sets for calibration or sensitivity test.
 #' Must be one of \code{"boot"}, \code{"cmaes"}, or \code{"stest"} (default: \code{"cmaes"}).
 #' \itemize{
-#'   \item{\code{"boot"}: Randomly samples parameter sets within user-defined bounds for calibration.}
-#'   \item{\code{"cmaes"}: Generates a structured list for CMA-ES calibration.}
-#'   \item{\code{"stest"}: Constructs parameter sets for sensitivity testing.}
+#'   \item{\code{"boot"}: Randomly samples parameter sets within user-defined bounds to be used with 
+#'   \code{\link{vsm_calibration}} or \code{\link{rings3_calibration}} (method = \code{"boot"}).}
+#'   \item{\code{"cmaes"}: Generates a structured list to be used with \code{\link{vsm_calibration}} 
+#'   or \code{\link{rings3_calibration}} (method = \code{"cmaes"}).}
+#'   \item{\code{"stest"}: Construct sets for sensitivity test to be used with 
+#'   \code{\link{vsm_sens_test}} or \code{\link{rings3_sens_test}}.}
 #' }
-#' @param s_interval Numeric. Uniform sampling interval for sensitivity tests when using \code{method = "stest"}
-#' (default: \code{10}). Not recommended to exceed \code{25}.
-#' @param nboot Numeric. Number of parameter sets for bootstrapping calibration (default: \code{1000}).
+#' @param s_points Numeric. Uniform sampling points for sensitivity test when using \code{method = "stest"}, (default: \code{10})
+#' Not recommended to exceed \code{25}.
+#' @param nboot Numeric. Number of parameter sets for bootstrapping calibration (default: \code{1000}). 
 #' Use \code{nboot = 1} to return default parameter settings.
 #'
 #' @return A structured list of parameter sets:
@@ -25,22 +28,22 @@
 #' @examples
 #' # Read parameter file
 #' # param <- read.csv("VSM_parameter_sheet.csv")
-#'
-#' # Bootstrap calibration
-#' # parameters <- build_parameter(param, method = "boot", nboot = 1000)
-#'
-#' # Sensitivity test
-#' # parameters <- build_parameter(param, method = "stest", s_interval = 10)
-#'
-#' # CMA-ES calibration
+#' 
+#' # For bootstrapping calibration for VSM
+#' # parameters <- build_parameter(param, method = "boot", nboot = 10000)
+#' 
+#' # For sensitivity test with a uniform sampling space
+#' # parameters <- build_parameter(param, method = "stest", s_points = 10)
+#' 
+#' # For CMA-ES (covariance matrix adaptation evolution strategy) calibration for RINGS3
+
 #' # parameters <- build_parameter(param, method = "cmaes")
 #'
 #' @export
 #' @importFrom magrittr %>%
 
-build_parameter <- function(param, method = c("boot", "cmaes", "stest"),
-                            nboot = 1000, s_interval = 10) {
-  
+build_parameter <- function(param, method = "boot", nboot = 1000, s_points = 10) {
+
   ## =========================
   ## INPUT VALIDATION
   ## =========================
@@ -197,28 +200,18 @@ build_parameter <- function(param, method = c("boot", "cmaes", "stest"),
     para_full <- setNames(as.list(param_df$default_value), param_df$parameter)
     
     stest_par_names <- param_df$parameter[!param_df$is_fixed]
-    
-    param_list <- vector("list", length(stest_par_names))
-    
-    for (i in seq_along(stest_par_names)) {
+
+
+    for (i in 1:length(stest_par_names)) {
+      stest_par_i <- stest_par_names[i]
+      stest_par_is <- seq(param_df[param_df$parameter == stest_par_i, "lower_bnd"],
+                          param_df[param_df$parameter == stest_par_i, "upper_bnd"],
+                          length.out = s_points)
       
-      pname <- stest_par_names[i]
-      
-      lb <- param_df$lower_bnd[param_df$parameter == pname]
-      ub <- param_df$upper_bnd[param_df$parameter == pname]
-      
-      if (is.na(lb) || is.na(ub)) {
-        stop("Bounds cannot be NA for parameter: ", pname)
-      }
-      
-      values <- seq(lb, ub, length.out = s_interval)
-      
-      param_list_i <- vector("list", s_interval)
-      
-      for (k in seq_len(s_interval)) {
-        
-        param_k <- insert_cali_par(values[k], pname, para_full)
-        
+      param_list0 <- list()
+      for (k in 1:s_points) {
+        stest_par_is[k]
+        param_k <- insert_cali_par(stest_par_is[k], stest_par_i, para_full)
         if (is_vsm) {
           param_list_i[[k]] <- reorder_para_vsm(param_k)
         } else {
