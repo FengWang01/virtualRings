@@ -1,36 +1,39 @@
 #' Build Climate Input for VSM Calibration
 #'
-#' Prepare and validate daily climate input for the VSM model, including leap year checks.
-#' 
-#' This function only checks for \code{NA} in \code{Temp} and \code{Prec} matrices.
-#'  It does not check other missing value flags, such as (-999.99) that may exist in daily climate data. 
-#'  Users are strongly encouraged to screen and preprocess such missing value flags before using this function.
-#'   
+#' Prepare and validate daily climate input for the VSM model, including leap-year checks.
+#'
+#' This function only checks for \code{NA} values in \code{Temp} and \code{Prec} matrices.
+#' It does not check other missing value flags (e.g., -999.99) that may exist in raw climate data.
+#' Users are strongly encouraged to preprocess such values before using this function.
+#'
 #' @param Temp A numeric matrix (366 x number of years) of daily temperature (°C).
-#'  Data for day 366 must be provided for leap years. The 366th row should be \code{NA} for non-leap years.
+#' Data for day 366 must be provided for leap years.
+#' The 366th row should be \code{NA} for non-leap years.
+#'
 #' @param Prec A numeric matrix (366 x number of years) of daily precipitation (mm). Optional.
-#'  Prec matrix is only needed for VSM simulation.
-#'  Data for day 366 must be provided for leap years. The 366th row should be \code{NA} for non-leap years.
+#' Only required for VSM simulations.
+#' Data for day 366 must be provided for leap years.
+#' The 366th row should be \code{NA} for non-leap years.
+#'
 #' @param phi Numeric. Latitude of the tree location (decimal degrees).
 #' @param syear Numeric. Start year of simulation.
 #' @param eyear Numeric. End year of simulation.
-#' @param filter_Temp Logical. Whether or not additional filtering is applied to Temp (Optional).
-#' @param filter_type Character. The type of filter. Choose one of \code{"V"}, \code{"L"}, or \code{"A"}.
+#' @param filter_Temp Logical. Whether additional filtering is applied to Temp (optional).
+#' @param filter_type Character. Type of filter. Choose one of \code{"V"}, \code{"L"}, or \code{"A"}.
 #'
 #' @return A list of validated climate inputs.
+#'
 #' @examples
 #' # Without temperature filtering
-#' # input_climate <- build_climate_input(Temp = Temp, Prec = Prec, phi = phi, 
-#'     syear = syear, eyear = eyear, filter_Temp = FALSE)
-#' 
-#' # With "V" filter for VSM
-#' # input_climate <- build_climate_input(Temp = Temp, Prec = Prec, phi = phi, 
-#'     syear = syear, eyear = eyear, filter_Temp = TRUE, filter_type = "V)
+#' # input_climate <- build_climate_input(Temp, Prec, phi, syear, eyear, filter_Temp = FALSE)
 #'
-#' # Without temperature filtering for RINGS3
-#' #input_climate <- build_climate_input(Temp = Temp, phi = phi, 
-#'     syear = syear, eyear = eyear, filter_Temp = FALSE)
-#'     
+#' # With "V" filter for VSM
+#' # input_climate <- build_climate_input(
+#' #   Temp, Prec, phi, syear, eyear,
+#' #   filter_Temp = TRUE,
+#' #   filter_type = "V"
+#' # )
+#'
 #' @export
 
 build_climate_input <- function(Temp, Prec = NULL, phi, syear, eyear, filter_Temp = FALSE, filter_type = NULL) {

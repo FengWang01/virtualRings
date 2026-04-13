@@ -12,7 +12,7 @@
 #' @param eyear Numeric. End year of simulation.
 #' @param tr_obs Numeric vector, matrix or data frame. A vector, matrix or a data frame 
 #' containing one or multiple columns of tree-ring parameter chronologies to be evaluated.
-#' @param tr_ind Character scalar or vector. Type of tree-ring indices to be used for CMA-ES calibration (default: \code{"mxd}). 
+#' @param tr_ind Character scalar or vector. Type of tree-ring indices to be used for CMA-ES calibration (default: \code{"mxd"}). 
 #' Must be in accordance with the simulated tree-ring parameters by RINGS3  
 #' @param stat Character. Statistic metrics used to assess the performance of simulated tree rings. 
 #' Must be one of \code{"r"}, \code{"rmse"}, \code{"kge"}, or \code{"all"} (default: \code{"kge"}).
@@ -21,10 +21,10 @@
 #' @param vsm_out A list containing the output of a single VSM run (a 'vsm_out' object).
 #' @param coupling_method Method for coupling, one of: \code{"linear"}, \code{"nonlinear"}, 
 #' \code{"hybrid1"}, and \code{"hybrid2"}. See details in \code{vsm2rings3_growth_rate()}.
-#' @param vsm_dormancy Logical. Whether or not using cambial dormancy status from VSM output (default: \code{FALSE})?
+#' @param vsm_dormancy Logical. Whether or not using cambial dormancy status from VSM output (default: \code{"sday"})?
 #' @param nfi Numeric. The number of radial files for simulation (default: \code{1}).
 #' 
-#' @return A list similar to the output of \code{\link[cmaes]{cma_es}.
+#' @return A list similar to the output of \code{\link[cmaes]{cma_es}}.
 #' 
 #' @keywords internal
 

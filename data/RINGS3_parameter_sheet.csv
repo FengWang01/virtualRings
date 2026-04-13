@@ -14,9 +14,9 @@ ttl,40,70,50.1,decimal,Cell tangential length (um; should not be greater than 10
 t_pw,0.8,0.8,0.8,decimal,Primary cell wall thickness (um).
 pz_a,-100,-10,-50.86372,decimal,Proliferation zone intercept (um).
 pz_b,1,15,7.466117,decimal,Proliferation zone slope (um hr-1).
-ez_a,-1000,-10,-743.5649,decimal,Enlargement-only zone intercept (DOY ³ 185; um).
+ez_a,-1000,-10,-743.5649,decimal,Enlargement-only zone intercept (DOY 185; um).
 ez_a0,1257,1257,1257,decimal,Enlargement-only zone intercept (DOY < 185; um).
-ez_b,1,100,51.72611,decimal,Enlargement-only zone slope (DOY ³ 185; um hr-1)
+ez_b,1,100,51.72611,decimal,Enlargement-only zone slope (DOY 185; um hr-1)
 ez_b0,-5.01,-5.01,-5.01,decimal,Enlargement-only zone slope (DOY < 185; um hr-1)
 tz_a,-1000,-10,-427.3073,decimal,Wall-thickening zone intercept (um).
 tz_b,0.1,100,68.81009,decimal,Wall-thickening zone slope (um).

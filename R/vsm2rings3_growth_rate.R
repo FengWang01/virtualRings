@@ -1,8 +1,8 @@
-#' Calculate Input Temperature&precipitation-Dependent Growth Rate for the RINGS3 Model.
+#' Calculate Input Temperature and precipitation-Dependent Growth Rate for the RINGS3 Model.
 #' 
 #' This function converts the unitless growth rate of the VSM model to the rate with units for the RINGS3 model.
 #'
-#' @param Temp A numeric matrix (366 x number of years) of daily temperature (°C).
+#' @param Temp A numeric matrix (366 x number of years) of daily temperature (Celsius).
 #'  Data for day 366 must be provided for leap years. The 366th row should be \code{NA} for non-leap years.
 #' @param vsm_out A listing containing the output of the VSM (a 'vsm_out' object).
 #' @param rings3_gr_param A list containing parameters for calculating growth rate in RINGS3.
@@ -28,12 +28,15 @@
 #' @return A list containing VSM-RINGS3 coupled growth rate (accounting for the impact of temperature and precipitation).
 #' 
 #' @examples
+#' x <- vsm2rings3_growth_rate(Temp, vsm_out, rings3_gr_param, method = "nonlinear", make_plot = FALSE)
+#' 
+#' @keywords internal
 
 vsm2rings3_growth_rate <- function(Temp, vsm_out, rings3_gr_param, method = "nonlinear",
                                    make_plot = FALSE){ 
 
   # Error checks
-  if(class(vsm_out) != "vsm_out"){
+  if(inherits(vsm_out) != "vsm_out"){
     stop("The input vsm_out must be a 'vsm_out' object.")
   }
   

@@ -1,68 +1,93 @@
 #' Calibrate the Vaganov-Shashkin (VSM) Cambial Growth Model
-#' 
-#' Calibrate the VSM Model using CMA-ES or random bootstrapping resampling.
-#' 
-#' @param clim A list of input climate data returned from \code{\link{build_climate_input}}.
-#' @param parameters A full list returned from \code{\link{build_climate_input}} 
-#' (with \code{calibration_method = "boot"} or \code{calibration_method = "cmaes"}).
-#' @param method Character. Calibration method, either \code{"cmaes"} or \code{"boot"}.
-#' @param tr_obs Numeric vector, matrix or data frame. A vector, matrix or a data frame 
-#' containing one or multiple columns of tree-ring parameter chronologies to be evaluated. 
-#' @param tr_ind Character. Type of tree-ring indices to be used for CMA-ES calibration  (default: \code{"trw"}). 
-#' Must be in accordance with the simulated tree-ring parameters by VSM (\code{"trw"} or \code{"trws"}).
-#' @param stat Character. Statistic metrics used to assess the performance of simulated tree rings (for calibration). 
-#' Must be one of \code{"r"}, \code{"rmse"}, or \code{"kge"} (default: \code{"rmse"}). 
-#' See details in \code{\link{sim_vs_obs}. \code{stat} cannot be 'all'.
-#' @param nbest Numeric. The number of the "best" matches to be returned.
-#' @param cmaes_controls A list of control parameters for CMA-ES calibration, 
-#' including \code{sigma} (default: \code{2}), \code{mu} (default: \code{NULL}), 
-#' \code{lambda} (default: \code{NULL}), \code{maxit} (default: \code{500}), 
-#' \code{scale_factor} (default: \code{10}, and \code{stoptol} (default: \code{NULL}.).
-#'  
-#' @return A list containing the calibrated VSM simulation output:
+#'
+#' Calibrate the VSM model using CMA-ES or bootstrap resampling.
+#'
+#' @param clim A list of climate inputs returned from
+#' \code{\link{build_climate_input}}.
+#'
+#' @param parameters A parameter list returned from
+#' \code{\link{build_parameter}} using either
+#' \code{method = "boot"} or \code{method = "cmaes"}.
+#'
+#' @param method Character. Calibration method:
+#' \code{"cmaes"} or \code{"boot"}.
+#'
+#' @param tr_obs Numeric vector, matrix, or data frame containing
+#' observed tree-ring chronologies.
+#'
+#' @param tr_ind Character. Tree-ring index used for calibration
+#' (default: \code{"trw"}). Must match model output.
+#'
+#' @param stat Character. Evaluation metric:
+#' \code{"r"}, \code{"rmse"}, or \code{"kge"}.
+#' Default is \code{"rmse"}.
+#'
+#' Note: \code{stat = "all"} is not allowed in calibration mode.
+#'
+#' @param nbest Numeric. Number of best simulations to return.
+#'
+#' @param cmaes_controls A list of CMA-ES control parameters:
 #' \itemize{
-#'   \item{\code{best_paras}: Best parameters.}
-#'   \item{\code{best_stat}: Best statistics including RMSE and Pearson's r.}
-#'   \item{\code{best_inx}: Best simulated trw and trws series.}
-#'   \item{\code{best_sim}: A list of key outputs of best simulations. 
-#'   See \code{\link{run_vsm_boot}} with \code{return_all = FALSE} for details.}
-#'   \item{\code{tr_obs}: Observed tree-ring chronology.}
-#'   \item{\code{startYear}: Start year of simulation.}
-#'   \item{\code{endyear}: End year of simulation.}
-#'   \item{\code{cali_method}: Calibration method.}
-#'   \item{\code{runtime}: Calibration runtime.}
+#'   \item \code{sigma} (default 2)
+#'   \item \code{mu} (default NULL)
+#'   \item \code{lambda} (default NULL)
+#'   \item \code{maxit} (default 500)
+#'   \item \code{scale_factor} (default 10)
+#'   \item \code{stoptol} (default NULL)
 #' }
+#'
+#' @return A list containing calibrated VSM outputs:
+#' \itemize{
+#'   \item \code{best_paras}: Best parameter set.
+#'   \item \code{best_stat}: Performance statistics.
+#'   \item \code{best_inx}: Simulated tree-ring indices.
+#'   \item \code{best_sim}: Full simulation output.
+#'   \item \code{tr_obs}: Observed chronology.
+#'   \item \code{start_year}: Start year.
+#'   \item \code{end_year}: End year.
+#'   \item \code{cali_method}: Calibration method used.
+#'   \item \code{runtime}: Execution time.
+#' }
+#'
 #' @examples
-#' # Build climate input and parameter lists
-#  # input_climate <- build_climate_input(Temp = Temp, Prec = Prec, phi = phi, 
-#'     syear = syear, eyear = eyear, filter_Temp = FALSE)
-#' 
-#' # Parameters for CMA-ES
-#' # parameters <- build_parameter(param, method = "cmaes")    
-#' 
-#' # Parameters for bootstrapping 
+#' # Build climate input
+#' # input_climate <- build_climate_input(
+#' #   Temp = Temp, Prec = Prec, phi = phi,
+#' #   syear = syear, eyear = eyear,
+#' #   filter_Temp = FALSE
+#' # )
+#'
+#' # CMA-ES calibration
+#' # parameters <- build_parameter(param, method = "cmaes")
+#'
+#' # Bootstrap calibration
 #' # parameters <- build_parameter(param, method = "boot", nboot = 10000)
-#'     
-#' # Calibrate the VSM model using trw and the CMA-ES method
-#' # vsm_cali <- vsm_calibration(clim = input_climate, tr_obs = tr_obs, tr_ind = "trw", method = "cmaes", 
-#'  parameters = parameters, nbest = 100, cmaes_controls = list(sigma=2, mu=NULL, lambda=NULL, maxit=1000, scale_factor = 10))
-#' 
-#' # Calibrate the VSM model using kge method, trws and the bootstrapping method 
-#' # vsm_cali <- vsm_calibration(clim = input_climate, tr_obs = tr_obs, tr_ind = "trws", 
-#'  method = "boot", stat = "kge", parameters = parameters, nbest = 100)
-#'  
+#'
+#' # Run calibration
+#' # vsm_cali <- vsm_calibration(
+#' #   clim = input_climate,
+#' #   tr_obs = tr_obs,
+#' #   tr_ind = "trw",
+#' #   method = "cmaes",
+#' #   parameters = parameters,
+#' #   nbest = 100,
+#' #   cmaes_controls = list(
+#' #     sigma = 2, mu = NULL, lambda = NULL,
+#' #     maxit = 1000, scale_factor = 10
+#' #   )
+#' # )
+#'
 #' @export
-
 vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind = "trw", 
                             nbest = 100, stat = "rmse",  
                             cmaes_controls = list(sigma=2, mu=NULL, lambda=NULL, maxit=500, 
                                                   scale_factor=10, stoptol = NULL)) {
 
   # Error checks
-  if (class(clim) != "clim_input") {
+  if (inherits(clim) != "clim_input") {
     stop("Input 'clim' must be a 'clim_input' object.")
   }
-  if (!class(parameters) %in% c("bootstrap_par_input", "cmaes_par_input")) {
+  if (!inherits(parameters) %in% c("bootstrap_par_input", "cmaes_par_input")) {
     stop("Input 'parameters' must be a 'bootstrap_par_input' or 'cmaes_par_input' object.")
   }
   if (!method %in% c("cmaes", "boot")) {
@@ -142,7 +167,7 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
   # Calibration process
   if (method == "cmaes") {
     # Must be parameter input for cmaes algorithm
-    if (class(parameters) != "cmaes_par_input") {
+    if (inherits(parameters) != "cmaes_par_input") {
       stop("Parameters must be of class 'cmaes_par_input'.")
     }
     
@@ -175,7 +200,7 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
     message(paste0(length(out$model_out), " best simulations returned."))
   } else if (method == "boot") {
     # Must be parameter input for cmaes algorithm
-    if (class(parameters) != "bootstrap_par_input") {
+    if (inherits(parameters) != "bootstrap_par_input") {
       stop("Parameters must be of class 'bootstrap_par_input'.")
     }
     

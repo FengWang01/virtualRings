@@ -18,12 +18,16 @@ library(dplyr)
 library(future)
 library(future.apply)
 library(ncdf4)
+
+package_url <- "https://cran.r-project.org/src/contrib/Archive/PCICt/PCICt_0.5-4.4.tar.gz"
+install.packages(package_url, repos = NULL, type = "source")
 library(PCICt)
 
 ## General
 # To be exported
 source('R/build_climate.R')
 source('R/build_parameters.R')
+source('R/build_parameters2.R')
 source('R/clim_fillmiss.R')
 source('R/day_length.R')
 source("R/get_optimal.R")

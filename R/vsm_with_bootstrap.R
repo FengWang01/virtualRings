@@ -44,8 +44,7 @@ run_vsm_boot <- function(Temp, Prec, phi, syear, eyear, parameters, return_all =
   future::plan(future::multisession, workers = parallel::detectCores() - 1)
 
   res <- future.apply::future_lapply(parameters, function(par) {
-    require(dplyr)
-    require(lubridate)
+
     # Remove some large matrices in the output which are less useful...
     vsm_out <- tryCatch(vsmR(Temp = Temp,
                              Prec = Prec,

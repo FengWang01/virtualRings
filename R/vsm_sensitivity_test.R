@@ -7,8 +7,6 @@
 #' @param tr_obs Numeric vector. A vector of one standardized tree-ring width chronology.
 #' @param tr_ind Character. Type of tree-ring indices to be used for sensitivity test (default: \code{"trw"}). 
 #' Must be in accordance with the simulated tree-ring parameters by VSM (\code{"trw"} or \code{"trws"}).
-#' @param normalize Logical. Whether the metrics are calculated based on normalized data? 
-#' If \code{normalize = TRUE} (default), the assessment will be conducted based on Z-scored series.
 #' @param test_model_par Character vector or \code{NULL}. Parameters for sensitivity test. 
 #' If \code{NULL} (default), all parameters in \code{parameters} will be tested. Otherwise, use a subset of parameters in \code{parameters}.
 #' 
@@ -22,10 +20,10 @@
 vsm_sens_test <- function(clim, parameters, tr_obs, tr_ind = "trw", test_model_par = NULL) {
   
   # Error checks
-  if (class(clim) != "clim_input") {
+  if (inherits(clim) != "clim_input") {
     stop("'clim' must be of class 'clim_input'.")
   }
-  if (class(parameters) != "sensitivity_par_input") {
+  if (inherits(parameters) != "sensitivity_par_input") {
     stop("Parameters must be of class 'sensitivity_par_input'.")
   }
   if (!"Prec" %in% names(clim)) {

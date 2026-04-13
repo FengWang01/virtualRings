@@ -26,7 +26,7 @@
 #'   \item{\code{GrT}: Temperature-related growth rate (unitless, 366 x number of years).}
 #'   \item{\code{GrW}: Moisture-related growth rate (unitless, 366 x number of years).}
 #'   \item{\code{GrE}: Energy-related growth rate (unitless, 366 days).}
-#'   \item{\code{transpiration}: Transpiration (366 x number of years).}
+#'   \item{\code{trans}: Transpiration (366 x number of years).}
 #'   \item{\code{sm}: Soil moisture (366 x number of years).}
 #'   \item{\code{soilDepth}: Soil depth (366 x number of years).}
 #'   \item{\code{fday}: First day of tree growth.}
@@ -50,9 +50,52 @@
 vsmR <- function(Temp, Prec, phi, syear, eyear, parameters) {
   
   #################################
-  ## INITIALIZATION AND ERROR CATHCING
+  # Check if input variables are there
+    #=== Input checks ===
+    if (missing(Temp)) stop("Temp is required.")
+    if (missing(Prec)) stop("Prec is required.")
+    if (missing(phi)) stop("phi is required.")
+    if (missing(syear)) stop("syear is required.")
+    if (missing(eyear)) stop("eyear is required.")
+    if (missing(parameters)) stop("parameters is required.")
+    
+    if (!is.matrix(Temp) || !is.matrix(Prec)) {
+      stop("Temp and Prec must be matrices.")
+    }
+    
+    if (is.null(Temp) || is.null(Prec) || length(Temp) == 0 || length(Prec) == 0) {
+      stop("Temp and Prec cannot be NULL or empty.")
+    }
+    
+    if (!is.numeric(phi) || length(phi) != 1) {
+      stop("phi must be a single numeric value.")
+    }
+    
+    if (!is.numeric(syear) || !is.numeric(eyear) ||
+        length(syear) != 1 || length(eyear) != 1) {
+      stop("syear and eyear must be single numeric values.")
+    }
+    
+    if (eyear < syear) {
+      stop("eyear must be >= syear.")
+    }
+    
+    if (!is.list(parameters)) {
+      stop("parameters must be a list.")
+    }
+    
+  # existing checks continue...
+  ## INITIALIZATION AND ERROR CATCHING
   # Unlist parameters to working environment
   list2env(parameters, envir = environment())
+  
+  # Declare variables to satisfy R CMD check
+  # These are extracted from the parameters list via list2env() above
+  b10 <- b1 <- b11 <- b14 <- b15 <- rootd <- Wo <- SNo <- Tg <- K9 <- 
+    Tm <- K10 <- K1 <- a1 <- a2 <- Tf1 <- Tf2 <- Tf3 <- Tf4 <- 
+    Wf1 <- Wf2 <- Wf3 <- Wf4 <- b9 <- b8 <- b5 <- b6 <- b7 <- b4 <- 
+    k2 <- k3 <- K4 <- SNmt <- SNr <- k1 <- Pmax <- rated <- Wmin <- Wmax <- NULL
+
   
   #cat("Vaganov-Shashkin Cambial Growth Model [vsmR] [version 1.0]")
   
@@ -66,34 +109,60 @@ vsmR <- function(Temp, Prec, phi, syear, eyear, parameters) {
   if(ncol(Temp) != ncol(Prec)){
     stop("Temp and Prec must have same length.")
   }
+  # Must have a starting year
   
   # The number of columns must correspond to the time period defined
   if(ncol(Temp) != (eyear-syear+1)){
     stop("Simulation period must match with climate length.")
   }
+  
+    # Change matrix creation below
+  # Define each variable as a matrix explicitly
+  n_days <- 366
+  n_years <- (eyear - syear + 1)
+  
+  GrT <- matrix(NA, nrow = n_days, ncol = n_years)        # Relative growth rates for temperature
+  GrW <- matrix(NA, nrow = n_days, ncol = n_years)        # Relative growth rates for moisture
+  sm <- matrix(NA, nrow = n_days, ncol = n_years)         # Soil moisture
+  snow <- matrix(NA, nrow = n_days, ncol = n_years)       # Snow depth
+  dep <- matrix(NA, nrow = n_days, ncol = n_years)        # Rooting depth
+  Gr <- matrix(NA, nrow = n_days, ncol = n_years)         # Overall daily growth rate
+  stm <- matrix(NA, nrow = n_days, ncol = n_years)        # Soil depth modifier
+  GrTrans <- matrix(NA, nrow = n_days, ncol = n_years)    # Growth rate used for transpiration
+  trans <- matrix(NA, nrow = n_days, ncol = n_years)      # Transpiration
+  xmelt <- matrix(NA, nrow = n_days, ncol = n_years)      # Snow melt
+  cellCount <- matrix(NA, nrow = n_days, ncol = n_years)  # Cell count per day
+  
 
-  # Daily growth/environment variables
-  # GrT: relative growth rates for temperature
-  # GrW: relative growth rates for moisture
-  # sm: soil moisture
-  # snow: snow depth
-  # dep: rooting depth?
-  # Gr: overall daily growth rate
-  # stm:?
-  # GrTrans: growth rate used for transpiration
-  # trans: transpiration
-  # xmelt: snow melt
-  # cellCount
-  GrT <- GrW <- sm <- snow <- dep <- Gr <- stm <- 
-    GrTrans <- trans <- xmelt <- cellCount <- matrix(NA, nrow = 366, ncol = (eyear - syear + 1))
+  # # Daily growth/environment variables
+  # # GrT: relative growth rates for temperature
+  # # GrW: relative growth rates for moisture
+  # # sm: soil moisture
+  # # snow: snow depth
+  # # dep: rooting depth?
+  # # Gr: overall daily growth rate
+  # # stm:?
+  # # GrTrans: growth rate used for transpiration
+  # # trans: transpiration
+  # # xmelt: snow melt
+  # # cellCount
+  # GrT <- GrW <- sm <- snow <- dep <- Gr <- stm <- 
+  #   GrTrans <- trans <- xmelt <- cellCount <- matrix(NA, nrow = 366, ncol = (eyear - syear + 1))
   
   # Cell array variables
-  # SI:
-  # RI:
-  # AT:
-  # DIV:
-  # Allow a maximum number of 200 cells produced per year
-  SI <- RT <- AT <- KP <- DIV <- matrix(NA, nrow = 200, ncol = (eyear - syear + 1))
+  # )
+  SI  <- matrix(NA, nrow = 200, ncol = (eyear - syear + 1)) # SI: Soil moisture index (or stress index
+  RT  <- matrix(NA, nrow = 200, ncol = (eyear - syear + 1)) # RT: Radial growth rate (or temperature growth response)
+  AT  <- matrix(NA, nrow = 200, ncol = (eyear - syear + 1)) # AT: Age or accumulated temperature (thermal sum)
+  KP  <- matrix(NA, nrow = 200, ncol = (eyear - syear + 1)) # KP: Growth rate coefficient (often used in Vaganov–Shashkin models)
+  DIV <- matrix(NA, nrow = 200, ncol = (eyear - syear + 1)) # DIV: Cell division count (number of cambial cells produced)
+
+  # # SI:
+  # # RI:
+  # # AT:
+  # # DIV:
+  # # Allow a maximum number of 200 cells produced per year
+  # SI <- RT <- AT <- KP <- DIV <- matrix(NA, nrow = 200, ncol = (eyear - syear + 1))
 
   # Parse operating variables from parameter and climate data
   # Parameter renaming isn"t really necessary but is done to follow the original FORTRAN
@@ -138,6 +207,8 @@ vsmR <- function(Temp, Prec, phi, syear, eyear, parameters) {
     #################################
     ## INITIALIZE CAMBIUM
     # Set the initial state of the cambium and a few other things if this the first simulation year
+    ndc <- 0 # define as empty prior to loop
+    
     if(iyear[cyear] == syear || ndc == 0){ 
       # If this is the first year of the simulation, create a generic cambium
       ncambium[cyear] <- 1                 # Create a single cambial cell ...
@@ -171,7 +242,8 @@ vsmR <- function(Temp, Prec, phi, syear, eyear, parameters) {
     while(sum_temperature < Tg && tt <= ndays[cyear]){ # Should be <=?
       # As long as sum-of-temperatures has not crossed threshold to begin growth ...
       # Used sum (for Octave) over the period set in the parameter K(9)
-      if(tt+K9 <= 366){
+      #if(tt+K9 <= 366){    <- jeff made this change to what is below and it may prevent indexing out of bounds
+       if(tt+K9 <= nrow(Temp)){
         sum_temperature <- sum(Temp[tt:(tt+K9),cyear]) 
         fday[cyear] <- tt+K9 # Set the first day to begin growth to the current day (in case we cross the threshold)
       }else{
@@ -229,7 +301,7 @@ vsmR <- function(Temp, Prec, phi, syear, eyear, parameters) {
       ## CALCULATE EXTERNAL GROWTH RATES, GrT(t) and GrW(t) based on the piece-wise linear growth function
       ## We"ll do this twice, once for "Temp"erature, once for soil moisture ("W"ater)
       
-      ## This procedure is simplied because I define a function to do it.
+      ## This procedure is simplified because I define a function to do it.
       # First, temperature
       x <- Temp[t,cyear]
       GrT[t,cyear] <- piece_wise_growth_rate(x = x, para = c(Tf1, Tf2, Tf3, Tf4))
@@ -403,8 +475,10 @@ vsmR <- function(Temp, Prec, phi, syear, eyear, parameters) {
       xm <- min(xmelt[t,cyear],Pmax) # Soil moisture recharge from snow melt cannot exceed maximum daily infiltration
       w <- sm[t,cyear] * dep[t,cyear] * (1 - rated) + K6 - trans[t,cyear] + xm # Available water used for soil moisture calculation
         
-      if(is.na(w) | w <=0){w=0} # Error catching, available snow can"t be less than zero
-        
+      #if(is.na(w) | w <=0){w=0} # Error catching, available snow can"t be less than zero
+      # jeff changed to below
+      if(is.na(w) || w <= 0){w <- 0}
+      
       if(t < ndays[cyear]){
         if(dep[t+1,cyear] > 0){#... as long as soil isn"t completely frozen ... 
           sm[t+1,cyear] <- w/dep[t+1,cyear]
@@ -486,6 +560,5 @@ vsmR <- function(Temp, Prec, phi, syear, eyear, parameters) {
  #output$difftime <- RT
  output$cellCount <- cellCount
 
- class(output) <- "vsm_out"
  return(output)
 }

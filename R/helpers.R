@@ -72,89 +72,83 @@ insert_cali_par <- function(cali_par,
   return(full_par_list)
 }
 
-#' Calculate kge metrics (a simple version) using the method adapted from the HydroGOF R package
-#' @param sim Numeric vector. A vector of simulated time series.
-#' @param obs Numeric vector. A vector of observed time series.
-simple_KGE <- function(sim, obs, s=c(1,1,1), na.rm=TRUE) { 
+#' Kling-Gupta Efficiency (simple implementation)
+#'
+#' Computes a simplified KGE between simulated and observed time series.
+#'
+#' @param sim Numeric vector of simulated values.
+#' @param obs Numeric vector of observed values.
+#' @param w Numeric vector of length 3. Weights for
+#' correlation, variability, and bias terms (default = c(1,1,1)).
+#' @param na.rm Logical. Remove NA pairs before calculation.
+#'
+#' @return Numeric value of KGE.
+simple_KGE <- function(sim, obs, w = c(1, 1, 1), na.rm = TRUE) {
   
-  # If the user provided a value for 's'
-  if (!identical(s, c(1,1,1)) )  {
-    if ( length(s) != 3 ) stop("Invalid argument: lenght(s) must be equal to 3 !")
-    if ( sum(s) != 1 )    stop("Invalid argument: sum(s) must be equal to 1.0 !")
-  } # IF end
-  
-  if ( is.na(match(class(sim), c("integer", "numeric", "ts", "zoo"))) |
-       is.na(match(class(obs), c("integer", "numeric", "ts", "zoo")))
-  ) stop("Invalid argument type: 'sim' & 'obs' have to be of class: c('integer', 'numeric', 'ts', 'zoo')")      
-  
-  valindex <- function(sim, obs, ...) {  
-    
-    if ( length(obs) != length(sim) ) {
-      stop( "Invalid argument: 'length(sim) != length(obs)' !! (", length(sim), "!=", length(obs), ") !!" )
-    } else { 
-      index <- which(!is.na(sim) & !is.na(obs))
-      if (length(index)==0) warning("'sim' and 'obs' are empty or they do not have any common pair of elements with data !!")
-      return( index  )
-    } # ELSE end
+  ## -------------------------
+  ## INPUT CHECKS
+  ## -------------------------
+  if (!is.numeric(sim) || !is.numeric(obs)) {
+    stop("'sim' and 'obs' must be numeric vectors.")
   }
   
-  vi <- valindex(sim, obs)
+  if (length(sim) != length(obs)) {
+    stop("'sim' and 'obs' must have the same length.")
+  }
   
-  if (length(vi) > 0) {
-    
-    obs <- as.numeric(obs[vi])
-    sim <- as.numeric(sim[vi])
-    
-    # Mean values
-    mean.sim <- mean(sim, na.rm=na.rm)
-    mean.obs <- mean(obs, na.rm=na.rm)
-    
-    # Standard deviations
-    sigma.sim <- sd(sim, na.rm=na.rm)
-    sigma.obs <- sd(obs, na.rm=na.rm)
-    
-    # Pearson product-moment correlation coefficient
-    r <- cor(sim, obs, method="pearson", use="pairwise.complete.obs")
-    
-    # Alpha is a measure of relative variability between simulated and observed values (See Ref1)
-    Alpha <- sigma.sim / sigma.obs
-    
-    # Beta is the ratio between the mean of the simulated values to the mean of observations
-    # Beta <- mean.sim / mean.obs
-    
-    # Beta.2021 is the bias term proposed by Tang et al. (2021) to avoid the 
-    # anomalously negative KE or KGE' values when the mean value is close to zero 
-    Beta.2021 <- (mean.sim - mean.obs) / sigma.obs
-    
-    # CV.sim is the coefficient of variation of the simulated values [dimensionless]
-    # CV.obs is the coefficient of variation of the observations [dimensionless]
-    CV.sim <- sigma.sim / mean.sim
-    CV.obs <- sigma.obs / mean.obs
-    
-    # Gamma is the variability ratio, which is used instead of Alpha (See Ref2)
-    Gamma <- CV.sim / CV.obs
-    
-    # Variability ratio depending on Tang 2021 method
-    br     <- Beta.2021
-    br.stg <- "Beta.2021"
-    vr     <- Alpha
-    vr.stg <- "Alpha"
-    
-    # KGE Computation
-    KGE <- 1 - sqrt( (s[1]*(r-1))^2 + (s[2]*(vr-1))^2 + (s[3]*(Beta.2021))^2 )
-    
-  } else {
-    r    <- NA
-    Beta <- NA
-    vr   <- NA
-    br   <- NA
-    br.stg <- "Beta.2021"
-    vr.stg <- "Alpha" 
-    KGE <- NA
-    warning("There are no pairs of 'sim' and 'obs' without missing values !")
-  } # ELSE end
-
-  return(KGE)
+  if (!is.numeric(w) || length(w) != 3) {
+    stop("'w' must be a numeric vector of length 3.")
+  }
   
-} # 'KGE.default' end
-
+  if (abs(sum(w) - 1) > 1e-8) {
+    stop("Weights 'w' must sum to 1.")
+  }
+  
+  ## -------------------------
+  ## REMOVE NA PAIRS
+  ## -------------------------
+  ok <- which(!is.na(sim) & !is.na(obs))
+  
+  if (length(ok) == 0) {
+    warning("No valid (non-NA) pairs available.")
+    return(NA_real_)
+  }
+  
+  sim <- sim[ok]
+  obs <- obs[ok]
+  
+  ## -------------------------
+  ## BASIC STATISTICS
+  ## -------------------------
+  mean_sim <- mean(sim)
+  mean_obs <- mean(obs)
+  
+  sd_sim <- stats::sd(sim)
+  sd_obs <- stats::sd(obs)
+  
+  ## edge case protection
+  if (sd_obs == 0 || mean_sim == 0 || mean_obs == 0) {
+    warning("Zero variance or zero mean detected; KGE not defined.")
+    return(NA_real_)
+  }
+  
+  ## correlation
+  r <- stats::cor(sim, obs, use = "complete.obs")
+  
+  ## variability ratio
+  alpha <- sd_sim / sd_obs
+  
+  ## bias term (Tang-style scaled bias)
+  beta <- (mean_sim - mean_obs) / sd_obs
+  
+  ## -------------------------
+  ## KGE
+  ## -------------------------
+  kge <- 1 - sqrt(
+    (w[1] * (r - 1))^2 +
+      (w[2] * (alpha - 1))^2 +
+      (w[3] * beta^2)
+  )
+  
+  return(kge)
+}

@@ -3,6 +3,8 @@
 #' Modified CMA-ES function to calibrate the VSM and RINGS3 models based on user-defined parameter ranges.
 #' The original CMA-ES function from the R package 'cmaes' by Olaf Mersmann was modified to export a number of optimal results.
 #' 
+#' FW added another convergence check criteria based on the range of search space
+#' 
 #' @param par Initial values for the parameters to be optimized over.
 #' @param fn A function to be minimized (or maximized), with first argument the vector of 
 #'  parameters over which minimization is to take place. It should return a scalar result. 
@@ -10,9 +12,8 @@
 #' @param lower Numeric vector. Lower bounds on the variables.
 #' @param upper Numeric vector. Upper bounds on the variables.
 #' @param control A list of control parameters. See details in \code{\link[cmaes]{cma_es}}.
-#' @param nbest Integer. The number of the "best" matches to return.
 #' 
-#' @return A list similar to the output of \code{\link[cmaes]{cma_es}.
+#' @return A list similar to the output of \code{\link[cmaes]{cma_es}}.
 #' 
 #' @examples
 #' result <- cmaes_mod(par, fn, ..., lower, upper, control=list())
@@ -47,13 +48,15 @@ cmaes_mod <- function (par, fn, ..., lower, upper, control = list()) {
   }
   
   ## Parameters
-  trace <- controlParam("trace", FALSE)
+  #trace <- controlParam("trace", FALSE)
   fnscale <- controlParam("fnscale", 1)
   stopfitness <- controlParam("stopfitness", -Inf)
   maxiter <- controlParam("maxit", 100 * N^2)
   sigma <- controlParam("sigma", 0.5)
-  sc_tolx <- controlParam("stop.tolx", 1e-12 * sigma)
-  keep.best <- controlParam("keep.best", TRUE)
+  stoprange <- controlParam("stoprange", 1e-12)
+  #sc_tolx <- controlParam("stop.tolx", 1e-12)
+  #sc_tolx <-  sc_tolx * sigma 
+  #keep.best <- controlParam("keep.best", TRUE)
   vectorized <- controlParam("vectorized", FALSE)
   log.all <- controlParam("diag", FALSE)
   log.sigma <- controlParam("diag.sigma", log.all)
@@ -61,7 +64,7 @@ cmaes_mod <- function (par, fn, ..., lower, upper, control = list()) {
   log.value <- controlParam("diag.value", log.all)
   log.pop <- controlParam("diag.pop", log.all)
   nbest <- controlParam("nbest", 100)
-  
+
   ## Strategy parameter setting (defaults as recommended by Nicolas Hansen):
   lambda <- controlParam("lambda", 4 + floor(3 * log(N)))
   mu <- controlParam("mu", floor(lambda/2))
@@ -121,7 +124,9 @@ cmaes_mod <- function (par, fn, ..., lower, upper, control = list()) {
   arfitness <- numeric(lambda)
   
   ## DP constraint count (add by V. V.)
-  n_notfeasible  <- 0
+  #n_notfeasible  <- 0
+
+  conv_code <- 0L
   
   while (iter < maxiter) {
     iter <- iter + 1L
@@ -129,16 +134,15 @@ cmaes_mod <- function (par, fn, ..., lower, upper, control = list()) {
     #  best.fit <- Inf
     #  best.par <- NULL
     #}
-    if (log.sigma) 
-      sigma.log[iter] <- sigma
+    #if (log.sigma) 
+    #  sigma.log[iter] <- sigma
     
     ## Generate new population
     arz <- matrix(rnorm(N * lambda), ncol = lambda)
     arx <- xmean + sigma * (BD %*% arz)
     
     ## Check box constraints
-    vx <- ifelse(arx > lower, ifelse(arx < upper, arx, upper), 
-                 lower)
+    vx <- ifelse(arx > lower, ifelse(arx < upper, arx, upper), lower)
     
     if (!is.null(nm)) 
       rownames(vx) <- nm
@@ -190,8 +194,7 @@ cmaes_mod <- function (par, fn, ..., lower, upper, control = list()) {
     if (log.value) 
       value.log[iter, ] <- arfitness[aripop]
     
-    ps <- (1 - cs) * ps + sqrt(cs * (2 - cs) * mueff) * (B %*% 
-                                                           zmean)
+    ps <- (1 - cs) * ps + sqrt(cs * (2 - cs) * mueff) * (B %*% zmean)
     hsig <- drop((norm(ps)/sqrt(1 - (1 - cs)^(2 * counteval/lambda))/chiN) < 
                    (1.4 + 2/(N + 1)))
     pc <- (1 - cc) * pc + hsig * sqrt(cc * (2 - cc) * mueff) * 
@@ -215,23 +218,47 @@ cmaes_mod <- function (par, fn, ..., lower, upper, control = list()) {
     D <- diag(sqrt(e$values), length(e$values))
     BD <- B %*% D
     
+    #### This algorithm is not called as stopfitness is set to be -Inf
+    ## This is more like a constraint on the assessing metric like rmse
+    #  to check the convergence if rmse is mall enough.
+    ## However, without the knowledge it is hard to set a value.
     if (arfitness[1] <= stopfitness * fnscale) {
       msg <- "Stop fitness reached."
       break
     }
-    if (all(D < sc_tolx) && all(sigma * pc < sc_tolx)) {
-      msg <- "All standard deviations smaller than tolerance."
+
+    #### We also tested the sensitivity of this method, but it is hard to understand what 
+    ## does this sc_tolx mean because D and sigma is adaptive.
+    #if (all(D < sc_tolx) && all(sigma * pc < sc_tolx)) {
+    #  msg <- paste0("All standard deviations smaller than tolerance, algorithm converged with iter = ", iter, ".")
+    #  conv_code <- 2L
+    #  break
+    #} else {
+    #  msg <- "Tolerance not reached, algorithm not converged"
+    #  conv_code <- 0L
+    #}
+    
+    #### Here we added a convergence check, added by FW
+    vx_range <- as.numeric(apply(vx, 1, max) - apply(vx, 1, min))
+    if (all(vx_range < stoprange)) {
+      msg <- paste0("All parameters within the defined range, algorithm converged with iter = ", iter, ".")
+      conv_code <- 2L
       break
+    } else {
+      msg <- "Tolerance not reached, algorithm not converged"
+      conv_code <- 0L
     }
+    
     if (arfitness[1] == arfitness[min(1 + floor(lambda/2), 
                                       2 + ceiling(lambda/4))]) {
       sigma <- sigma * exp(0.2 + cs/damps)
-      if (trace) 
-        message("Flat fitness function. Increasing sigma.")
+      #if (trace) 
+      #  message("Flat fitness function. Increasing sigma.")
     }
-    if (trace) 
-      message(sprintf("Iteration %i of %i: current fitness %f", 
-                      iter, maxiter, arfitness[1] * fnscale))
+    
+    #if (trace) 
+    #  message(sprintf("Iteration %i of %i: current fitness %f", 
+    #                  iter, maxiter, arfitness[1] * fnscale))
   }
   
   cnt <- c(`function` = as.integer(counteval), gradient = NA)
@@ -270,36 +297,36 @@ cmaes_mod <- function (par, fn, ..., lower, upper, control = list()) {
   }
   
   res <- list(par = best.par, value = best.fit/fnscale, model_out = best.out, counts = cnt, 
-              convergence = ifelse(iter >= maxiter, 1L, 0L), message = msg, 
+              convergence = ifelse(iter >= maxiter, 1L, conv_code), message = msg, 
               constr.violations = cviol)
   class(res) <- "cma_es.result"
   return(res)
 }
 
-#' Vectorized Modified CMA-ES Algorithm with Linear Scaling and Run Time (Internal)
-#' 
-#' Vectorized CMA-ES function to calibrate the VSM and RINGS3 models based on user-defined parameter ranges.
-#' The original CMA-ES function from the R package 'cmaes' by Olaf Mersmann was modified to export a number of optimal results.
-#' Linear scaling and run time were added to \code{cmaes_mod}.
-#' 
-#' @param obj_function An object function to be minimized (or maximized).
-#' @param parameters A list of control parameters returned from \code{\link{build_parameter}} 
-#'  using \code{calibration_method = "cmaes"}.
-#' @param controls A list of control parameters including:
-#'  \itemize{
-#'     \item{\code{sigma}}{(default: \code{2}) Normal distriabution parameter.}
-#'     \item{\code{mu}}{(default: \code{NULL}) The best candidate for each iteration.}
-#'     \item{\code{lambda}}{(default: \code{NULL}) Population size.}
-#'     \item{\code{maxit}}{(default: \code{500}) Maximum number of iterations.}
-#'     \item{\code{nbest}}{(default: \code{100}) Number of best parameter sets to return.}
-#'     \item{\code{scale_factor}}{(default: \code{10}) Scaling factor for parameter normalization.}
-#'   }
-#' @param tr_obs Numeric vector. A vector of one standardized tree-ring chronology.
-#' @param tr_ind Character. Type of tree-ring parameters to be used for CMA-ES calibration. 
-#' @param ... Additional arguments passed to the objective function (e.g., Temp, Prec, phi, etc.).
-#' 
-#' @return A list similar to the output of \code{\link[cmaes]{cma_es} with runtime.
-#' 
+#' Vectorized Modified CMA-ES Algorithm with Linear Scaling and Runtime (Internal)
+#'
+#' Vectorized CMA-ES algorithm for calibrating the VSM and RINGS3 models using user-defined parameter ranges.
+#' This function modifies the CMA-ES implementation from the R package 'cmaes' to return multiple optimal solutions.
+#' Linear scaling and runtime tracking are included.
+#'
+#' @param obj_function Objective function to be minimized (or maximized).
+#' @param parameters A list of control parameters returned from \code{\link{build_parameter}}
+#' using \code{method = "cmaes"}.
+#' @param controls A list of control parameters:
+#' \itemize{
+#'   \item \code{sigma} (default 2): Normal distribution parameter.
+#'   \item \code{mu} (default NULL): Best candidate at each iteration.
+#'   \item \code{lambda} (default NULL): Population size.
+#'   \item \code{maxit} (default 500): Maximum number of iterations.
+#'   \item \code{nbest} (default 100): Number of best parameter sets returned.
+#'   \item \code{scale_factor} (default 10): Parameter normalization scaling factor.
+#' }
+#' @param tr_obs Numeric vector of standardized tree-ring chronology.
+#' @param tr_ind Character. Type of tree-ring data used for calibration.
+#' @param ... Additional arguments passed to the objective function.
+#'
+#' @return A list containing optimization results and runtime information.
+#'
 #' @keywords internal
 
 cmaes_vectorized <- function(obj_function, parameters, controls = list(sigma=2, mu=NULL, lambda=NULL, maxit=500, nbest = 100, scale_factor = 10),
@@ -318,7 +345,7 @@ cmaes_vectorized <- function(obj_function, parameters, controls = list(sigma=2, 
   
   # The problem of unfeasible solutions, e.g., Tf1<= Tf2<=Tf3<=Tf4 in vsm, is resolved 
   # by re-ordering & re-assigning these parameters in the obj_function
-  #require(cmaes)
+ 
   cma_output <- cmaes_mod(par=param_init_s, 
                           fn=obj_function, 
                           parameters = parameters,
@@ -329,7 +356,8 @@ cmaes_vectorized <- function(obj_function, parameters, controls = list(sigma=2, 
                           tr_obs = tr_obs,
                           ...,
                           control=list(sigma=controls$sigma, mu=controls$mu, lambda=controls$lambda, 
-                                       maxit=controls$maxit, vectorized=T, nbest = controls$nbest))
+                                       maxit=controls$maxit, nbest = controls$nbest, 
+                                       stoprange = controls$stoptol * controls$scale_factor))
   
   end_time <- Sys.time()
   return(c(cma_output, runtime=round(as.numeric(end_time - start_time, units="secs"),1)))

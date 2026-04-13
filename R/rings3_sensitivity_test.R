@@ -1,30 +1,39 @@
-#' Sensitivity test of the RINGS3 Cambial Growth Model
-#' 
-#' Run sensitivity test to determine parameters that RINGS3 more sensitive to.
-#' 
+#' Sensitivity Test for the RINGS3 Cambial Growth Model
+#'
+#' Run a sensitivity test to determine which parameters the RINGS3 model is most sensitive to.
+#'
 #' @param clim A list of input climate data returned from \code{\link{build_climate_input}}.
-#' @param parameters A full list returned from \code{\link{build_climate_input}} (calibration_method = "stest")}.
-#' @param tr_obs Numeric vector or data frame. A vector of one standardized tree-ring width chronology.
-#' @param tr_ind Character. Type of tree-ring indices to be used for sensitivity test (default: \code{"mxd"}). 
-#' Must be in accordance with the simulated tree-ring parameters by RINGS3  
-#' (\code{"trw"}, \code{"mxd"}, \code{"mnd"}, \code{"meanden"}, or \code{"wmass"}).
-#' @param normalize Logical. Whether the metrics are calculated based on normalized data (default: \code{TRUE})?
-#' @param test_model_par Character vector or \code{NULL}. Parameters for sensitivity test.
-#' If \code{NULL} (default), all parameters in \code{parameters} will be tested. Otherwise, use a subset of parameters in \code{parameters}.
-#' @param gr_coupling Logical. Whether calculate growth rate coupled with VSM?
-#' @param vsm_out A list containing the output of a single VSM run (a 'vsm_out' object).
-#' @param coupling_method Method for coupling, either \code{"linear"} or \code{"nonlinear"}. See details in \code{vsm2rings3_growth_rate()}.
-#' @param vsm_dormancy Logical. Whether or not using cambial dormancy status from VSM output (default: \code{FALSE})?
-#' 
-#' @return A list containing Pearson's r and RMSE for sensitivity test on different parameters.
+#' @param parameters A parameter set returned from \code{\link{build_parameter}} using
+#' \code{method = "stest"}.
+#' @param tr_obs Numeric vector or data frame. Standardized tree-ring width chronology.
+#' @param tr_ind Character. Tree-ring index used for sensitivity testing (default: \code{"mxd"}).
+#' Must match simulated outputs from RINGS3, e.g. \code{"trw"}, \code{"mxd"}, \code{"mnd"},
+#' \code{"meanden"}, or \code{"wmass"}.
+#' @param normalize Logical. If TRUE, metrics are computed on normalized (z-scored) data (default: TRUE).
+#' @param test_model_par Character vector or NULL. Optional subset of parameter names to test.
+#' If NULL (default), all non-fixed parameters in \code{parameters} are tested.
+#' @param gr_coupling Logical. Whether to compute growth rates coupled with VSM output.
+#' @param vsm_out A single VSM model output object of class \code{"vsm_out"} (required if \code{gr_coupling = TRUE}).
+#' @param coupling_method Character. Coupling method, either \code{"linear"} or \code{"nonlinear"}.
+#' See \code{\link{vsm2rings3_growth_rate}} for details.
+#' @param vsm_dormancy Logical. Whether to use cambial dormancy status from VSM output (default: FALSE).
+#'
+#' @return A list containing sensitivity metrics (e.g., Pearson correlation and RMSE)
+#' for each tested parameter.
+#'
 #' @examples
-#' # Run sensitivity test on all the parameters that are not fixed, using non-normalized data.
-#' # sens_test <- rings_sens_test(clim, parameters ,tr_obs, tr_ind = "mxd", normalize = FALSE)
-#'  
-#' # Run sensitivity test using growth rates coupled with VSM and cambial dormancy status fron VSM
-#' # sens_test <- rings_sens_test(clim, parameters ,tr_obs, gr_coupling = TRUE,
-#'                               vsm_out = vsm_out, coupling_method = c("nonlinear"),
-#'                               vsm_dormancy = TRUE)
+#' # Basic sensitivity test
+#' # sens_test <- rings_sens_test(clim, parameters, tr_obs, tr_ind = "mxd", normalize = FALSE)
+#'
+#' # Sensitivity test with VSM-coupled growth rates
+#' # sens_test <- rings_sens_test(
+#' #   clim, parameters, tr_obs,
+#' #   gr_coupling = TRUE,
+#' #   vsm_out = vsm_out,
+#' #   coupling_method = "nonlinear",
+#' #   vsm_dormancy = TRUE
+#' # )
+#'
 #' @export
 
 rings3_sens_test <- function(clim, parameters, tr_obs, tr_ind = "mxd", normalize = TRUE, test_model_par = NULL,
@@ -32,10 +41,10 @@ rings3_sens_test <- function(clim, parameters, tr_obs, tr_ind = "mxd", normalize
                             vsm_dormancy = FALSE) {
   
   # Error checks
-  if (class(clim) != "clim_input") {
+  if (inherits(clim) != "clim_input") {
     stop("'clim' must be of class 'clim_input'.")
   }
-  if (class(parameters) != "sensitivity_par_input") {
+  if (inherits(parameters) != "sensitivity_par_input") {
     stop("Parameters must be of class 'sensitivity_par_input'.")
   }
   
@@ -112,7 +121,7 @@ rings3_sens_test <- function(clim, parameters, tr_obs, tr_ind = "mxd", normalize
     }
     
     # Is the vsm_out a "vsm_out" object?
-    if (class(vsm_out) != "vsm_out") {
+    if (inherits(vsm_out) != "vsm_out") {
       stop("The input vsm_out must be a 'vsm_out' object.")
     }
     

@@ -1,0 +1,39 @@
+Package: virtualRings
+Title: Process-Based Tree Growth Modeling and Parameter Calibration
+Version: 1.1.1
+Authors@R: 
+    c(person("Feng", "Wang",
+             email = "feng.wang@iowa.edu",
+             role = c("aut", "cre")),
+      person("Jeff", "Atkins",
+             email = "jwatkins6@vcu.edu",
+             role = c("ctb")))
+Description: Implements process-based tree growth modeling including the 
+    Vaganov-Shashkin cambial growth model and RINGS3 carbon allocation model. 
+    Provides tools for parameter calibration, sensitivity analysis, and 
+    simulation of daily tree-ring formation driven by climate inputs.
+License: GPL (>= 3)
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+Depends:
+    R (>= 3.5.0)
+Imports:
+    stats,
+    ggplot2,
+    tidyr,
+    tibble,
+    ggpubr,
+    zoo,
+    scales,
+    reshape2,
+    ggforce,
+    lubridate,
+    future,
+    future.apply,
+    magrittr,
+    dplyr
+Suggests:
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr

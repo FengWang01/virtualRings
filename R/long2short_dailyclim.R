@@ -12,6 +12,7 @@
 #' # Temp <- long2short_dailyclim(clim_df)
 #' 
 #' @export
+#' @importFrom magrittr %>%
 
 long2short_dailyclim <- function(clim_df){
   

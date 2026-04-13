@@ -11,11 +11,12 @@
 #' # plot_vsm_calibration(vsm_calibration)
 #' 
 #' @export
+#' @importFrom magrittr %>%
 
 plot_calibration <- function(x, par = NULL) {
   
   # Error checks
-  if (class(x) != "vsm_calibration_result" && class(x) != "rings3_calibration_result") {
+  if (inherits(x) != "vsm_calibration_result" && inherits(x) != "rings3_calibration_result") {
     stop("Object must be of class 'vsm_calibration_result' or 'rings3_calibration_result'.")
   }
   if (!requireNamespace("reshape2", quietly = TRUE)) {
@@ -26,7 +27,7 @@ plot_calibration <- function(x, par = NULL) {
     return(NULL)
   }
   if (is.null(par)) {
-    if (class(x) == "vsm_calibration_result") {
+    if (inherits(x) == "vsm_calibration_result") {
       par <- c("Tf1", "Tf2", "Tf3", "Tf4", "Wf1", "Wf2", "Wf3", "Wf4")
     } else {
       par <- sub(".*\\.", "", names(which(apply(x$best_paras, 1, sd) != 0)))
@@ -40,7 +41,7 @@ plot_calibration <- function(x, par = NULL) {
     paste(c(toupper(parts[1]), parts[-1]), collapse = " ")
   }
   
-  model <- gsub("_", replacement = " ", class(x))
+  model <- gsub("_", replacement = " ", inherits(x))
   model_title <- capitalize(model)
   
   # Plot parameters
@@ -123,8 +124,8 @@ plot_calibration <- function(x, par = NULL) {
 
 plot_sens_test <- function(x, stat = "r") {
   # Eres# Error checks
-  if (class(x) == "vsm_sensitivity_test" && class(x) == "rings3_sensitivity_test") {
-    stop("Object must be of class 'vsm_sensitivity_test' or 'rings3_sensitivity_test'. ")
+  if (inherits(x) == "vsm_sensitivity_test" && inherits(x) == "rings3_sensitivity_test") {
+    stop("Object must be of inherits 'vsm_sensitivity_test' or 'rings3_sensitivity_test'. ")
   }
   
   if (!stat %in% c("r", "rmse", "kge")){

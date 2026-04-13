@@ -8,19 +8,19 @@
 #' @param method Character. Calibration method, either \code{"cmaes"} or \code{"boot"}.
 #' @param tr_obs Numeric vector, matrix or data frame. A vector, matrix or a data frame 
 #' containing one or multiple columns of tree-ring parameter chronologies to be evaluated. 
-#' @param tr_ind Character scalar or vector. Type of tree-ring indices to be used for CMA-ES calibration (default: \code{"mxd}). 
+#' @param tr_ind Character scalar or vector. Type of tree-ring indices to be used for CMA-ES calibration (default: \code{"mxd"}). 
 #' Must be in accordance with the simulated tree-ring parameters by RINGS3  
 #' (\code{"trw"}, \code{"mxd"}, \code{"mnd"}, \code{"meanden"}, or \code{"wmass"}).
-#' @param stat Character. Statistic metrics used to assess the performance of simulated tree rings (for calibration). 
+#' @param stat Character. Statistic metrics used to assess the performance of simulated tree rings for calibration purposes. 
 #' Must be one of \code{"r"}, \code{"rmse"}, or \code{"kge"} (default: \code{"kge"}). 
-#' See details in \code{\link{sim_vs_obs}. \code{stat} cannot be 'all'.
-#' @param normalize Logical. Whether the metrics are calculated based on normalized data (default: \code{TRUE})?
+#' See details in \code{\link{sim_vs_obs}}. \code{stat} cannot be 'all'.
+#' @param normalize Logical. Whether the metrics are calculated based on normalized data (default: \code{TRUE}).
 #' @param gr_coupling Logical. Whether calculate growth rate coupled with VSM?
 #' @param vsm_out A list containing the output of a single VSM run (a 'model_out' object).
 #' @param coupling_method Method for coupling, one of: \code{"linear"}, \code{"nonlinear"}, 
 #' \code{"hybrid1"}, and \code{"hybrid2"}. See details in \code{vsm2rings3_growth_rate()}.
 #' @param vsm_dormancy Logical. Whether or not using cambial dormancy status from VSM output (default: \code{FALSE})?
-#' @param vsm_dormancy_use Character. Must be one of \code{"sday"}, \code{"fday"} (default: \code{FALSE})?
+#' @param vsm_dormancy_use Character. Must be one of \code{"sday"}, \code{"fday"} (default: \code{sday})
 #' @param nfi Numeric. The number of radial files for simulation (default: \code{1}).
 #' @param nbest Numeric. The number of the "best" matches to be returned.
 #' @param cmaes_controls A list of control parameters for CMA-ES calibration,
@@ -42,7 +42,7 @@
 #'   \item{\code{runtime}: Calibration runtime.}
 #' }
 #' @examples
-
+#' x <- rings3_calibration(clim, parameters, method = "cmaes", ...)
 #' @export
 
 rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind = "mxd", 
@@ -53,10 +53,10 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
                                                      scale_factor=10, stoptol = NULL)) {
   
   # Error checks
-  if (class(clim) != "clim_input") {
+  if (inherits(clim) != "clim_input") {
     stop("Input 'clim' must be a 'clim_input' object.")
   }
-  if (!class(parameters) %in% c("bootstrap_par_input", "cmaes_par_input")) {
+  if (!inherits(parameters) %in% c("bootstrap_par_input", "cmaes_par_input")) {
     stop("Input 'parameters' must be a 'bootstrap_par_input' or 'cmaes_par_input' object.")
   }
   if (!method %in% c("cmaes", "boot")) {
@@ -138,7 +138,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
     }
     
     # Is the vsm_out a "vsm_out" object?
-    if (class(vsm_out) != "vsm_out") {
+    if (inherits(vsm_out) != "vsm_out") {
       stop("The input vsm_out must be a 'vsm_out' object.")
     }
     
@@ -155,7 +155,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
   
   if (method == "cmaes") {
     # Must be parameter input for cmaes algorithm
-    if (class(parameters) != "cmaes_par_input") {
+    if (inherits(parameters) != "cmaes_par_input") {
       stop("Parameters must be of class 'cmaes_par_input'.")
     }
     
@@ -195,7 +195,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
     message(paste0(length(out$model_out), " best simulations returned."))
   } else if (method == "boot") {
     # Must be parameter input for cmaes algorithm
-    if (class(parameters) != "bootstrap_par_input") {
+    if (inherits(parameters) != "bootstrap_par_input") {
       stop("Parameters must be of class 'bootstrap_par_input'.")
     }
     
