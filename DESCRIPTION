@@ -1,10 +1,40 @@
-Package: vituralRings
-Type: Package
-Title: R package for tree-ring simulation using the Vaganov-Shashkin and RINGS3 model
-Version: 0.1.0
-Author: Feng Wang; Jeff Atkins
-Maintainer: The package maintainer <feng-wang@uiowa.edu>
-Description: This package provides realization and calibration of two process-based models that simulate tree ring formation. The Vaganov-Shashkin model is widely used in dendrochronology and simulates unitless ring width. The RINGS3 model is a recent published model that simulates both cell largement and wall thicknening, thus simulating ring width and density. 
-License: What license is it under?
+Package: virtualRings
+Title: Process-Based Tree Growth Modeling and Parameter Calibration
+Version: 1.1.1
+Authors@R: 
+    c(person("Feng", "Wang",
+             email = "feng.wang@iowa.edu",
+             role = c("aut", "cre")),
+      person("Jeff", "Atkins",
+             email = "jwatkins6@vcu.edu",
+             role = c("ctb")))
+Description: Implements process-based tree growth modeling including the 
+    Vaganov-Shashkin cambial growth model and RINGS3 carbon allocation model. 
+    Provides tools for parameter calibration, sensitivity analysis, and 
+    simulation of daily tree-ring formation driven by climate inputs.
+License: GPL (>= 3)
 Encoding: UTF-8
-LazyData: true
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+Depends:
+    R (>= 3.5.0)
+Imports:
+    stats,
+    ggplot2,
+    tidyr,
+    tibble,
+    ggpubr,
+    zoo,
+    scales,
+    reshape2,
+    ggforce,
+    lubridate,
+    future,
+    future.apply,
+    magrittr,
+    dplyr
+Suggests:
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr
+

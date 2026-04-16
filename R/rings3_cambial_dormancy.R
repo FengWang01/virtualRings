@@ -53,7 +53,6 @@ rings3_calc_dormancy <- function(Temp, tfc, dd_a, eday = 231, syear) {
 #' This function is used to test the suitable range of dd_a.
 #' @param Temp A 366 × n matrix of daily mean temperatures in degree C.
 #' @param param A data frame containing parameter settings read from standard Excel sheet.
-#' @param tfc Freezing point for degree-day and chill-day calculation.
 #' @param eday The first day of dormancy (default: \code{231}).
 #'
 #' @return A numeric matrix (366 x number of years) of dormancy status.
@@ -81,7 +80,7 @@ test_valid_dda <- function(Temp, param, eday = 231){
   check_df$dd_a <- dd_a_range
 
   for (i in 1:100) {
-    dorm_m <- ring3_calc_dormancy(Temp, tfc, dd_a_range[i], eday = 231)
+    dorm_m <- rings3_calc_dormancy(Temp, tfc, dd_a_range[i], eday = 231)
     matplot(dorm_m, type = 'l')
     if (length(which(apply(dorm_m, 2, sum) == 366)) > 1) {
       check_df$validity[i] <- FALSE

@@ -1,68 +1,64 @@
-#' Compare Simulated And Observed Tree-Ring Data
-#' 
-#' Computes statistical metrics (e.g., Pearson's correlation coefficient, root mean square error, 
-#' and 1 minus Kling-Gupta Efficiency) between simulated and observed tree-ring chronologies. 
-#' 
+#' Compare Simulated and Observed Tree-Ring Data
+#'
+#' Computes statistical metrics (Pearson's r, RMSE, and 1 - KGE)
+#' between simulated and observed tree-ring chronologies.
+#'
 #' @description
-#' This function evaluates the agreement between simulated and observed tree-ring data 
-#' standard performance metrics.
-#' If multiple tree-ring parameters are specified in \code{tr_ind}, the function 
-#' returns the average metric value across all parameters.
-#' Statistics will return NA if the simulated values are identical for more than 10% of the series length.
+#' This function evaluates agreement between simulated and observed
+#' tree-ring data using standard performance metrics.
+#'
+#' If multiple tree-ring parameters are specified in \code{tr_ind},
+#' the function returns the average metric value across parameters.
+#'
+#' Statistics return \code{NA} if more than 10\% of the simulated
+#' values are identical.
 #'
 #' @details
-#' The available statistical metrics include:
+#' Available statistical metrics:
 #' \itemize{
-#'   \item{\code{"r"}: Pearson's correlation coefficient, a measure of linear association.}
-#'   \item{\code{"rmse"}: Root mean square error, measuring the average magnitude of error.}
-#'   \item{\code{"kge"}: Kling-Gupta Efficiency, combining correlation, bias, and variability 
-#'   to assess model performance (Gupta et al., 2009). The returned value ranges from 
-#'   negative infinity to 1, where larger values indicate better agreement between simulation and observation. 
-#'   A method by Tang et al. (2021) is used to calculate Kling-Gupta Efficiency to avoid the anomalously negative 
-#'   values when the mean value is close to zero. Returned kge value equals r when \code{normalize = TRUE}}
+#'   \item \code{"r"}: Pearson correlation coefficient.
+#'   \item \code{"rmse"}: Root mean square error.
+#'   \item \code{"kge"}: Kling-Gupta Efficiency combining correlation,
+#'   bias, and variability (Gupta et al., 2009). Values range from
+#'   -Inf to 1, where higher is better.
+#'
+#'   A modified formulation (Tang et al., 2021) is used to avoid
+#'   extreme negative values when the mean is near zero.
 #' }
-#' 
-#' If the observed input is a vector or single-column matrix, and multiple tree-ring 
-#' indices are specified, the observation will be duplicated across all targets.
+#'
+#' If the observed input is a vector or single-column matrix and
+#' multiple tree-ring indices are specified, the observation will be
+#' duplicated across all targets.
+#'
 #' @param sim A 'vsm_out' or 'rings3_out' object.
-#' @param tr_obs Numeric vector, matrix or data frame. A vector, matrix or a data frame 
-#' containing one or multiple columns of tree-ring parameter chronologies to be evaluated. 
-#' If \code{obs} is a data frame and \code{tr_ind} contains more than one tree-ring parameters to be evaluated, 
-#' the number and names of columns of obs must match \code{tr_ind}. Otherwise error message will pop out.
-#' @param tr_ind Character scalar or vector. Type of tree-ring indices to be used for 
-#' evaluation (default: \code{"trw"}). Must be in accordance with the simulated tree-ring parameters by VSM or RINGS3.
-#' @param normalize Logical. Whether the metrics are calculated based on normalized data? 
-#' If \code{normalize = TRUE} (default), the assessment will be conducted based on Z-scored series.
-#' @param stat Character. Statistic metrics used to assess the performance of simulated tree rings.
-#'  Must be one of \code{"r"}, \code{"rmse"}, \code{"kge"}, or \code{"all"} (default: \code{"kge"}).
-#' \itemize{
-#'   \item{\code{"r"}: Pearson's correlation coefficient.}
-#'   \item{\code{"rmse"}: Root mean square error.}
-#'   \item{\code{"kge"}: Kling-Gupta Efficiency.}
-#'   \item{\code{"all"}: Returns all three metrics above.}
-#' }
-#' @param invert Logical. Whether the metric will be inverted by 1-metric? This only applies 
-#' to \code{stat = "r"} or \code{stat = "kge"} during calibration. Default: \code{FALSE}.
-#' @param message Logical. Whether print error messages (default: \code{TRUE})?
-#' 
-#' @return A numeric vector of assessment metric(s).
-#' 
-#' @references 
-#' Gupta, H. V., Kling, H., Yilmaz, K. K., & Martinez, G. F. (2009). Decomposition of the mean squared error and NSE performance criteria: Implications for improving hydrological modelling. \emph{Journal of Hydrology}, 377(1-2), 80–91. \doi{10.1016/j.jhydrol.2009.08.003}
-#' Tang, G., Clark, M. P., & Papalexiou, S. M. (2021). SC-earth: A station-based serially complete earth dataset from 1950 to 2019. \emph{Journal of Climate}, \bold{34}(16), 6493–6511. \doi{10.1175/JCLI-D-21-0067.1}
-
+#' @param tr_obs Numeric vector, matrix or data frame containing
+#' observed tree-ring chronologies.
+#' @param tr_ind Character scalar or vector specifying tree-ring indices.
+#' @param normalize Logical. If TRUE, uses z-scored series.
+#' @param stat Character. One of \code{"r"}, \code{"rmse"}, \code{"kge"}, or \code{"all"}.
+#' @param invert Logical. If TRUE, returns 1 - metric (used in calibration).
+#' @param verbose Logical. Whether to print error messages.
+#'
+#' @return A numeric vector of evaluation metric(s).
+#'
+#' @references
+#' Gupta, H. V., Kling, H., Yilmaz, K. K., & Martinez, G. F. (2009)...
+#' Tang, G., Clark, M. P., & Papalexiou, S. M. (2021)...
+#'
 #' @examples
-#' # Return all assessing metrics comparing simulated and observed ring width and maximum density for RINGS3
-#' # out <- sim_vs_obs(sim, tr_obs = tr_obs, tr_ind = c("mxd", "trw"), stat = "all")
-#' 
-#' # Return Pearson's r between simulated and observed ring width (trws) for VSM
-#' # out <- sim_vs_obs(sim, tr_obs = tr_obs, tr_ind = c("trws"), stat = "r")
+#' # Full metric set
+#' # out <- sim_vs_obs(sim, tr_obs, tr_ind = c("mxd", "trw"), stat = "all")
+#'
+#' # Correlation only
+#' # out <- sim_vs_obs(sim, tr_obs, tr_ind = "trws", stat = "r")
+#'
+#' @export
 
 sim_vs_obs <- function(sim, tr_obs, tr_ind = "trw", normalize = TRUE, stat = "r", 
                        invert = TRUE, message = TRUE) {
   # Error checks
   # sim
-  if (!class(sim) %in% c("vsm_out", "rings3_out") ){
+  if (!inherits(sim) %in% c("vsm_out", "rings3_out") ){
     stop("Input 'sim' must be of class 'vsm_out' or 'rings3_out'.")
   }
   
@@ -122,7 +118,7 @@ sim_vs_obs <- function(sim, tr_obs, tr_ind = "trw", normalize = TRUE, stat = "r"
   tr_obs <- tr_obs[, tr_ind, drop = FALSE]
   
   # tr_ind
-  model <- sub("_.*", "", class(sim))
+  model <- sub("_.*", "", inherits(sim))
   
   if (model == 'vsm') {
     if (!all(tr_ind %in% c("trw", "trws"))) {

@@ -33,6 +33,6 @@ rings3_growth_rate <- function(Temp, gr_parameters){
   out <- list(r_radial = r_radial,
               r_wall = r_wall)
   
-  class(out) <- "growth_rate"
+ class(out) <- "growth_rate"
   return(out)
 }

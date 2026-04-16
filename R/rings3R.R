@@ -14,7 +14,7 @@
 #' temperature-dependent growth rate or from \code{growth_rate_vsm_coupling()}. 
 #' If not provided (\code{growth_rate = NULL}), growth rate will be calculated only based on temperature.
 #' @param dormancy_matrix A numeric matrix (366 x number of years) of dormancy status, 
-#'  returned from \code{rings3_calc_dormancy()} or .
+#'  returned from \code{rings3_calc_dormancy()}.
 #' @param control A list of control parameters to be passed to the RINGS3 model.
 #'
 #' @return A list containing the RINGS3 simulation output:
@@ -214,7 +214,7 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL, dor
   if (is.null(growth_rate)) {
     growth_rate <- rings3_growth_rate(Temp = Temp, gr_parameters = parameters)
   } else {
-    if (class(growth_rate) != "growth_rate") {
+    if (inherits(growth_rate) != "growth_rate") {
       stop("Input 'growth_rate' must be a 'growth_rate' object.")
     }
   }
@@ -652,6 +652,6 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL, dor
   output$endDay <- eday
   output$parameters <- parameters
   
-  class(output) <- "rings3_out"
+ class(output) <- "rings3_out"
   return(output)
 }

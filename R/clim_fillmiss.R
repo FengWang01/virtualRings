@@ -1,19 +1,35 @@
-#' Fill Missing Values in Daily Climate Data.
+#' Fill Missing Values in Daily Climate Data
 #'
-#' Translated from the Matlab code of Anchukaitis et al., 2020. https://doi.org/10.1016/j.dendro.2020.125677.
-#' 
-#' @param clim A numeric matrix (366 x number of years) of daily climate, Temp or Prec.
-#'  Data for day 366 must be provided for leap years. The 366th row should be \code{NA} for non-leap years.
-#' @param outlier_bnd Numeric vector of length two. Outlier bounds.
-#' @param missing_flag Numeric or character. Flag for missing values in data (default: \code{-999.99}).
+#' Translated from Matlab code of Anchukaitis et al. (2020).
+#' See https://doi.org/10.1016/j.dendro.2020.125677
+#'
+#' @param clim A numeric matrix (366 x number of years) of daily climate (Temp or Prec).
+#' Data for day 366 must be provided for leap years.
+#' The 366th row should be \code{NA} for non-leap years.
+#'
+#' @param outlier_bnd Numeric vector of length two specifying outlier bounds.
+#'
+#' @param missing_flag Value used to represent missing data.
+#' Can be numeric or character (default: \code{-999.99}).
+#'
 #' @param syear Numeric. Start year of climate data.
 #' @param eyear Numeric. End year of climate data.
-#' @param method Character. Methods to be used for interpolation (default: \code{approx}). 
-#'  Choose one of "approx" for approximation, "spline" for spline, "zero" for replacing missing values with zero.
-#' 
-#' @return A numeric matrix (366 x number of years) of gap filled daily climate.
+#'
+#' @param method Character. Interpolation method.
+#' Choose one of \code{"approx"} (linear interpolation),
+#' \code{"spline"} (spline interpolation), or
+#' \code{"zero"} (replace missing values with zero).
+#'
+#' @return A numeric matrix (366 x number of years) of gap-filled daily climate.
+#'
 #' @examples
-#' # filled_climate <- clim_fillmiss(clim = Temp, outlier_bnd = c(-40,60), missing_flag = NA, syear = 1970, eyear = 2000)
+#' # filled_climate <- clim_fillmiss(
+#' #   clim = Temp,
+#' #   outlier_bnd = c(-40, 60),
+#' #   missing_flag = NA,
+#' #   syear = 1970,
+#' #   eyear = 2000
+#' # )
 #'
 #' @export
 

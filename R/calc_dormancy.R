@@ -15,7 +15,7 @@
 
 vsm_calc_dormancy <- function(x, use = "sday"){
   # Error checks
-  if (class(x) != "vsm_out") {
+  if (inherits(x) != "vsm_out") {
     stop("Input x must be a 'vsm_out' object.")
   }
   

@@ -19,7 +19,7 @@
 #' @param stat Character. Statistic metrics used to assess the performance of simulated tree rings.
 #' Must be one of \code{"r"}, \code{"rmse"}, \code{"kge"}, or \code{"all"}.
 #'
-#' @return A list similar to the output of \code{\link[cmaes]{cma_es}.
+#' @return A list similar to the output of \code{\link[cmaes]{cma_es}}.
 #' 
 #' @keywords internal
 

@@ -3,15 +3,13 @@
 #' Get optimal simulation parameters based on the nbest calibrated outputs. 
 #' 
 #' @param x A `vsm_calibration_result` or `rings3_calibration_result` object.
-#' @param tr_ind Character. Choose the type of tree-ring parameters. Must be in 
-#' accordance with the simulated tree-ring parameters by VSM or RINGS3.
 #' @param nbest The number of the "best" simulations to be .
 #' @param para_ci Numeric. The uncertainty range of parameters and model outputs.
 #'
 #' @return A listing containing optimal and best parameters and parameter ranges.
 #' 
 #' @examples
-#' # get_opt_parameter(vsm_calibration, tr_ind = "trw", nbest = 10, para_ci = 0.05)
+#' # get_opt_parameter(vsm_calibration, nbest = 10, para_ci = 0.05)
 #' 
 #' @export
 
@@ -19,7 +17,7 @@ get_opt_parameter <- function(x, nbest = NULL, para_ci = 0.05) {
   
   # Error checks
   # x
-  if (!class(x) %in% c("vsm_calibration_result", "rings3_calibration_result") ){
+  if (!inherits(x) %in% c("vsm_calibration_result", "rings3_calibration_result") ){
     stop("Input 'x' must be of class 'vsm_calibration_result' or 'rings3_calibration_result'.")
   }
   
