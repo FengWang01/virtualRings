@@ -7,17 +7,17 @@ tf,273.15,273.15,273.15,decimal,Freezing temperature (K).
 res,2000,10000,4359,integer,Resistance to carbohydrate flux between cells (day ml-1).
 m0,4,100,19.4,decimal,"Wall growth constant (mg ml-1 day-1), calibrated."
 Km,0.1,20,5.1,decimal,"Effective Michaelis constant for wall building (mg ml-1), calibrated."
-dd_a,1,50,15,decimal,Asymptote for calculation of heat sum on the day of cambial release.
+dd_a,5,200,15,decimal,Asymptote for calculation of heat sum on the day of cambial release.
+dd_b,0,5000,4401.8,decimal,Chilling-deficit forcing increment.
+dd_k,-0.1,-0.001,-0.042,decimal,Chill-day sum from DOY 305.
 mu_b,7,15,8.8,decimal,"Mean cell birth size (radial length, um). DO NOT set this value to small - far from reality."
 f_phloem,0.315,0.315,0.315,decimal,Probability of initial dividing to phloem mother (should not be greater than 1).
 ttl,40,70,50.1,decimal,Cell tangential length (um; should not be greater than 100).
 t_pw,0.8,0.8,0.8,decimal,Primary cell wall thickness (um).
 pz_a,-100,-10,-50.86372,decimal,Proliferation zone intercept (um).
 pz_b,1,15,7.466117,decimal,Proliferation zone slope (um hr-1).
-ez_a,-1000,-10,-743.5649,decimal,Enlargement-only zone intercept (DOY 185; um).
-ez_a0,1257,1257,1257,decimal,Enlargement-only zone intercept (DOY < 185; um).
-ez_b,1,100,51.72611,decimal,Enlargement-only zone slope (DOY 185; um hr-1)
-ez_b0,-5.01,-5.01,-5.01,decimal,Enlargement-only zone slope (DOY < 185; um hr-1)
+ez_a,-1000,-10,-743.5649,decimal,Enlargement-only zone intercept (DOY ³ 185; um).
+ez_b,1,100,51.72611,decimal,Enlargement-only zone slope (DOY ³ 185; um hr-1)
 tz_a,-1000,-10,-427.3073,decimal,Wall-thickening zone intercept (um).
 tz_b,0.1,100,68.81009,decimal,Wall-thickening zone slope (um).
 sigma_a,0.105,0.105,0.105,decimal,Standard deviation of division asymmetry.

@@ -91,10 +91,10 @@ vsmR <- function(Temp, Prec, phi, syear, eyear, parameters) {
   
   # Declare variables to satisfy R CMD check
   # These are extracted from the parameters list via list2env() above
-  b10 <- b1 <- b11 <- b14 <- b15 <- rootd <- Wo <- SNo <- Tg <- K9 <- 
-    Tm <- K10 <- K1 <- a1 <- a2 <- Tf1 <- Tf2 <- Tf3 <- Tf4 <- 
-    Wf1 <- Wf2 <- Wf3 <- Wf4 <- b9 <- b8 <- b5 <- b6 <- b7 <- b4 <- 
-    k2 <- k3 <- K4 <- SNmt <- SNr <- k1 <- Pmax <- rated <- Wmin <- Wmax <- NULL
+    b10 <- b1 <- b11 <- b14 <- b15 <- rootd <- Wo <- SNo <- Tg <- K9 <- 
+  #  Tm <- K10 <- K1 <- a1 <- a2 <- Tf1 <- Tf2 <- Tf3 <- Tf4 <- 
+  #  Wf1 <- Wf2 <- Wf3 <- Wf4 <- b9 <- b8 <- b5 <- b6 <- b7 <- b4 <- 
+  #  k2 <- k3 <- K4 <- SNmt <- SNr <- k1 <- Pmax <- rated <- Wmin <- Wmax <- NULL
 
   
   #cat("Vaganov-Shashkin Cambial Growth Model [vsmR] [version 1.0]")
@@ -207,7 +207,7 @@ vsmR <- function(Temp, Prec, phi, syear, eyear, parameters) {
     #################################
     ## INITIALIZE CAMBIUM
     # Set the initial state of the cambium and a few other things if this the first simulation year
-    ndc <- 0 # define as empty prior to loop
+    # ndc <- 0 # define as empty prior to loop. # feng annotated this because it is a parameter input
     
     if(iyear[cyear] == syear || ndc == 0){ 
       # If this is the first year of the simulation, create a generic cambium
@@ -306,7 +306,7 @@ vsmR <- function(Temp, Prec, phi, syear, eyear, parameters) {
       x <- Temp[t,cyear]
       GrT[t,cyear] <- piece_wise_growth_rate(x = x, para = c(Tf1, Tf2, Tf3, Tf4))
  
-      x = sm[t,cyear]
+      x <- sm[t,cyear]
       GrW[t,cyear] <- piece_wise_growth_rate(x = x, para = c(Wf1, Wf2, Wf3, Wf4))
       
       # Are we in a leap year?

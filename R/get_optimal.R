@@ -17,7 +17,7 @@ get_opt_parameter <- function(x, nbest = NULL, para_ci = 0.05) {
   
   # Error checks
   # x
-  if (!inherits(x) %in% c("vsm_calibration_result", "rings3_calibration_result") ){
+  if (!inherits(x, c("vsm_calibration_result", "rings3_calibration_result"))){
     stop("Input 'x' must be of class 'vsm_calibration_result' or 'rings3_calibration_result'.")
   }
   

@@ -86,7 +86,8 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL, dor
       stop("Domancy matrix must have the same dimension as for the Temp matrix.")
     }
   } else {
-    dormancy_matrix <- rings3_calc_dormancy(Temp = Temp, tfc = tfc, dd_a = dd_a, syear = syear)
+    dormancy_matrix <- rings3_calc_dormancy(Temp = Temp, tfc = tfc, dd_a = dd_a, 
+                                            dd_b = dd_b, dd_k = dd_k, syear = syear)
   }
   
   # If there are many years during which the tree has no cambial activity, it is most likely that 

@@ -2,16 +2,18 @@
 #'
 #' @param Temp A 366 × n matrix of daily mean temperatures in degree C.
 #' @param dd_a Asymptote for calculation of heat sum on the day of cambial release.
+#' @param dd_b Chilling-deficit forcing increment.
+#' @param dd_k Chill-day sum from DOY 305.
 #' @param tfc Freezing point for degree-day and chill-day calculation.
 #' @param eday The first day of dormancy (default: \code{231}).
 #'
 #' @return A numeric matrix (366 x number of years) of dormancy status.
 #' @details
 #' Dormancy is assumed to resume at DOY 231 and follows the empirical function:
-#' \deqn{dd_{req} = dd_a + 4401.8 * exp(-0.042 * cd)}
+#' \deqn{dd_{req} = dd_a + dd_b * exp(dd_k * cd)}
 #' @keywords internal
 
-rings3_calc_dormancy <- function(Temp, tfc, dd_a, eday = 231, syear) {
+rings3_calc_dormancy <- function(Temp, tfc, dd_a, dd_b, dd_k, eday = 231, syear) {
   n_years <- ncol(Temp)
   dorm_m <- matrix(TRUE, 366, n_years)
   
@@ -33,7 +35,7 @@ rings3_calc_dormancy <- function(Temp, tfc, dd_a, eday = 231, syear) {
       }
       
       # Calculate dd required (Eq. 18)
-      dd_req <- dd_a + 4401.8 * exp(-0.042 * cd)
+      dd_req <- dd_a + dd_b * exp(dd_k * cd)
       
       # Determine dormancy status
       if (dd >= dd_req) {

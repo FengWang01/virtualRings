@@ -19,7 +19,7 @@ rings3_growth_rate <- function(Temp, gr_parameters){
   # Unlist parameters to working environment
   list2env(gr_parameters, envir = environment())
   
-  r_radial = r_wall <- matrix(NA, nrow = 366, ncol = ncol(Temp))
+  # r_radial = r_wall <- matrix(NA, nrow = 366, ncol = ncol(Temp))
   
   # Temperature in (K)
   Temp_k <- Temp + 273.15

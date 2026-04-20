@@ -42,7 +42,7 @@
 #' @export
 #' @importFrom magrittr %>%
 
-build_parameter <- function(param, method = "boot", nboot = 1000, s_points = 10) {
+build_parameter <- function(param, method = c("boot", "cmaes", "stest"), nboot = 1000, s_points = 10) {
 
   ## =========================
   ## INPUT VALIDATION
@@ -70,10 +70,10 @@ build_parameter <- function(param, method = "boot", nboot = 1000, s_points = 10)
                "ndc","b1","b2","b3","b4","b5","b6","b7","b8","b9","b10","b11",
                "b12","b13","b14","b15")
   
-  rings3_par <- c("r0","kb","Ea","Eaw","tf","res","m0","Km","dd_a","mu_b","f_phloem",
-                  "ttl","t_pw","pz_a","pz_b","ez_a","ez_a0","ez_b","ez_b0",
-                  "tz_a","tz_b","sigma_a","sigma","fd","gasym","tal",
-                  "rho_w","rho_pw","Cbase")
+  rings3_par <- c("r0", "kb", "Ea", "Eaw", "tf", "res", "m0", "Km", "dd_a", "dd_b", 
+                  "dd_k", "mu_b", "f_phloem", "ttl", "t_pw", "pz_a", "pz_b", 
+                  "ez_a", "ez_b", "tz_a", "tz_b", "sigma_a", "sigma", "fd", "gasym", 
+                  "tal", "rho_w", "rho_pw", "Cbase")
   
   if (identical(param$parameter, vsm_par)) {
     is_vsm <- TRUE
@@ -119,7 +119,7 @@ build_parameter <- function(param, method = "boot", nboot = 1000, s_points = 10)
       full_par_list = setNames(as.list(param_df$initial), param_df$parameter)
     )
     
-    inherits(param_list) <- "cmaes_par_input"
+    class(param_list) <- "cmaes_par_input"
     return(param_list)
   }
   
@@ -180,7 +180,7 @@ build_parameter <- function(param, method = "boot", nboot = 1000, s_points = 10)
       }
     }
     
-    inherits(param_list) <- "boot_par_input"
+    class(param_list) <- "boot_par_input"
     return(param_list)
   }
   
@@ -223,7 +223,7 @@ build_parameter <- function(param, method = "boot", nboot = 1000, s_points = 10)
     }
     
     names(param_list) <- paste0("test.", stest_par_names)
-    inherits(param_list) <- "sensitivity_par_input"
+    class(param_list) <- "sensitivity_par_input"
     return(param_list)
   }
   

@@ -36,7 +36,7 @@ vsm2rings3_growth_rate <- function(Temp, vsm_out, rings3_gr_param, method = "non
                                    make_plot = FALSE){ 
 
   # Error checks
-  if(inherits(vsm_out) != "vsm_out"){
+  if(!inherits(vsm_out, "vsm_out")){
     stop("The input vsm_out must be a 'vsm_out' object.")
   }
   

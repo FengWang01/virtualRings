@@ -1,6 +1,6 @@
 #' Compare Simulated and Observed Tree-Ring Data
 #'
-#' Computes statistical metrics (Pearson's r, RMSE, and 1 - KGE)
+#' Computes statistical metrics (Pearson's r, RMSE, and KGE)
 #' between simulated and observed tree-ring chronologies.
 #'
 #' @description
