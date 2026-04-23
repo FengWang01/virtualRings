@@ -53,10 +53,10 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
                                                      scale_factor=10, stoptol = NULL)) {
   
   # Error checks
-  if (inherits(clim) != "clim_input") {
+  if (!inherits(clim, "clim_input")) {
     stop("Input 'clim' must be a 'clim_input' object.")
   }
-  if (!inherits(parameters) %in% c("bootstrap_par_input", "cmaes_par_input")) {
+  if (!inherits(parameters, c("bootstrap_par_input", "cmaes_par_input"))) {
     stop("Input 'parameters' must be a 'bootstrap_par_input' or 'cmaes_par_input' object.")
   }
   if (!method %in% c("cmaes", "boot")) {
@@ -138,7 +138,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
     }
     
     # Is the vsm_out a "vsm_out" object?
-    if (inherits(vsm_out) != "vsm_out") {
+    if (!inherits(vsm_out, "vsm_out")) {
       stop("The input vsm_out must be a 'vsm_out' object.")
     }
     
@@ -155,7 +155,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
   
   if (method == "cmaes") {
     # Must be parameter input for cmaes algorithm
-    if (inherits(parameters) != "cmaes_par_input") {
+    if (!inherits(parameters, "cmaes_par_input")) {
       stop("Parameters must be of class 'cmaes_par_input'.")
     }
     
@@ -195,7 +195,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
     message(paste0(length(out$model_out), " best simulations returned."))
   } else if (method == "boot") {
     # Must be parameter input for cmaes algorithm
-    if (inherits(parameters) != "bootstrap_par_input") {
+    if (!inherits(parameters, "bootstrap_par_input")) {
       stop("Parameters must be of class 'bootstrap_par_input'.")
     }
     
