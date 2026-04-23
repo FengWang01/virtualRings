@@ -180,7 +180,7 @@ build_parameter <- function(param, method = c("boot", "cmaes", "stest"), nboot =
       }
     }
     
-    class(param_list) <- "boot_par_input"
+    class(param_list) <- "bootstrap_par_input"
     return(param_list)
   }
   
