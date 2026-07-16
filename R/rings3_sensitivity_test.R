@@ -13,10 +13,19 @@
 #' @param test_model_par Character vector or NULL. Optional subset of parameter names to test.
 #' If NULL (default), all non-fixed parameters in \code{parameters} are tested.
 #' @param gr_coupling Logical. Whether to compute growth rates coupled with VSM output.
+#' @param full_rate Logical. Whether to fully couple VSM rates. 
+#' If \code{TRUE}, the model will use VSM simulated radial and wall thickening rates. 
+#' If \code{FALSE}, the model will only use VSM simulated radial rates while retaining
+#' the temperature-dependent growth rate from the original RINGS3 model. This option is 
+#' used only for separating climatic control on radial and wall growth. The partial coupling
+#' was shown to better simulate both TRW and MXD data at boreal sites, likely because these
+#' two parameters are limited by different environmental factors at boreal sites 
+#' (TRW: temperature + precipitation; MXD: mainly temperature). 
 #' @param vsm_out A single VSM model output object of class \code{"vsm_out"} (required if \code{gr_coupling = TRUE}).
-#' @param coupling_method Character. Coupling method, either \code{"linear"} or \code{"nonlinear"}.
-#' See \code{\link{vsm2rings3_growth_rate}} for details.
+#' @param coupling_method Character. Coupling method: \code{"nonlinear"} (default) or \code{"linear"}.
+#' See \code{\link{vsm2rings3_growth_rate}}.
 #' @param vsm_dormancy Logical. Whether to use cambial dormancy status from VSM output (default: FALSE).
+#' @param vsm_dormancy_use Character. Must be one of \code{"sday"}, \code{"fday"} (default: \code{sday})
 #'
 #' @return A list containing sensitivity metrics (e.g., Pearson correlation and RMSE)
 #' for each tested parameter.
@@ -31,20 +40,21 @@
 #' #   gr_coupling = TRUE,
 #' #   vsm_out = vsm_out,
 #' #   coupling_method = "nonlinear",
-#' #   vsm_dormancy = TRUE
+#' #   vsm_dormancy = TRUE,
+#' #   vsm_dormancy_use = "sday"
 #' # )
 #'
 #' @export
 
 rings3_sens_test <- function(clim, parameters, tr_obs, tr_ind = "mxd", normalize = TRUE, test_model_par = NULL,
                             gr_coupling = FALSE, vsm_out = NULL, coupling_method = NULL,
-                            vsm_dormancy = FALSE) {
+                            full_rate = TRUE, vsm_dormancy = FALSE, vsm_dormancy_use = "sday") {
   
   # Error checks
-  if (inherits(clim) != "clim_input") {
+  if (!inherits(clim, "clim_input")) {
     stop("'clim' must be of class 'clim_input'.")
   }
-  if (inherits(parameters) != "sensitivity_par_input") {
+  if (!inherits(parameters, "sensitivity_par_input")) {
     stop("Parameters must be of class 'sensitivity_par_input'.")
   }
   
@@ -121,7 +131,7 @@ rings3_sens_test <- function(clim, parameters, tr_obs, tr_ind = "mxd", normalize
     }
     
     # Is the vsm_out a "vsm_out" object?
-    if (inherits(vsm_out) != "vsm_out") {
+    if (!inherits(vsm_out, "vsm_out")) {
       stop("The input vsm_out must be a 'vsm_out' object.")
     }
     
@@ -143,24 +153,26 @@ rings3_sens_test <- function(clim, parameters, tr_obs, tr_ind = "mxd", normalize
     run_rings3_boot(Temp = Temp, phi = phi, syear = syear, eyear = eyear,
                     parameters = par, gr_coupling = gr_coupling, vsm_out = vsm_out,
                     coupling_method = coupling_method,
-                    vsm_dormancy = vsm_dormancy, return_all = FALSE, 
+                    full_rate = full_rate,
+                    vsm_dormancy = vsm_dormancy, 
+                    vsm_dormancy_use = vsm_dormancy_use,
+                    return_all = FALSE, 
                     control = list(nfi = 1, lmax = 1e+05, TOL = 0.001, itermax = 100, 
                                    density_diagnostic = FALSE))
   })
 
   stat_res <- lapply(c(1:length(test_model_par)), function(k) {
     # remove invalid simulation
-    vsm_k <- res[[k]][!sapply(res[[k]], function(x) is.null(x) || all(is.na(x)))]
+    rings3_k <- res[[k]][!sapply(res[[k]], function(x) is.null(x) || all(is.na(x)))]
     #test_model_par_names_k <- test_model_par[k]
-    vsm_sim_k <- do.call("rbind", lapply(vsm_k, function(x) {
+    rings3_sim_k <- do.call("rbind", lapply(rings3_k, function(x) {
       metric_vals <- sim_vs_obs(
         sim = x,
         tr_obs = tr_obs,
         tr_ind = tr_ind,
-        normalize = TRUE,
+        normalize = normalize,
         stat = "all", 
-        message = FALSE,
-        discard_identical_value = FALSE
+        message = FALSE
       )
       
       if (length(metric_vals) == 1) {
@@ -178,12 +190,12 @@ rings3_sens_test <- function(clim, parameters, tr_obs, tr_ind = "mxd", normalize
       ))
     }))
     
-    colnames(vsm_sim_k) <- c("value", "r", "rmse", "kge", "param")
+    colnames(rings3_sim_k) <- c("value", "r", "rmse", "kge", "param")
     
-    return(vsm_sim_k)
+    return(rings3_sim_k)
   })
 
   names(stat_res) <- test_model_par
-  class(stat_res) <- "vsm_sensitivity_test"
+  class(stat_res) <- "rings3_sensitivity_test"
   return(stat_res)
 }

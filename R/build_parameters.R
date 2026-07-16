@@ -189,8 +189,8 @@ build_parameter <- function(param, method = c("boot", "cmaes", "stest"), nboot =
   ## =========================
   if (method == "stest") {
     
-    if (!is.numeric(s_interval) || length(s_interval) != 1 || s_interval < 2) {
-      stop("s_interval must be >= 2.")
+    if (!is.numeric(s_points) || length(s_points) != 1 || s_points < 2) {
+      stop("s_points must be >= 2.")
     }
     
     if (is_vsm) {
@@ -200,15 +200,15 @@ build_parameter <- function(param, method = c("boot", "cmaes", "stest"), nboot =
     para_full <- setNames(as.list(param_df$default_value), param_df$parameter)
     
     stest_par_names <- param_df$parameter[!param_df$is_fixed]
-
-
+    
+    param_list <- list()
     for (i in 1:length(stest_par_names)) {
       stest_par_i <- stest_par_names[i]
       stest_par_is <- seq(param_df[param_df$parameter == stest_par_i, "lower_bnd"],
                           param_df[param_df$parameter == stest_par_i, "upper_bnd"],
                           length.out = s_points)
       
-      param_list0 <- list()
+      param_list_i <- list()
       for (k in 1:s_points) {
         stest_par_is[k]
         param_k <- insert_cali_par(stest_par_is[k], stest_par_i, para_full)

@@ -67,8 +67,7 @@ plot_calibration <- function(x, par = NULL) {
     ggforce::facet_wrap_paginate(~Var2, scales = "free", ncol = 4, nrow = 2, page = i) +
     ggplot2::theme_bw() +
     ggplot2::theme(aspect.ratio = 1) +
-    #ggplot2::ggtitle(paste0("VSM: Calibration parameters"))
-    ggplot2::ggtitle((paste0("VSM: Calibration parameters", " (p.", i, "/", n_pages, ")")))
+    ggplot2::ggtitle((paste0(model_title, ": Calibration parameters", " (p.", i, "/", n_pages, ")")))
   print(p1)
   }
   
@@ -124,7 +123,7 @@ plot_calibration <- function(x, par = NULL) {
 
 plot_sens_test <- function(x, stat = "r") {
   # Eres# Error checks
-  if (inherits(x, c("vsm_sensitivity_test", "rings3_sensitivity_test"))) {
+  if (!inherits(x, c("vsm_sensitivity_test", "rings3_sensitivity_test"))) {
     stop("Object must be of inherits 'vsm_sensitivity_test' or 'rings3_sensitivity_test'. ")
   }
   

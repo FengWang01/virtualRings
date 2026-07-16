@@ -91,7 +91,8 @@ vsmR <- function(Temp, Prec, phi, syear, eyear, parameters) {
   
   # Declare variables to satisfy R CMD check
   # These are extracted from the parameters list via list2env() above
-    b10 <- b1 <- b11 <- b14 <- b15 <- rootd <- Wo <- SNo <- Tg <- K9 <- 
+  # I am not quite sure if the below scripts really work - FW
+  #  b10 <- b1 <- b11 <- b14 <- b15 <- rootd <- Wo <- SNo <- Tg <- K9 <- 
   #  Tm <- K10 <- K1 <- a1 <- a2 <- Tf1 <- Tf2 <- Tf3 <- Tf4 <- 
   #  Wf1 <- Wf2 <- Wf3 <- Wf4 <- b9 <- b8 <- b5 <- b6 <- b7 <- b4 <- 
   #  k2 <- k3 <- K4 <- SNmt <- SNr <- k1 <- Pmax <- rated <- Wmin <- Wmax <- NULL

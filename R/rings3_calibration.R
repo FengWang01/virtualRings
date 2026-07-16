@@ -16,11 +16,19 @@
 #' See details in \code{\link{sim_vs_obs}}. \code{stat} cannot be 'all'.
 #' @param normalize Logical. Whether the metrics are calculated based on normalized data (default: \code{TRUE}).
 #' @param gr_coupling Logical. Whether calculate growth rate coupled with VSM?
+#' @param full_rate Logical. Whether to fully couple VSM rates. 
+#' If \code{TRUE}, the model will use VSM simulated radial and wall thickening rates. 
+#' If \code{FALSE}, the model will only use VSM simulated radial rates while retaining
+#' the temperature-dependent growth rate from the original RINGS3 model. This option is 
+#' used only for separating climatic control on radial and wall growth. The partial coupling
+#' was shown to better simulate both TRW and MXD data at boreal sites, likely because these
+#' two parameters are limited by different environmental factors at boreal sites 
+#' (TRW: temperature + precipitation; MXD: mainly temperature). 
 #' @param vsm_out A list containing the output of a single VSM run (a 'model_out' object).
-#' @param coupling_method Method for coupling, one of: \code{"linear"}, \code{"nonlinear"}, 
-#' \code{"hybrid1"}, and \code{"hybrid2"}. See details in \code{vsm2rings3_growth_rate()}.
+#' @param coupling_method Character. Coupling method: \code{"nonlinear"} (default) or \code{"linear"}.
+#' See \code{\link{vsm2rings3_growth_rate}}.
 #' @param vsm_dormancy Logical. Whether or not using cambial dormancy status from VSM output (default: \code{FALSE})?
-#' @param vsm_dormancy_use Character. Must be one of \code{"sday"}, \code{"fday"} (default: \code{sday})
+#' @param vsm_dormancy_use Character. Must be \code{"sday"} (default) or \code{"fday"}.
 #' @param nfi Numeric. The number of radial files for simulation (default: \code{1}).
 #' @param nbest Numeric. The number of the "best" matches to be returned.
 #' @param cmaes_controls A list of control parameters for CMA-ES calibration,
@@ -47,7 +55,8 @@
 
 rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind = "mxd", 
                                stat = "kge", normalize = TRUE, 
-                               gr_coupling = FALSE, vsm_out = NULL, coupling_method = NULL, 
+                               gr_coupling = FALSE, full_rate = FALSE, 
+                               vsm_out = NULL, coupling_method = NULL, 
                                vsm_dormancy = FALSE, vsm_dormancy_use = "sday", nfi = 1, nbest = 100, 
                                cmaes_controls = list(sigma=2, mu=NULL, lambda=NULL, maxit=100, 
                                                      scale_factor=10, stoptol = NULL)) {
@@ -80,7 +89,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
   }
   
   if (length(tr_ind) > 1) {
-    message("Each metrics for ", paste(tr_ind, collapse = " and "), " are averaged.")
+    message("The metric values for ", paste(tr_ind, collapse = " and "), " are averaged.")
   }
   
   # Format a single numeric vector or a single column data frame / matrix
@@ -96,7 +105,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
       tr_obs <- as.data.frame(matrix(rep(tr_obs, length(tr_ind)), 
                                      byrow = FALSE, ncol = length(tr_ind)))
       colnames(tr_obs) <- tr_ind
-      message("The only one tree-ring chronology is used to calibrate ",
+      message("Only one tree-ring chronology is used to calibrate ",
               paste(tr_ind, collapse = " and "), ".")
     }
   }else if (is.data.frame(tr_obs)) {
@@ -108,7 +117,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
       # Replicate N columns of 
       tr_obs <- as.data.frame(matrix(rep(tr_obs[,1], each = length(tr_ind)), byrow = T, ncol = length(tr_ind)))
       colnames(tr_obs) <- tr_ind
-      message(paste0("The only one tree-ring chronology is used to evaluate ", 
+      message(paste0("Only one tree-ring chronology is used to evaluate ", 
                      paste(tr_ind, collapse = " and "), "."))
       
     } else if (ncol(tr_obs) != length(tr_ind)) {
@@ -126,7 +135,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
   tr_obs <- tr_obs[, tr_ind, drop = FALSE]
   
   # tr_ind
-  if (!all(tr_ind %in% c("trw", "mxd", "mnd", "meandens", "wmass"))) {
+  if (!all(tr_ind %in% c("trw", "mxd", "mnd", "meanden", "wmass"))) {
     stop("'tr_ind' must be a subset of 'trw', 'mxd', 'mnd', 'meanden', and 'wmass' or all of them for RINGS3 output.")
   }
 
@@ -182,6 +191,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
                                     eyear = eyear,
                                     normalize = normalize,
                                     gr_coupling = gr_coupling,
+                                    full_rate = full_rate,
                                     vsm_out = vsm_out,
                                     coupling_method = coupling_method,
                                     vsm_dormancy = vsm_dormancy,
@@ -207,6 +217,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
                                    eyear = eyear,
                                    parameters = parameters, 
                                    gr_coupling = gr_coupling,
+                                   full_rate = full_rate,
                                    vsm_out = vsm_out, 
                                    coupling_method = coupling_method, 
                                    vsm_dormancy = vsm_dormancy,
@@ -216,7 +227,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
                                                   density_diagnostic = FALSE))
     
     end_time <- Sys.time()
-    
+
     # Keep nbest outputs
     boot_output_clean <- boot_output[!sapply(boot_output, function(x) is.null(x) || all(is.na(x)))]
     

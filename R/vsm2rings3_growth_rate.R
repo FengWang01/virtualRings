@@ -1,6 +1,6 @@
 #' Calculate Input Temperature and precipitation-Dependent Growth Rate for the RINGS3 Model.
 #' 
-#' This function converts the unitless growth rate of the VSM model to the rate with units for the RINGS3 model.
+#' This function converts the dimensionless growth rate of the VSM model to the rate with units for the RINGS3 model.
 #'
 #' @param Temp A numeric matrix (366 x number of years) of daily temperature (Celsius).
 #'  Data for day 366 must be provided for leap years. The 366th row should be \code{NA} for non-leap years.
@@ -9,20 +9,15 @@
 #' @param method Character. Method to generate moisture and temperature limited growth rate.
 #' Must be one of (default: \code{"nonlinear"}):
 #' \itemize{
-#'   \item{\code{"linear"}: The unitless rates in VSM are linearly scaled according 
+#'   \item{\code{"linear"}: The dimensionless rates in VSM are linearly scaled according 
 #'   to the rates in the Tf1 and Tf2 range to match the magnitude of rates. This will compress 
 #'   the peak growth rate relative to RINGS3 rate which is based on the Boltzmann-Arrhenius approach. 
 #'   Finally scaled growth rates will also be forced to be zero in days where the overall VSM rate is zero.}
-#'   \item{\code{"nonlinear"}: The unitless rates in VSM are (non-linearly) scaled according 
+#'   \item{\code{"nonlinear"}: The dimensionless rates in VSM are (non-linearly) scaled according 
 #'   to the conversion equation (obtained from grow rate calculations in VSM and RINGS3) in the Tf1 and Tf2 range.
-#'   This option will force the final slcaed rates identical to the RINGS3 rates in the Tf1-Tf2 range. 
+#'   This option will force the final scaled rates identical to the RINGS3 rates in the Tf1-Tf2 range. 
 #'   Similar to the \code{"linear"} method, the maximum of scaled growth rate may be smaller than that for 
 #'   the RINGS3 rate and a rate of zero will be assigned in days where the overall VSM rate is zero.}
-#'   \item{\code{"hybrid1"}: A biologically realistic multiplicative combination, e.g., Gnew = GT_rings3 × GM_vsm, 
-#'   where Gnew is the newly scaled growth rate; GT_rings3 is the RINGS3 rate; GM_vsm is 
-#'   the relative moisture-limited rate (range: 0-1) calculated by VSM.}
-#'   \item{\code{"hybrid2"}: Same as \code{"hybrid1"}, but Gnew = GT_rings3 × GM_vsm * GE_vsm, where 
-#'   GE_vsm is the energy related growth rate in VSM, proportional to normalized day length.}}
 #' @param make_plot Logical. Whether plot the comparison of the VSM and RINGS3 growth rates (default: \code{FALSE}).
 #' 
 #' @return A list containing VSM-RINGS3 coupled growth rate (accounting for the impact of temperature and precipitation).
@@ -40,8 +35,8 @@ vsm2rings3_growth_rate <- function(Temp, vsm_out, rings3_gr_param, method = "non
     stop("The input vsm_out must be a 'vsm_out' object.")
   }
   
-  if(!method %in% c("linear", "nonlinear", "hybrid1", "hybrid2")){
-    stop("Method must one of: 'linear', 'nonlinear', 'hybrid1', and 'hybrid2'.")
+  if(!method %in% c("linear", "nonlinear")){
+    stop("Method must one of: 'linear' or 'nonlinear'.")
   }
   
   list2env(rings3_gr_param, envir = environment())
@@ -55,6 +50,7 @@ vsm2rings3_growth_rate <- function(Temp, vsm_out, rings3_gr_param, method = "non
   GrT <- vsm_out$GrT
   Gr <- vsm_out$Gr
   GrW <- vsm_out$GrW
+  
   # GrE is a length of 366 matrix, need to convert it to a n*year matrix
   GrE <- matrix(rep(vsm_out$GrE, ncol(Gr)), ncol = ncol(Gr), byrow = FALSE)
 
@@ -150,15 +146,7 @@ vsm2rings3_growth_rate <- function(Temp, vsm_out, rings3_gr_param, method = "non
     GrT_unit_w[GrT == 0] <- 0
     Gr_unit_w[GrT == 0 | Gr == 0] <- 0
     
-  } else if (method == "hybrid1") {
-    GrW_scaled <- scales::rescale(GrW, to = c(0,1))
-    Gr_unit <- GrT_rings3 * GrW_scaled
-    Gr_unit_w <- GrT_rings3_w * GrW_scaled
-  } else if (method == "hybrid2"){
-    GrW_scaled <- scales::rescale(GrW, to = c(0,1))
-    Gr_unit <- GrT_rings3 * GrW_scaled * GrE
-    Gr_unit_w <- GrT_rings3_w * GrW_scaled * GrE
-  } 
+  }
   
   # In this new version, we rescale Gr according to the range of GrT to avoid a wide range of Ea and Ewa
   if (method %in% c("linear", "nonlinear")) {
@@ -168,10 +156,9 @@ vsm2rings3_growth_rate <- function(Temp, vsm_out, rings3_gr_param, method = "non
     out <- list(r_radial = Gr_unit,
                 r_wall = Gr_unit_w,
                 r_radial_T = GrT_unit,
-                r_wall_T = GrT_unit_w)
-  } else {
-    out <- list(r_radial = Gr_unit,
-                r_wall = Gr_unit_w)
+                r_wall_T = GrT_unit_w,
+                r_radial_T_r3 = GrT_rings3,
+                r_wall_T_r3 = GrT_rings3_w)
   }
   
   class(out) <- "growth_rate"
@@ -411,6 +398,7 @@ vsm2rings3_growth_rate <- function(Temp, vsm_out, rings3_gr_param, method = "non
     p <- ggpubr::ggarrange(p7,p8, align = "hv")
     print(p)
   }
+  
   return(out)
 }
 

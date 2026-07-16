@@ -1,6 +1,6 @@
 #' Run RINGS3 Model
 #' 
-#' RINGS3 model is described by Friend et al., 2022: https://doi.org/10.1038/s41467-022-35451-7.
+#' RINGS3 model is described in Friend et al., 2022: https://doi.org/10.1038/s41467-022-35451-7.
 #' This function is internally wrapped in \code{run_rings3_boot()}.
 #' 
 #' @param Temp A numeric matrix (366 x number of years) of daily temperature (°C). 
@@ -8,11 +8,19 @@
 #' @param phi Numeric. Latitude of the tree location (decimal degrees).
 #' @param syear Numeric. Start year of simulation.
 #' @param eyear Numeric. End year of simulation.
-#' @param parameters A list containing one set of model parameter sets returned from \code{build_parameter()}.
-#' @param growth_rate A list containing radial growth rate and rate for cell wall thickening. 
+#' @param parameters A list containing one set of model parameters returned from \code{build_parameter()}.
+#' @param growth_rate A list containing radial growth rates and cell wall thickening rates. 
 #' The list is either returned from \code{growth_rate_rings3()} strictly following the 
-#' temperature-dependent growth rate or from \code{growth_rate_vsm_coupling()}. 
+#' temperature-dependent growth rate or from \code{vsm2rings3_growth_rate()}. 
 #' If not provided (\code{growth_rate = NULL}), growth rate will be calculated only based on temperature.
+#' @param full_rate Logical. Whether to fully couple VSM rates. 
+#' If \code{TRUE}, the model will use VSM simulated radial and wall thickening rates. 
+#' If \code{FALSE}, the model will only use VSM simulated radial rates while retaining
+#' the temperature-dependent growth rate from the original RINGS3 model. This option is 
+#' used only for separating climatic control on radial and wall growth. The partial coupling
+#' was shown to better simulate both TRW and MXD data at boreal sites, likely because these
+#' two parameters are limited by different environmental factors at boreal sites 
+#' (TRW: temperature + precipitation; MXD: mainly temperature). 
 #' @param dormancy_matrix A numeric matrix (366 x number of years) of dormancy status, 
 #'  returned from \code{rings3_calc_dormancy()}.
 #' @param control A list of control parameters to be passed to the RINGS3 model.
@@ -43,11 +51,20 @@
 #' # parameters <- build_parameter(param, calibration_method = "boot")
 #' 
 #' # Run the RINGS3 Model using a single set of parameters
-#' # rings3_out <- rings3R(Temp, phi, syear, eyear, parameters = parameters[[1]], growth_rate)
+#' # rings3_out <- rings3R(
+#'    Temp = Temp,
+#'    phi = phi,
+#'    syear = syear,
+#'    eyear = eyear,
+#'    parameters = parameters[[1]],
+#'    growth_rate = growth_rate,
+#'    full_rate = TRUE
+#'   )
 #' 
 #' @export
 
-rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL, dormancy_matrix = NULL,
+rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL, 
+                    full_rate = TRUE, dormancy_matrix = NULL,
                     control = list(nfi = 1, lmax = 1e+05, TOL = 0.001, itermax = 100, 
                                    density_diagnostic = FALSE)){
   
@@ -214,14 +231,29 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL, dor
   # If not provided, call the calculation based on input temperatures.
   if (is.null(growth_rate)) {
     growth_rate <- rings3_growth_rate(Temp = Temp, gr_parameters = parameters)
+    
+    Gr <- growth_rate[["r_radial"]] # Rate for radial enlargement
+    Grw <- growth_rate[["r_wall"]] # Rate for thickening - Note: dMmax = w * Vl * Grw (see Eq9)
+    
   } else {
-    if (inherits(growth_rate) != "growth_rate") {
+    if (!inherits(growth_rate, "growth_rate")) {
       stop("Input 'growth_rate' must be a 'growth_rate' object.")
     }
+    
+    # If only partially couple the VSM simulated radial growth rate, the algorithm still uses 
+    # rings3 simulated rates for cell wall thickening
+    
+    if (full_rate) {
+      Gr <- growth_rate[["r_radial"]] # Rate for radial enlargement
+      Grw <- growth_rate[["r_wall"]] # Rate for thickening - Note: dMmax = w * Vl * Grw (see Eq9)
+    } else {
+    # If only partially couple the VSM simulated radial growth rate, the algorithm still uses 
+    # rings3 simulated rates for cell wall thickening
+      Gr <- growth_rate[["r_radial"]] # Rate for radial enlargement
+      Grw <- growth_rate[["r_wall_T_r3"]] # Rate for thickening - Note: dMmax = w * Vl * Grw (see Eq9)
+    }
+    
   }
-  
-  Gr <- growth_rate[["r_radial"]] # Rate for radial enlargement
-  Grw <- growth_rate[["r_wall"]] # Rate for thickening - Note: dMmax = w * Vl * Grw (see Eq9)
 
   #################################
   ## LOOP MODEL FOR EACH YEAR

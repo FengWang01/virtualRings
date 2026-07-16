@@ -13,14 +13,22 @@
 #' @param syear Numeric. Start year of simulation.
 #' @param eyear Numeric. End year of simulation.
 #' @param parameters A single parameter set (named list) returned from \code{\link{build_parameter}}.
-#' @param gr_coupling Logical. If TRUE, couples RINGS3 growth rate with VSM output.
+#' @param gr_coupling Logical. If \code{TRUE}, couples RINGS3 growth rate with VSM output.
+#' @param full_rate Logical. Whether to fully couple VSM rates. 
+#' If \code{TRUE}, the model will use VSM simulated radial and wall thickening rates. 
+#' If \code{FALSE}, the model will only use VSM simulated radial rates while retaining
+#' the temperature-dependent growth rate from the original RINGS3 model. This option is 
+#' used only for separating climatic control on radial and wall growth. The partial coupling
+#' was shown to better simulate both TRW and MXD data at boreal sites, likely because these
+#' two parameters are limited by different environmental factors at boreal sites 
+#' (TRW: temperature + precipitation; MXD: mainly temperature). 
 #' @param vsm_out A single object of class \code{"vsm_out"} used for coupling (required if \code{gr_coupling = TRUE}).
-#' @param coupling_method Character. Coupling method: \code{"linear"}, \code{"nonlinear"},
-#' \code{"hybrid1"}, or \code{"hybrid2"}. See \code{\link{vsm2rings3_growth_rate}}.
-#' @param vsm_dormancy Logical. If TRUE, uses cambial dormancy from VSM output (default: FALSE).
-#' @param vsm_dormancy_use Character. Internal argument passed to dormancy calculation function.
-#' @param return_all Logical. If TRUE, returns full model output; otherwise returns a reduced output
-#' suitable for calibration (default: FALSE).
+#' @param coupling_method Character. Coupling method: \code{"nonlinear"} (default) or \code{"linear"}.
+#' See \code{\link{vsm2rings3_growth_rate}}.
+#' @param vsm_dormancy Logical. Whether or not using cambial dormancy status from VSM output (default: \code{FALSE})?
+#' @param vsm_dormancy_use Character. Must be \code{"sday"} (default) or \code{"fday"}.
+#' @param return_all Logical. If \code{TRUE}, returns full model output; otherwise returns a reduced output
+#' suitable for calibration (default: \code{FALSE}).
 #' @param control A named list of RINGS3 control parameters. See package documentation for defaults.
 #'
 #' @return A list containing a single \code{"rings3_out"} object.
@@ -39,6 +47,7 @@
 #' #   gr_coupling = TRUE,
 #' #   vsm_out = vsm_out,
 #' #   coupling_method = "nonlinear",
+#' #   full_rate = TRUE
 #' #   vsm_dormancy = TRUE,
 #' #   return_all = FALSE
 #' # )
@@ -47,7 +56,8 @@
 
 run_rings3_boot <- function(Temp, phi, syear, eyear, parameters, 
                             gr_coupling = FALSE, vsm_out = NULL, coupling_method = NULL, 
-                            vsm_dormancy = FALSE, vsm_dormancy_use = "sday", return_all = FALSE, 
+                            full_rate = TRUE, vsm_dormancy = FALSE, vsm_dormancy_use = "sday", 
+                            return_all = FALSE, 
                             control = list(nfi = 1, lmax = 1e+05, TOL = 0.001, itermax = 100, 
                                            density_diagnostic = FALSE)) {
 
@@ -75,7 +85,7 @@ run_rings3_boot <- function(Temp, phi, syear, eyear, parameters,
     }
     
     # Is the vsm_out a "vsm_out" object?
-    if (inherits(vsm_out) != "vsm_out") {
+    if (!inherits(vsm_out, "vsm_out")) {
       stop("The input vsm_out must be a 'vsm_out' object.")
     }
     
@@ -119,6 +129,7 @@ run_rings3_boot <- function(Temp, phi, syear, eyear, parameters,
                                 eyear = eyear,
                                 parameters = par,
                                 growth_rate = growth_rate,
+                                full_rate = full_rate,
                                 dormancy_matrix = dormancy_matrix,
                                 control = control),
                         error = function(e) rep(NA, 1))  # fallback if model crashes

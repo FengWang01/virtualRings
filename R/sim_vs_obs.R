@@ -58,7 +58,7 @@ sim_vs_obs <- function(sim, tr_obs, tr_ind = "trw", normalize = TRUE, stat = "r"
                        invert = TRUE, message = TRUE) {
   # Error checks
   # sim
-  if (!inherits(sim) %in% c("vsm_out", "rings3_out") ){
+  if (!inherits(sim, c("vsm_out", "rings3_out"))) {
     stop("Input 'sim' must be of class 'vsm_out' or 'rings3_out'.")
   }
   
@@ -86,7 +86,7 @@ sim_vs_obs <- function(sim, tr_obs, tr_ind = "trw", normalize = TRUE, stat = "r"
                                      byrow = FALSE, ncol = length(tr_ind)))
       colnames(tr_obs) <- tr_ind
       if (message) {
-        message("The only one tree-ring chronology is used to evaluate ",
+        message("Only one tree-ring chronology is used to evaluate ",
                 paste(tr_ind, collapse = " and "), ".")
       }
     }
@@ -100,7 +100,7 @@ sim_vs_obs <- function(sim, tr_obs, tr_ind = "trw", normalize = TRUE, stat = "r"
       tr_obs <- as.data.frame(matrix(rep(tr_obs[,1], each = length(tr_ind)), byrow = T, ncol = length(tr_ind)))
       colnames(tr_obs) <- tr_ind
       if (message) {
-        message(paste0("The only one tree-ring chronology is used to evaluate ", 
+        message(paste0("Only one tree-ring chronology is used to evaluate ", 
                        paste(tr_ind, collapse = " and "), "."))
       }
     } else if (ncol(tr_obs) != length(tr_ind)) {
@@ -118,7 +118,7 @@ sim_vs_obs <- function(sim, tr_obs, tr_ind = "trw", normalize = TRUE, stat = "r"
   tr_obs <- tr_obs[, tr_ind, drop = FALSE]
   
   # tr_ind
-  model <- sub("_.*", "", inherits(sim))
+  model <- sub("_.*", "", class(sim))
   
   if (model == 'vsm') {
     if (!all(tr_ind %in% c("trw", "trws"))) {
@@ -149,6 +149,10 @@ sim_vs_obs <- function(sim, tr_obs, tr_ind = "trw", normalize = TRUE, stat = "r"
   y <- y[, tr_ind, drop = FALSE]
   
   # In this version we use several metrics including Pearson's r, RMSE, and Kling-Gupta Efficiency (kge) to assess model performance
+  if (any(colSums(is.na(y)) > nrow(y) / 5) | colSums(y == 0, na.rm = TRUE) > nrow(y) / 5) { 
+    # Each row should contain less than 1/5 of NAs or 0 (i.e., missing rings)
+    return(1e7) # penalty value
+  } else {
   # Normalize data?
   if (normalize) {
     y_z <- as.data.frame(scale(y))
@@ -200,17 +204,14 @@ sim_vs_obs <- function(sim, tr_obs, tr_ind = "trw", normalize = TRUE, stat = "r"
     out <- c(kge = kge)
   } 
   
-  if (invert && stat %in% c("r", "kge")) {
+  if (invert && stat %in% c("r", "kge")) { # This does not apply to "all", meaning that the returned stat dataframe is correct.
     out <- 1 - out
   }
-  
-  if (any(is.na(out))) {
-    out <- 1e7
-  } 
   
   if (any(is.na(out))) {
     return(1e7)
   } else {
     return(out)
+  }
   }
 }

@@ -27,8 +27,8 @@ vsm_obj_function <- function(cali_par, parameters, scale_factor,
                              Temp, Prec, phi, syear, eyear,
                              tr_obs, tr_ind, stat) {
   # Error catching
-  if(!tr_ind %in% c("trw", "trws")){
-    stop("tr_ind must be 'trw' or 'trws'.")
+  if (!all(tr_ind %in% c("trw", "trws"))) {
+    stop("'tr_ind' must be a subset of 'trw' and 'trws' or both for VSM output.")
   }
   
   if (length(unlist(tr_obs))/length(tr_ind) != (eyear-syear+1)) {

@@ -18,9 +18,17 @@
 #' Must be one of \code{"r"}, \code{"rmse"}, \code{"kge"}, or \code{"all"} (default: \code{"kge"}).
 #' @param normalize Logical. Whether the metrics are calculated based on normalized data (default: \code{TRUE})?
 #' @param gr_coupling Logical. Whether calculate growth rate coupled with VSM?
+#' @param full_rate Logical. Whether to fully couple VSM rates. 
+#' If \code{TRUE}, the model will use VSM simulated radial and wall thickening rates. 
+#' If \code{FALSE}, the model will only use VSM simulated radial rates while retaining
+#' the temperature-dependent growth rate from the original RINGS3 model. This option is 
+#' used only for separating climatic control on radial and wall growth. The partial coupling
+#' was shown to better simulate both TRW and MXD data at boreal sites, likely because these
+#' two parameters are limited by different environmental factors at boreal sites 
+#' (TRW: temperature + precipitation; MXD: mainly temperature). 
 #' @param vsm_out A list containing the output of a single VSM run (a 'vsm_out' object).
-#' @param coupling_method Method for coupling, one of: \code{"linear"}, \code{"nonlinear"}, 
-#' \code{"hybrid1"}, and \code{"hybrid2"}. See details in \code{vsm2rings3_growth_rate()}.
+#' @param coupling_method Character. Coupling method: \code{"nonlinear"} (default) or \code{"linear"}.
+#' See \code{\link{vsm2rings3_growth_rate}}.
 #' @param vsm_dormancy Logical. Whether or not using cambial dormancy status from VSM output (default: \code{"sday"})?
 #' @param nfi Numeric. The number of radial files for simulation (default: \code{1}).
 #' 
@@ -31,10 +39,11 @@
 rings3_obj_function <- function(cali_par, parameters, scale_factor,
                                 Temp, phi, syear, eyear, 
                                 tr_obs, tr_ind, stat, normalize, 
-                                gr_coupling, vsm_out, coupling_method, vsm_dormancy, 
+                                gr_coupling, full_rate,
+                                vsm_out, coupling_method, vsm_dormancy, 
                                 vsm_dormancy_use, nfi) {
   # Error checks
-  if (!tr_ind %in% c("trw", "mxd", "mnd", "meanden", "wmass")) {
+  if (!all(tr_ind %in% c("trw", "mxd", "mnd", "meanden", "wmass"))) {
     stop("tr_ind must be one of the following parameters: 'trw', 'mxd', 'mnd', 'meanden', and 'wmass'.")
   }
   
@@ -68,6 +77,7 @@ rings3_obj_function <- function(cali_par, parameters, scale_factor,
                          eyear = eyear,
                          parameters = parameters_inv, 
                          gr_coupling = gr_coupling,
+                         full_rate = full_rate,
                          vsm_out = vsm_out, 
                          coupling_method = coupling_method, 
                          vsm_dormancy = vsm_dormancy,

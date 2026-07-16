@@ -96,13 +96,19 @@ simple_KGE <- function(sim, obs, w = c(1, 1, 1), na.rm = TRUE) {
     stop("'sim' and 'obs' must have the same length.")
   }
   
-  if (!is.numeric(w) || length(w) != 3) {
-    stop("'w' must be a numeric vector of length 3.")
-  }
+  #if (!is.numeric(w) || length(w) != 3) {
+  #  stop("'w' must be a numeric vector of length 3.")
+  #}
   
-  if (abs(sum(w) - 1) > 1e-8) {
-    stop("Weights 'w' must sum to 1.")
-  }
+  #if (sum(w) != 1) { 
+  #  stop("Weights 'w' must sum to 1.")
+  #}
+  
+  # If the user provided a value for 's'
+  if (!identical(w, c(1,1,1)) )  {
+    if (!is.numeric(w) ||  length(w) != 3 ) stop("Invalid argument: length(w) must be equal to 3 !")
+    if ( sum(w) != 1 )    stop("Invalid argument: sum(w) must be equal to 1.0 !")
+  } # IF end
   
   ## -------------------------
   ## REMOVE NA PAIRS
@@ -111,44 +117,44 @@ simple_KGE <- function(sim, obs, w = c(1, 1, 1), na.rm = TRUE) {
   
   if (length(ok) == 0) {
     warning("No valid (non-NA) pairs available.")
-    return(NA_real_)
+    kge <- NA_real_
+  } else {
+    sim <- sim[ok]
+    obs <- obs[ok]
+    
+    ## -------------------------
+    ## BASIC STATISTICS
+    ## -------------------------
+    mean_sim <- mean(sim)
+    mean_obs <- mean(obs)
+    
+    sd_sim <- stats::sd(sim)
+    sd_obs <- stats::sd(obs)
+    
+    ## edge case protection
+    if (sd_sim == 0) {
+      warning("Zero variance detected; KGE not defined.")
+      return(NA_real_)
+    }
+    
+    ## correlation
+    r <- stats::cor(sim, obs, use = "complete.obs")
+    
+    ## variability ratio
+    alpha <- sd_sim / sd_obs
+    
+    ## bias term (Tang-style scaled bias)
+    beta <- (mean_sim - mean_obs) / sd_obs
+    
+    ## -------------------------
+    ## KGE
+    ## -------------------------
+    kge <- 1 - sqrt(
+      (w[1] * (r - 1))^2 +
+        (w[2] * (alpha - 1))^2 +
+        (w[3] * beta)^2
+    )
   }
-  
-  sim <- sim[ok]
-  obs <- obs[ok]
-  
-  ## -------------------------
-  ## BASIC STATISTICS
-  ## -------------------------
-  mean_sim <- mean(sim)
-  mean_obs <- mean(obs)
-  
-  sd_sim <- stats::sd(sim)
-  sd_obs <- stats::sd(obs)
-  
-  ## edge case protection
-  if (sd_obs == 0 || mean_sim == 0 || mean_obs == 0) {
-    warning("Zero variance or zero mean detected; KGE not defined.")
-    return(NA_real_)
-  }
-  
-  ## correlation
-  r <- stats::cor(sim, obs, use = "complete.obs")
-  
-  ## variability ratio
-  alpha <- sd_sim / sd_obs
-  
-  ## bias term (Tang-style scaled bias)
-  beta <- (mean_sim - mean_obs) / sd_obs
-  
-  ## -------------------------
-  ## KGE
-  ## -------------------------
-  kge <- 1 - sqrt(
-    (w[1] * (r - 1))^2 +
-      (w[2] * (alpha - 1))^2 +
-      (w[3] * beta^2)
-  )
   
   return(kge)
 }

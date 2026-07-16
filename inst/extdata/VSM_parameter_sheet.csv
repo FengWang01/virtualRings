@@ -4,7 +4,7 @@ Tf2,10,20,16,decimal,"Growth rate is max in the range T2-T3 (lower optimal tempe
 Tf3,20,28,22,decimal,"Growth rate is max in the range T2-T3 (upper optimal temperature, C)"
 Tf4,28,40,30,decimal,Maximum temperature (C) for growth
 Wf1,0,0.05,0.01,decimal,Minimum soil moisture for growth (v/v)
-Wf2,0.0005,0.4,0.015,decimal,"The growth rate is max in range W2-W3 (lower optimal soil moisture, v/v)"
+Wf2,0.05,0.4,0.05,decimal,"The growth rate is max in range W2-W3 (lower optimal soil moisture, v/v)"
 Wf3,0.7,0.85,0.8,decimal,"The growth rate is max in range W2-W3 (upper optimal soil moisture, v/v)"
 Wf4,0.85,1,0.9,decimal,Growth is stopped at this soil moisture (v/v)
 SNo,0,500,300,decimal,Initial snowpack (mm)
@@ -30,7 +30,7 @@ K4,1,1,1,integer,Soil melting switch: yes = 1; no = 0
 K5,NA,NA,NA,NA,Not used in the current model
 K6,NA,NA,NA,NA,Not used in the current model
 K7,NA,NA,NA,NA,Not used in the current model
-K8,50,50,50,integer, Maximum duration (days) of latewood formation
+K8,50,50,50,integer,Maximum duration (days) of latewood formation
 K9,5,15,14,integer,the period (days) over which to sum temperature to calculate start of growth
 K10,5,15,10,integer,the period (days) over which to sum temperature to calculate start soil melting
 ndc,1,1,1,integer,"Use previous cambium for following year? 1 = yes (dynamic cambium), 0 = no(static)"

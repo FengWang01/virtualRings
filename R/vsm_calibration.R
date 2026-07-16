@@ -84,10 +84,10 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
                                                   scale_factor=10, stoptol = NULL)) {
 
   # Error checks
-  if (inherits(clim) != "clim_input") {
+  if (!inherits(clim, "clim_input")) {
     stop("Input 'clim' must be a 'clim_input' object.")
   }
-  if (!inherits(parameters) %in% c("bootstrap_par_input", "cmaes_par_input")) {
+  if (!inherits(parameters, c("bootstrap_par_input", "cmaes_par_input"))) {
     stop("Input 'parameters' must be a 'bootstrap_par_input' or 'cmaes_par_input' object.")
   }
   if (!method %in% c("cmaes", "boot")) {
@@ -114,7 +114,7 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
   }
   
   if (length(tr_ind) > 1) {
-    message("Each metrics for ", paste(tr_ind, collapse = " and "), " are averaged.")
+    message("The metric values for ", paste(tr_ind, collapse = " and "), " are averaged.")
   }
   
   # Format a single numeric vector or a single column data frame / matrix
@@ -130,7 +130,7 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
       tr_obs <- as.data.frame(matrix(rep(tr_obs, length(tr_ind)), 
                                      byrow = FALSE, ncol = length(tr_ind)))
       colnames(tr_obs) <- tr_ind
-      message("The only one tree-ring chronology is used to calibrate ",
+      message("Only one tree-ring chronology is used to calibrate ",
               paste(tr_ind, collapse = " and "), ".")
     }
   }else if (is.data.frame(tr_obs)) {
@@ -142,7 +142,7 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
       # Replicate N columns of 
       tr_obs <- as.data.frame(matrix(rep(tr_obs[,1], each = length(tr_ind)), byrow = T, ncol = length(tr_ind)))
       colnames(tr_obs) <- tr_ind
-      message(paste0("The only one tree-ring chronology is used to evaluate ", 
+      message(paste0("Only one tree-ring chronology is used to evaluate ", 
                    paste(tr_ind, collapse = " and "), "."))
       
     } else if (ncol(tr_obs) != length(tr_ind)) {
@@ -167,7 +167,7 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
   # Calibration process
   if (method == "cmaes") {
     # Must be parameter input for cmaes algorithm
-    if (inherits(parameters) != "cmaes_par_input") {
+    if (!inherits(parameters, "cmaes_par_input")) {
       stop("Parameters must be of class 'cmaes_par_input'.")
     }
     
@@ -179,6 +179,8 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
     if (is.null(nbest)) {
       nbest <- 100
     }
+    
+    # Save nbest in cmaes_controls
     cmaes_controls$nbest <- nbest
     
     # Run cmaes
@@ -200,7 +202,7 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
     message(paste0(length(out$model_out), " best simulations returned."))
   } else if (method == "boot") {
     # Must be parameter input for cmaes algorithm
-    if (inherits(parameters) != "bootstrap_par_input") {
+    if (!inherits(parameters, "bootstrap_par_input")) {
       stop("Parameters must be of class 'bootstrap_par_input'.")
     }
     
@@ -216,13 +218,8 @@ vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind =
     end_time <- Sys.time()
     
     # Keep nbest outputs
-    for (i in 1:100) {
-      print(boot_output_clean[[i]]$trw)
-      print(i)
-    }
-    x = boot_output_clean[[81]]
-    sim$trw
     boot_output_clean <- boot_output[!sapply(boot_output, function(x) is.null(x) || all(is.na(x)))]
+    
     metric_out <- do.call("c", lapply(boot_output_clean, function(x) {
       tryCatch({
         sim_vs_obs(
