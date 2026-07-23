@@ -16,9 +16,12 @@
 #' @return A list similar to the output of \code{\link[cmaes]{cma_es}}.
 #' 
 #' @examples
-#' result <- cmaes_mod(par, fn, ..., lower, upper, control=list())
+#' \dontrun{
+#' result <- cmaes_mod(par, fn, ..., lower, upper, control = list())
+#' }
 #' 
 #' @keywords internal
+#' @export
 
 cmaes_mod <- function (par, fn, ..., lower, upper, control = list()) {
   norm <- function(x) drop(sqrt(crossprod(x)))

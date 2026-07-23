@@ -17,6 +17,7 @@ rings3_obj_function(
   stat,
   normalize,
   gr_coupling,
+  full_rate,
   vsm_out,
   coupling_method,
   vsm_dormancy,
@@ -53,10 +54,19 @@ Must be one of \code{"r"}, \code{"rmse"}, \code{"kge"}, or \code{"all"} (default
 
 \item{gr_coupling}{Logical. Whether calculate growth rate coupled with VSM?}
 
+\item{full_rate}{Logical. Whether to fully couple VSM rates.
+If \code{TRUE}, the model will use VSM simulated radial and wall thickening rates.
+If \code{FALSE}, the model will only use VSM simulated radial rates while retaining
+the temperature-dependent growth rate from the original RINGS3 model. This option is
+used only for separating climatic control on radial and wall growth. The partial coupling
+was shown to better simulate both TRW and MXD data at boreal sites, likely because these
+two parameters are limited by different environmental factors at boreal sites
+(TRW: temperature + precipitation; MXD: mainly temperature).}
+
 \item{vsm_out}{A list containing the output of a single VSM run (a 'vsm_out' object).}
 
-\item{coupling_method}{Method for coupling, one of: \code{"linear"}, \code{"nonlinear"},
-\code{"hybrid1"}, and \code{"hybrid2"}. See details in \code{vsm2rings3_growth_rate()}.}
+\item{coupling_method}{Character. Coupling method: \code{"nonlinear"} (default) or \code{"linear"}.
+See \code{\link{vsm2rings3_growth_rate}}.}
 
 \item{vsm_dormancy}{Logical. Whether or not using cambial dormancy status from VSM output (default: \code{"sday"})?}
 

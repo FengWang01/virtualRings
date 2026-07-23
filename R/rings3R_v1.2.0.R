@@ -52,14 +52,14 @@
 #' 
 #' # Run the RINGS3 Model using a single set of parameters
 #' # rings3_out <- rings3R(
-#'    Temp = Temp,
-#'    phi = phi,
-#'    syear = syear,
-#'    eyear = eyear,
-#'    parameters = parameters[[1]],
-#'    growth_rate = growth_rate,
-#'    full_rate = TRUE
-#'   )
+#' #   Temp = Temp,
+#' #   phi = phi,
+#' #   syear = syear,
+#' #   eyear = eyear,
+#' #   parameters = parameters[[1]],
+#' #   growth_rate = growth_rate,
+#' #   full_rate = TRUE
+#' # )
 #' 
 #' @export
 
@@ -103,8 +103,10 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
       stop("Domancy matrix must have the same dimension as for the Temp matrix.")
     }
   } else {
-    dormancy_matrix <- rings3_calc_dormancy(Temp = Temp, tfc = tfc, dd_a = dd_a, 
-                                            dd_b = dd_b, dd_k = dd_k, syear = syear)
+    # dormancy_matrix <- rings3_calc_dormancy(Temp = Temp, tfc = tfc, dd_a = dd_a, 
+    #                                         dd_b = dd_b, dd_k = dd_k, syear = syear)
+    dormancy_matrix <- rings3_calc_dormancy(Temp = Temp, tfc = tfc, dd_a = parameters$dd_a, 
+                                            dd_b = parameters$dd_b, dd_k = parameters$dd_k, syear = syear)
   }
   
   # If there are many years during which the tree has no cambial activity, it is most likely that 

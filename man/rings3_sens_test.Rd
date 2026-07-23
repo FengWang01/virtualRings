@@ -14,7 +14,9 @@ rings3_sens_test(
   gr_coupling = FALSE,
   vsm_out = NULL,
   coupling_method = NULL,
-  vsm_dormancy = FALSE
+  full_rate = TRUE,
+  vsm_dormancy = FALSE,
+  vsm_dormancy_use = "sday"
 )
 }
 \arguments{
@@ -38,10 +40,21 @@ If NULL (default), all non-fixed parameters in \code{parameters} are tested.}
 
 \item{vsm_out}{A single VSM model output object of class \code{"vsm_out"} (required if \code{gr_coupling = TRUE}).}
 
-\item{coupling_method}{Character. Coupling method, either \code{"linear"} or \code{"nonlinear"}.
-See \code{\link{vsm2rings3_growth_rate}} for details.}
+\item{coupling_method}{Character. Coupling method: \code{"nonlinear"} (default) or \code{"linear"}.
+See \code{\link{vsm2rings3_growth_rate}}.}
+
+\item{full_rate}{Logical. Whether to fully couple VSM rates.
+If \code{TRUE}, the model will use VSM simulated radial and wall thickening rates.
+If \code{FALSE}, the model will only use VSM simulated radial rates while retaining
+the temperature-dependent growth rate from the original RINGS3 model. This option is
+used only for separating climatic control on radial and wall growth. The partial coupling
+was shown to better simulate both TRW and MXD data at boreal sites, likely because these
+two parameters are limited by different environmental factors at boreal sites
+(TRW: temperature + precipitation; MXD: mainly temperature).}
 
 \item{vsm_dormancy}{Logical. Whether to use cambial dormancy status from VSM output (default: FALSE).}
+
+\item{vsm_dormancy_use}{Character. Must be one of \code{"sday"}, \code{"fday"} (default: \code{sday})}
 }
 \value{
 A list containing sensitivity metrics (e.g., Pearson correlation and RMSE)
@@ -60,7 +73,8 @@ Run a sensitivity test to determine which parameters the RINGS3 model is most se
 #   gr_coupling = TRUE,
 #   vsm_out = vsm_out,
 #   coupling_method = "nonlinear",
-#   vsm_dormancy = TRUE
+#   vsm_dormancy = TRUE,
+#   vsm_dormancy_use = "sday"
 # )
 
 }

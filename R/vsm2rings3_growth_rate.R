@@ -18,6 +18,7 @@
 #'   This option will force the final scaled rates identical to the RINGS3 rates in the Tf1-Tf2 range. 
 #'   Similar to the \code{"linear"} method, the maximum of scaled growth rate may be smaller than that for 
 #'   the RINGS3 rate and a rate of zero will be assigned in days where the overall VSM rate is zero.}
+#' }
 #' @param make_plot Logical. Whether plot the comparison of the VSM and RINGS3 growth rates (default: \code{FALSE}).
 #' 
 #' @return A list containing VSM-RINGS3 coupled growth rate (accounting for the impact of temperature and precipitation).
