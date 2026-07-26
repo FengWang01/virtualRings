@@ -17,7 +17,7 @@ build_parameter(
 \item{method}{Character. Method to build parameter sets for calibration or sensitivity test.
 Must be one of \code{"boot"}, \code{"cmaes"}, or \code{"stest"} (default: \code{"cmaes"}).
 \itemize{
-\item{\code{"boot"}: Randomly samples parameter sets within user-defined bounds to be used with
+\item{\code{"boot"}: Randomly sampled parameter sets within user-defined bounds to be used with
 \code{\link{vsm_calibration}} or \code{\link{rings3_calibration}} (method = \code{"boot"}).}
 \item{\code{"cmaes"}: Generates a structured list to be used with \code{\link{vsm_calibration}}
 or \code{\link{rings3_calibration}} (method = \code{"cmaes"}).}
