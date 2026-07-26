@@ -20,13 +20,13 @@
 #'   \item{\code{latitude}: Latitude of the tree location.}
 #'   \item{\code{trw}: Normalized ring width (number of xylem cells divided by mean xylem cells).}
 #'   \item{\code{trws}: Normalized ring width ('cell size' divided by the average 'cell size'.}
-#'   \item{\code{nxylem}: Simulated number of xylem cells.}
-#'   \item{\code{ncambium}: Simulated number of cambial cells.}
+#'   \item{\code{nXylem}: Simulated number of xylem cells.}
+#'   \item{\code{nCambium}: Simulated number of cambial cells.}
 #'   \item{\code{Gr}: Overall growth rate (unitless, 366 x number of years).}
 #'   \item{\code{GrT}: Temperature-related growth rate (unitless, 366 x number of years).}
 #'   \item{\code{GrW}: Moisture-related growth rate (unitless, 366 x number of years).}
 #'   \item{\code{GrE}: Energy-related growth rate (unitless, 366 days).}
-#'   \item{\code{trans}: Transpiration (366 x number of years).}
+#'   \item{\code{transpiration}: Transpiration (366 x number of years).}
 #'   \item{\code{sm}: Soil moisture (366 x number of years).}
 #'   \item{\code{soilDepth}: Soil depth (366 x number of years).}
 #'   \item{\code{fday}: First day of tree growth.}

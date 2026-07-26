@@ -4,7 +4,7 @@
 \alias{rings3_calc_dormancy}
 \title{Calculate Dormancy Matrix Based on the Thermal Time Model (Internal).}
 \usage{
-rings3_calc_dormancy(Temp, tfc, dd_a, eday = 231, syear)
+rings3_calc_dormancy(Temp, tfc, dd_a, dd_b, dd_k, eday = 231, syear)
 }
 \arguments{
 \item{Temp}{A 366 × n matrix of daily mean temperatures in degree C.}
@@ -12,6 +12,10 @@ rings3_calc_dormancy(Temp, tfc, dd_a, eday = 231, syear)
 \item{tfc}{Freezing point for degree-day and chill-day calculation.}
 
 \item{dd_a}{Asymptote for calculation of heat sum on the day of cambial release.}
+
+\item{dd_b}{Chilling-deficit forcing increment.}
+
+\item{dd_k}{Chill-day sum from DOY 305.}
 
 \item{eday}{The first day of dormancy (default: \code{231}).}
 }
@@ -23,6 +27,6 @@ Calculate Dormancy Matrix Based on the Thermal Time Model (Internal).
 }
 \details{
 Dormancy is assumed to resume at DOY 231 and follows the empirical function:
-\deqn{dd_{req} = dd_a + 4401.8 * exp(-0.042 * cd)}
+\deqn{dd_{req} = dd_a + dd_b * exp(dd_k * cd)}
 }
 \keyword{internal}

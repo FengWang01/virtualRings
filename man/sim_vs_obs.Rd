@@ -10,35 +10,25 @@ sim_vs_obs(
   tr_ind = "trw",
   normalize = TRUE,
   stat = "r",
-  invert = FALSE,
+  invert = TRUE,
   message = TRUE
 )
 }
 \arguments{
-\item{sim}{A \code{vsm_out} or \code{rings3_out} object.}
+\item{sim}{A 'vsm_out' or 'rings3_out' object.}
 
-\item{tr_obs}{Numeric vector, matrix, or data frame containing
-observed tree-ring chronologies for evaluation.
+\item{tr_obs}{Numeric vector, matrix or data frame containing
+observed tree-ring chronologies.}
 
-If a data frame is provided and \code{tr_ind} contains multiple
-variables, column names must match \code{tr_ind}.}
+\item{tr_ind}{Character scalar or vector specifying tree-ring indices.}
 
-\item{tr_ind}{Character vector. Tree-ring indices to evaluate.
-Default is \code{"trw"}.}
+\item{normalize}{Logical. If TRUE, uses z-scored series.}
 
-\item{normalize}{Logical. If TRUE, uses Z-scored series.
-Default is TRUE.}
+\item{stat}{Character. One of \code{"r"}, \code{"rmse"}, \code{"kge"}, or \code{"all"}.}
 
-\item{stat}{Character. Metric used for evaluation:
-\code{"r"}, \code{"rmse"}, \code{"kge"}, or \code{"all"}.
-Default is \code{"kge"}.}
+\item{invert}{Logical. If TRUE, returns 1 - metric (used in calibration).}
 
-\item{invert}{Logical. If TRUE, returns 1 - metric.
-Only applies to \code{"r"} or \code{"kge"}.
-Default is FALSE.}
-
-\item{message}{Logical. Whether to print messages.
-Default is TRUE.}
+\item{message}{Logical. If TRUE, print full, verbose comments}
 }
 \value{
 A numeric vector of evaluation metric(s).
@@ -50,11 +40,11 @@ tree-ring data using standard performance metrics.
 If multiple tree-ring parameters are specified in \code{tr_ind},
 the function returns the average metric value across parameters.
 
-Statistics return \code{NA} if simulated values are identical for
-more than 10\\% of the series length.
+Statistics return \code{NA} if more than 10\\% of the simulated
+values are identical.
 }
 \details{
-Computes statistical metrics (Pearson's r, RMSE, and 1 - KGE)
+Computes statistical metrics (Pearson's r, RMSE, and KGE)
 between simulated and observed tree-ring chronologies.
 
 Available statistical metrics:
@@ -69,11 +59,12 @@ A modified formulation (Tang et al., 2021) is used to avoid
 extreme negative values when the mean is near zero.
 }
 
-If \code{tr_obs} is a vector or single-column matrix and multiple
-\code{tr_ind} are specified, the same observation is reused for all.
+If the observed input is a vector or single-column matrix and
+multiple tree-ring indices are specified, the observation will be
+duplicated across all targets.
 }
 \examples{
-# Full metric set for multiple indices
+# Full metric set
 # out <- sim_vs_obs(sim, tr_obs, tr_ind = c("mxd", "trw"), stat = "all")
 
 # Correlation only
@@ -81,9 +72,6 @@ If \code{tr_obs} is a vector or single-column matrix and multiple
 
 }
 \references{
-Gupta et al. (2009) Journal of Hydrology, 377(1–2), 80–91.
-\doi{10.1016/j.jhydrol.2009.08.003}
-
-Tang et al. (2021) Journal of Climate, 34(16), 6493–6511.
-\doi{10.1175/JCLI-D-21-0067.1}
+Gupta, H. V., Kling, H., Yilmaz, K. K., & Martinez, G. F. (2009)...
+Tang, G., Clark, M. P., & Papalexiou, S. M. (2021)...
 }

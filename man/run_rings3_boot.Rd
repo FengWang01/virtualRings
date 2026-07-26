@@ -13,6 +13,7 @@ run_rings3_boot(
   gr_coupling = FALSE,
   vsm_out = NULL,
   coupling_method = NULL,
+  full_rate = TRUE,
   vsm_dormancy = FALSE,
   vsm_dormancy_use = "sday",
   return_all = FALSE,
@@ -32,19 +33,28 @@ Leap years must include day 366; non-leap years should contain \code{NA} in row 
 
 \item{parameters}{A single parameter set (named list) returned from \code{\link{build_parameter}}.}
 
-\item{gr_coupling}{Logical. If TRUE, couples RINGS3 growth rate with VSM output.}
+\item{gr_coupling}{Logical. If \code{TRUE}, couples RINGS3 growth rate with VSM output.}
 
 \item{vsm_out}{A single object of class \code{"vsm_out"} used for coupling (required if \code{gr_coupling = TRUE}).}
 
-\item{coupling_method}{Character. Coupling method: \code{"linear"}, \code{"nonlinear"},
-\code{"hybrid1"}, or \code{"hybrid2"}. See \code{\link{vsm2rings3_growth_rate}}.}
+\item{coupling_method}{Character. Coupling method: \code{"nonlinear"} (default) or \code{"linear"}.
+See \code{\link{vsm2rings3_growth_rate}}.}
 
-\item{vsm_dormancy}{Logical. If TRUE, uses cambial dormancy from VSM output (default: FALSE).}
+\item{full_rate}{Logical. Whether to fully couple VSM rates.
+If \code{TRUE}, the model will use VSM simulated radial and wall thickening rates.
+If \code{FALSE}, the model will only use VSM simulated radial rates while retaining
+the temperature-dependent growth rate from the original RINGS3 model. This option is
+used only for separating climatic control on radial and wall growth. The partial coupling
+was shown to better simulate both TRW and MXD data at boreal sites, likely because these
+two parameters are limited by different environmental factors at boreal sites
+(TRW: temperature + precipitation; MXD: mainly temperature).}
 
-\item{vsm_dormancy_use}{Character. Internal argument passed to dormancy calculation function.}
+\item{vsm_dormancy}{Logical. Whether or not using cambial dormancy status from VSM output (default: \code{FALSE})?}
 
-\item{return_all}{Logical. If TRUE, returns full model output; otherwise returns a reduced output
-suitable for calibration (default: FALSE).}
+\item{vsm_dormancy_use}{Character. Must be \code{"sday"} (default) or \code{"fday"}.}
+
+\item{return_all}{Logical. If \code{TRUE}, returns full model output; otherwise returns a reduced output
+suitable for calibration (default: \code{FALSE}).}
 
 \item{control}{A named list of RINGS3 control parameters. See package documentation for defaults.}
 }
@@ -74,6 +84,7 @@ This function is an internal wrapper around \code{run_rings3_boot()}.
 #   gr_coupling = TRUE,
 #   vsm_out = vsm_out,
 #   coupling_method = "nonlinear",
+#   full_rate = TRUE
 #   vsm_dormancy = TRUE,
 #   return_all = FALSE
 # )

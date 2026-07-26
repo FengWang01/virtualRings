@@ -23,20 +23,16 @@ Data for day 366 must be provided for leap years. The 366th row should be \code{
 \item{method}{Character. Method to generate moisture and temperature limited growth rate.
 Must be one of (default: \code{"nonlinear"}):
 \itemize{
-\item{\code{"linear"}: The unitless rates in VSM are linearly scaled according
+\item{\code{"linear"}: The dimensionless rates in VSM are linearly scaled according
 to the rates in the Tf1 and Tf2 range to match the magnitude of rates. This will compress
 the peak growth rate relative to RINGS3 rate which is based on the Boltzmann-Arrhenius approach.
 Finally scaled growth rates will also be forced to be zero in days where the overall VSM rate is zero.}
-\item{\code{"nonlinear"}: The unitless rates in VSM are (non-linearly) scaled according
+\item{\code{"nonlinear"}: The dimensionless rates in VSM are (non-linearly) scaled according
 to the conversion equation (obtained from grow rate calculations in VSM and RINGS3) in the Tf1 and Tf2 range.
-This option will force the final slcaed rates identical to the RINGS3 rates in the Tf1-Tf2 range.
+This option will force the final scaled rates identical to the RINGS3 rates in the Tf1-Tf2 range.
 Similar to the \code{"linear"} method, the maximum of scaled growth rate may be smaller than that for
 the RINGS3 rate and a rate of zero will be assigned in days where the overall VSM rate is zero.}
-\item{\code{"hybrid1"}: A biologically realistic multiplicative combination, e.g., Gnew = GT_rings3 × GM_vsm,
-where Gnew is the newly scaled growth rate; GT_rings3 is the RINGS3 rate; GM_vsm is
-the relative moisture-limited rate (range: 0-1) calculated by VSM.}
-\item{\code{"hybrid2"}: Same as \code{"hybrid1"}, but Gnew = GT_rings3 × GM_vsm * GE_vsm, where
-GE_vsm is the energy related growth rate in VSM, proportional to normalized day length.}}}
+}}
 
 \item{make_plot}{Logical. Whether plot the comparison of the VSM and RINGS3 growth rates (default: \code{FALSE}).}
 }
@@ -44,7 +40,7 @@ GE_vsm is the energy related growth rate in VSM, proportional to normalized day 
 A list containing VSM-RINGS3 coupled growth rate (accounting for the impact of temperature and precipitation).
 }
 \description{
-This function converts the unitless growth rate of the VSM model to the rate with units for the RINGS3 model.
+This function converts the dimensionless growth rate of the VSM model to the rate with units for the RINGS3 model.
 }
 \examples{
 x <- vsm2rings3_growth_rate(Temp, vsm_out, rings3_gr_param, method = "nonlinear", make_plot = FALSE)

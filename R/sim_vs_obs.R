@@ -37,8 +37,7 @@
 #' @param normalize Logical. If TRUE, uses z-scored series.
 #' @param stat Character. One of \code{"r"}, \code{"rmse"}, \code{"kge"}, or \code{"all"}.
 #' @param invert Logical. If TRUE, returns 1 - metric (used in calibration).
-#' @param verbose Logical. Whether to print error messages.
-#'
+#' @param message Logical. If TRUE, print full, verbose comments
 #' @return A numeric vector of evaluation metric(s).
 #'
 #' @references
