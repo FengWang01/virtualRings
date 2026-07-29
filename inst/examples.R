@@ -27,7 +27,6 @@ library(PCICt)
 # To be exported
 source('R/build_climate.R')
 source('R/build_parameters.R')
-source('R/build_parameters2.R')
 source('R/clim_fillmiss.R')
 source('R/day_length.R')
 source("R/get_optimal.R")
@@ -38,7 +37,7 @@ source('R/plot_functions.R')
 
 # Internal use
 source('R/helpers.R')
-source('R/cmaes_mod.R')
+source('R/cmaes_mod2.R')
 
 ## For VSM
 # To be exported
