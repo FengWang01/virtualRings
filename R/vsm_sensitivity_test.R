@@ -145,5 +145,6 @@ vsm_sens_test <- function(clim, parameters, tr_obs, tr_ind = "trw", test_model_p
 
   names(stat_res) <- test_model_par
   class(stat_res) <- "vsm_sensitivity_test"
+  
   return(stat_res)
 }
