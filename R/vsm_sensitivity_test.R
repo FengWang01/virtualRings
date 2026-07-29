@@ -20,12 +20,14 @@
 vsm_sens_test <- function(clim, parameters, tr_obs, tr_ind = "trw", test_model_par = NULL) {
   
   # Error checks
-  if (inherits(clim) != "clim_input") {
+  if (!inherits(clim, "clim_input")) {
     stop("'clim' must be of class 'clim_input'.")
   }
-  if (inherits(parameters) != "sensitivity_par_input") {
-    stop("Parameters must be of class 'sensitivity_par_input'.")
+  
+  if (!inherits(parameters, "sensitivity_par_input")) {
+    stop("'parameters' must be of class 'sensitivity_par_input'.")
   }
+  
   if (!"Prec" %in% names(clim)) {
     stop("Prec must be included in 'clim' in order to run vsm sensitivity test.")
   }
