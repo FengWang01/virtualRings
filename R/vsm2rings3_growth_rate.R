@@ -32,7 +32,8 @@
 #' #                             param_input[[1]], 
 #' #                             method = "nonlinear", 
 #' #                             make_plot = FALSE)
-
+#' 
+#' @export
 
 vsm2rings3_growth_rate <- function(Temp, vsm_out, rings3_gr_param, method = "nonlinear",
                                    make_plot = FALSE){ 

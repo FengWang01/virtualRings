@@ -1,5 +1,3 @@
-#' Calculate Dormancy Matrix
-#' 
 #' Calculate dormancy matrix from the output of the VSM model.
 #' 
 #' @param x A list of the output for a single VSM run.
@@ -7,11 +5,6 @@
 #'  \code{"sday"} for the VSM simulated start day of cambial growth and \code{"fday"} for thermal controlled start day.
 #' 
 #' @return A logical matrix (366 x number of years) of cambial dormancy.
-#' 
-#' @examples
-#' 
-#' # vsm_out <- vsmR(Temp, Prec, phi, syear, eyear, parameters)
-#' # dormancy <- vsm_calc_dormancy(vsm_out)
 
 vsm_calc_dormancy <- function(x, use = "sday"){
   # Error checks

@@ -21,7 +21,6 @@
 #' }
 #' 
 #' @keywords internal
-#' @export
 
 cmaes_mod <- function (par, fn, ..., lower, upper, control = list()) {
   norm <- function(x) drop(sqrt(crossprod(x)))

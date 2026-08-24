@@ -35,19 +35,30 @@
 #' If the model fails, returns \code{NA}.
 #'
 #' @examples
+#' # Build parameters
+#' # parameters <- build_parameter(rings3_param, method = "boot", nboot = 200)
+#' 
 #' # Basic run (no VSM coupling)
 #' # rings3_out <- run_rings3_boot(
-#' #   Temp, phi, syear, eyear, parameters,
+#' #   Temp = tornclim$Temp, 
+#' #   phi = tornclim$phi, 
+#' #   syear = 1950, 
+#' #   eyear = 2004, 
+#' #   parameters = parameters,
 #' #   return_all = FALSE
 #' # )
 #'
 #' # Coupled run with VSM growth and dormancy
 #' # rings3_out <- run_rings3_boot(
-#' #   Temp, phi, syear, eyear, parameters,
+#' #   Temp = tornclim$Temp, 
+#' #   phi = tornclim$phi, 
+#' #   syear = 1950, 
+#' #   eyear = 2004, 
+#' #   parameters = parameters,
 #' #   gr_coupling = TRUE,
-#' #   vsm_out = vsm_out,
+#' #   vsm_out = tornvsm,
 #' #   coupling_method = "nonlinear",
-#' #   full_rate = TRUE
+#' #   full_rate = TRUE,
 #' #   vsm_dormancy = TRUE,
 #' #   return_all = FALSE
 #' # )
