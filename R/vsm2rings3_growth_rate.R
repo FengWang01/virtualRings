@@ -24,9 +24,15 @@
 #' @return A list containing VSM-RINGS3 coupled growth rate (accounting for the impact of temperature and precipitation).
 #' 
 #' @examples
-#' x <- vsm2rings3_growth_rate(Temp, vsm_out, rings3_gr_param, method = "nonlinear", make_plot = FALSE)
+#' # Build parameters
+#' # param_input <- build_parameter(rings3_param, method = "boot", nboot = 1)
 #' 
-#' @keywords internal
+#' # x <- vsm2rings3_growth_rate(tornclim$Temp, 
+#' #                             tornvsm, 
+#' #                             param_input[[1]], 
+#' #                             method = "nonlinear", 
+#' #                             make_plot = FALSE)
+
 
 vsm2rings3_growth_rate <- function(Temp, vsm_out, rings3_gr_param, method = "nonlinear",
                                    make_plot = FALSE){ 
