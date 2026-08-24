@@ -208,7 +208,7 @@ vsmR <- function(Temp, Prec, phi, syear, eyear, parameters) {
     #################################
     ## INITIALIZE CAMBIUM
     # Set the initial state of the cambium and a few other things if this the first simulation year
-    ndc <- NULL    # define as empty prior to loop. # feng annotated this because it is a parameter input
+    ndc <- 0    # define as empty prior to loop. # feng annotated this because it is a parameter input
     
     if(iyear[cyear] == syear || ndc == 0){ 
       # If this is the first year of the simulation, create a generic cambium
