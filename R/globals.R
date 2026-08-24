@@ -28,8 +28,8 @@ utils::globalVariables(c(
   # Thresholds and initial conditions
   "Tg", "Tm", "Wo", "SNo",
   
-  # Time and index parameters
-  "K9", "K10", "K4",
+  # Other parameters
+  "K9", "K10", "K4", "ndc",
   
   # Transpiration and water balance parameters
   "k1", "k2", "k3", "Pmax", "rated",
