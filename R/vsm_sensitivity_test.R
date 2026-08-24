@@ -4,7 +4,8 @@
 #' 
 #' @param clim A list of input climate data returned from \code{build_climate_input()}.
 #' @param parameters A full list returned from \code{\link{build_climate_input}} (with \code{calibration_method = "stest"}).
-#' @param tr_obs Numeric vector. A vector of one standardized tree-ring width chronology.
+#' @param tr_obs Numeric vector, matrix, or data frame containing
+#' observed tree-ring chronologies.
 #' @param tr_ind Character. Type of tree-ring indices to be used for sensitivity test (default: \code{"trw"}). 
 #' Must be in accordance with the simulated tree-ring parameters by VSM (\code{"trw"} or \code{"trws"}).
 #' @param test_model_par Character vector or \code{NULL}. Parameters for sensitivity test. 
@@ -12,8 +13,21 @@
 #' 
 #' @return A list containing Pearson's r, Root Mean Square Error, and Kling-Gupta Efficiency (see) for sensitivity test on different parameters.
 #' @examples
+#' # Build climate input
+#' # input_climate <- build_climate_input(
+#' #   Temp = wmclim$Temp, 
+#' #   Prec = wmclim$Prec, 
+#' #   phi = wmclim$phi, 
+#' #   syear = 1956, 
+#' #   eyear = 1977
+#' # )
+#' 
+#' # For sensitivity test with a uniform sampling space
+#' # parameters <- build_parameter(param, method = "stest", s_points = 10)
+#' 
 #' # Run sensitivity test on all the parameters that are not fixed
-#' # sens_test <- vsm_sens_test(clim, parameters, tr_obs, tr_ind = "trw")
+#' # sens_test <- vsm_sens_test(input_climate, 
+#' #                            parameters, tr_obs, tr_ind = "trw")
 #'  
 #' @export
 

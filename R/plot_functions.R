@@ -8,7 +8,20 @@
 #'
 #' @return Visualization of the VSM calibration results.
 #' @examples
-#' # plot_vsm_calibration(vsm_calibration)
+#' #' # Bootstrap calibration
+#' # parameters <- build_parameter(param, method = "boot", nboot = 200)
+#' 
+#' # Run calibration
+#' # vsm_cali <- vsm_calibration(
+#' #   clim = input_climate,
+#' #   tr_obs = tr_obs,
+#' #   tr_ind = "trw",
+#' #   method = "boot",
+#' #   parameters = parameters,
+#' #   nbest = 10
+#' # )
+#' 
+#' # plot_calibration(vsm_calibration)
 #' 
 #' @export
 #' @importFrom magrittr %>%

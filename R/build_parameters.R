@@ -36,7 +36,6 @@
 #' # parameters <- build_parameter(param, method = "stest", s_points = 10)
 #' 
 #' # For CMA-ES (covariance matrix adaptation evolution strategy) calibration for RINGS3
-
 #' # parameters <- build_parameter(param, method = "cmaes")
 #'
 #' @export

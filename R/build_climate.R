@@ -25,11 +25,21 @@
 #'
 #' @examples
 #' # Without temperature filtering
-#' # input_climate <- build_climate_input(Temp, Prec, phi, syear, eyear, filter_Temp = FALSE)
-#'
+#' # input_climate <- build_climate_input(
+#' #   Temp = wmclim$Temp, 
+#' #   Prec = wmclim$Prec, 
+#' #   phi = wmclim$phi, 
+#' #   syear = 1956, 
+#' #   eyear = 1977
+#' # )
+#' 
 #' # With "V" filter for VSM
 #' # input_climate <- build_climate_input(
-#' #   Temp, Prec, phi, syear, eyear,
+#' #   Temp = wmclim$Temp, 
+#' #   Prec = wmclim$Prec, 
+#' #   phi = wmclim$phi, 
+#' #   syear = 1956, 
+#' #   eyear = 1977,
 #' #   filter_Temp = TRUE,
 #' #   filter_type = "V"
 #' # )

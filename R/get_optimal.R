@@ -9,7 +9,20 @@
 #' @return A listing containing optimal and best parameters and parameter ranges.
 #' 
 #' @examples
-#' # get_opt_parameter(vsm_calibration, nbest = 10, para_ci = 0.05)
+#' # Bootstrap calibration
+#' # parameters <- build_parameter(param, method = "boot", nboot = 200)
+#' 
+#' # Run calibration
+#' # vsm_cali <- vsm_calibration(
+#' #   clim = input_climate,
+#' #   tr_obs = tr_obs,
+#' #   tr_ind = "trw",
+#' #   method = "boot",
+#' #   parameters = parameters,
+#' #   nbest = 10
+#' # )
+#' 
+#' # opt_param <- get_opt_parameter(vsm_cali, nbest = 10, para_ci = 0.05)
 #' 
 #' @export
 

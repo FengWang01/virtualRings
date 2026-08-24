@@ -8,9 +8,6 @@
 #' @description
 #' If data on day 366 is not available for leap years, data on day 365 will be used to fill the missing data on day 366.
 #' 
-#' @examples
-#' # Temp <- long2short_dailyclim(clim_df)
-#' 
 #' @export
 #' @importFrom magrittr %>%
 

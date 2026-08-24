@@ -52,17 +52,16 @@
 #' @examples
 #' # Build climate input
 #' # input_climate <- build_climate_input(
-#' #   Temp = Temp, Prec = Prec, phi = phi,
-#' #   syear = syear, eyear = eyear,
-#' #   filter_Temp = FALSE
+#' #   Temp = wmclim$Temp, 
+#' #   Prec = wmclim$Prec, 
+#' #   phi = wmclim$phi, 
+#' #   syear = 1956, 
+#' #   eyear = 1977
 #' # )
 #'
 #' # CMA-ES calibration
 #' # parameters <- build_parameter(param, method = "cmaes")
-#'
-#' # Bootstrap calibration
-#' # parameters <- build_parameter(param, method = "boot", nboot = 10000)
-#'
+#' 
 #' # Run calibration
 #' # vsm_cali <- vsm_calibration(
 #' #   clim = input_climate,
@@ -70,14 +69,29 @@
 #' #   tr_ind = "trw",
 #' #   method = "cmaes",
 #' #   parameters = parameters,
-#' #   nbest = 100,
+#' #   nbest = 10,
 #' #   cmaes_controls = list(
 #' #     sigma = 2, mu = NULL, lambda = NULL,
-#' #     maxit = 1000, scale_factor = 10
+#' #     maxit = 50, scale_factor = 10, stoptol = 0.1
 #' #   )
 #' # )
+#' 
+#' # Bootstrap calibration
+#' # parameters <- build_parameter(param, method = "boot", nboot = 200)
+#' 
+#' # Run calibration
+#' # vsm_cali <- vsm_calibration(
+#' #   clim = input_climate,
+#' #   tr_obs = tr_obs,
+#' #   tr_ind = "trw",
+#' #   method = "boot",
+#' #   parameters = parameters,
+#' #   nbest = 10
+#' # )
+#' 
 #'
 #' @export
+#' 
 vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind = "trw", 
                             nbest = 100, stat = "rmse",  
                             cmaes_controls = list(sigma=2, mu=NULL, lambda=NULL, maxit=500, 

@@ -37,13 +37,18 @@
 #'
 #' @examples
 #' # Read parameter file from standard excel sheet in ".csv" format
-#' # param <- read.csv("your_file.csv")
+#' # param <- read.csv("VSM_parameter_sheet.csv")
 #' 
 #' # Build parameters for bootstrapping
-#' # parameters <- build_parameter(param, model = "vsm", calibration_method = "boot")
+#' # parameters <- build_parameter(param, method = "boot", nboot = 1)
 #' 
 #' # Run the VSM Model using a single set of parameters
-#' # vsm_out <- vsmR(Temp, Prec, phi, syear, eyear, parameters = parameters[[1]])
+#' # vsm_out <- vsmR(Temp = wmclim$Temp, 
+#' #                 Prec = wmclim$Prec, 
+#' #                 phi = wmclim$phi, 
+#' #                 syear = 1956, 
+#' #                 eyear = 1977, 
+#' #                 parameters = parameters[[1]])
 #' 
 #' @export
 
@@ -208,7 +213,7 @@ vsmR <- function(Temp, Prec, phi, syear, eyear, parameters) {
     #################################
     ## INITIALIZE CAMBIUM
     # Set the initial state of the cambium and a few other things if this the first simulation year
-    ndc <- 0    # define as empty prior to loop. # feng annotated this because it is a parameter input
+    # ndc <- 0    # define as empty prior to loop. # feng annotated this because it is a parameter input
     
     if(iyear[cyear] == syear || ndc == 0){ 
       # If this is the first year of the simulation, create a generic cambium

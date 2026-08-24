@@ -24,11 +24,12 @@
 #'
 #' @examples
 #' # filled_climate <- clim_fillmiss(
-#' #   clim = Temp,
+#' #   clim = wmclim$Temp,
 #' #   outlier_bnd = c(-40, 60),
 #' #   missing_flag = NA,
-#' #   syear = 1970,
-#' #   eyear = 2000
+#' #   syear = 1956,
+#' #   eyear = 1977,
+#' #   method = "approx"
 #' # )
 #'
 #' @export

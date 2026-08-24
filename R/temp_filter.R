@@ -10,7 +10,7 @@
 #'
 #' @return A numeric matrix (366 x number of years) of pre-filtered daily temperature (°C).
 #' @examples
-#' # filtered_Temp <- vsm_temp_filter(Temp, type = "V")
+#' # filtered_Temp <- vsm_temp_filter(wmclim$Temp, type = "V")
 #' 
 #' @export
 
