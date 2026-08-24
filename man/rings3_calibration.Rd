@@ -93,5 +93,7 @@ See \code{\link{run_rings3_boot}} with \code{return_all = FALSE} for details.}
 Calibrate the RINGS3 Model using CMA-ES or random bootstrapping resampling.
 }
 \examples{
-x <- rings3_calibration(clim, parameters, method = "cmaes", ...)
+\dontrun{
+x <- rings3_calibration(clim, parameters, method = "cmaes")
+}
 }

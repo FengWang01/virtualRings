@@ -15,7 +15,7 @@ A data frame with 22 rows and 2 variables.
 Example dataset
 }
 \usage{
-wmcrn
+data(wmcrn)
 }
 \description{
 Example tree-ring chronology used for VSM calibration.

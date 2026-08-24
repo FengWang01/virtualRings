@@ -31,9 +31,9 @@ The original CMA-ES function from the R package 'cmaes' by Olaf Mersmann was mod
 FW added another convergence check criteria based on the range of search space
 }
 \examples{
-
-result <- cmaes_mod(par, fn, ..., lower, upper, control=list())
-
+\dontrun{
+result <- cmaes_mod(par, fn, ..., lower, upper, control = list())
+}
 
 }
 \keyword{internal}
