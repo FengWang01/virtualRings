@@ -16,7 +16,7 @@ A data frame with 1 row and 3 variables:
 Example dataset
 }
 \usage{
-wmclim
+data(wmclim)
 }
 \description{
 Climate data used for VSM simulations including temperature,

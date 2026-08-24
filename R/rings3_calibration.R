@@ -50,7 +50,9 @@
 #'   \item{\code{runtime}: Calibration runtime.}
 #' }
 #' @examples
-#' x <- rings3_calibration(clim, parameters, method = "cmaes", ...)
+#' \dontrun{
+#' x <- rings3_calibration(clim, parameters, method = "cmaes")
+#' }
 #' @export
 
 rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind = "mxd", 
