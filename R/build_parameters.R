@@ -30,7 +30,7 @@
 #' # param <- read.csv("VSM_parameter_sheet.csv")
 #' 
 #' # For bootstrapping calibration for VSM
-#' # parameters <- build_parameter(param, method = "boot", nboot = 10000)
+#' # parameters <- build_parameter(param, method = "boot", nboot = 200)
 #' 
 #' # For sensitivity test with a uniform sampling space
 #' # parameters <- build_parameter(param, method = "stest", s_points = 10)

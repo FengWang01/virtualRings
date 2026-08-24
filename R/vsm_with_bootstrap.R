@@ -17,7 +17,17 @@
 #' If \code{return_all = TRUE}, only a subset of output will be included in the 'vsm_out' object.
 #' 
 #' @examples
-#' # vsm_out <- run_vsm_boot(Temp, Prec, phi, syear, eyear, parameters, return_all = FALSE)
+#' # Build parameters
+#' # parameters <- build_parameter(param, method = "boot", nboot = 200)
+#' 
+#' # Run VSM with multple parameter sets in parallel
+#' # vsm_out <- run_vsm_boot(Temp = wmclim$Temp, 
+#' #                         Prec = wmclim$Prec, 
+#' #                         phi = wmclim$phi, 
+#' #                         syear = 1956, 
+#' #                         eyear = 1975, 
+#' #                         parameters = parameters, 
+#' #                         return_all = FALSE)
 #' 
 #' @export
 

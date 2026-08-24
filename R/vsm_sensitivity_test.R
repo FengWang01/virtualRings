@@ -19,8 +19,7 @@
 #' #   Prec = wmclim$Prec, 
 #' #   phi = wmclim$phi, 
 #' #   syear = 1956, 
-#' #   eyear = 1977
-#' # )
+#' #   eyear = 1977)
 #' 
 #' # For sensitivity test with a uniform sampling space
 #' # parameters <- build_parameter(param, method = "stest", s_points = 10)
