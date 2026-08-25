@@ -71,6 +71,14 @@ vsm_single_out <- vsmR(Temp = wmclim$Temp,
                        eyear = 1977, 
                        parameters = param_input_single[[1]])
 
+## Visualization
+data(wmcrn)
+plot(1956:1977, vsm_single_out$trw, type = "l", ylim = c(0, 1.5),
+     xlab = "Year",  ylab = "Normalized TRW")
+lines(1956:1977, wmcrn$trw, col = 2, lwd = 2)
+legend("topright", legend = c("Simulated", "Observed"),
+       col = c("black", "red"), lwd = 2, bty = "n")
+
 head(vsm_single_out)
 ```
 
