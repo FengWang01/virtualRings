@@ -3,7 +3,11 @@
 \docType{data}
 \name{wmclim}
 \alias{wmclim}
+<<<<<<< HEAD
+\title{Example climate data set for White Mountain site}
+=======
 \title{Climate Data for the White Mountains site}
+>>>>>>> fdbf196381f1400c14500427c992f176a302c47d
 \format{
 A data frame with 1 row and 3 variables:
 \describe{
@@ -13,7 +17,11 @@ A data frame with 1 row and 3 variables:
 }
 }
 \source{
+<<<<<<< HEAD
+Example data set
+=======
 Climate were extracted from Era5-land dataset by Munoz-Sabater et al. 2021.
+>>>>>>> fdbf196381f1400c14500427c992f176a302c47d
 }
 \usage{
 wmclim

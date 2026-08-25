@@ -46,7 +46,6 @@
 #'   \item{ndDay}{Day of the last differentiation.}
 #'   \item{parameters}{A list of parameters used for VSM.}
 #' }
-
 "tornvsm"
 
 #' The White Mountains Tree-Ring Chronology for VSM calibration
@@ -76,3 +75,38 @@
 #'
 #' @source Climate were extracted from Era5-land dataset by Munoz-Sabater et al. 2021.
 "wmclim"
+
+
+#' Parameter set for the Vaganov-Shashkin model 
+#'
+#' Parameter set used for VSM model calibration and optimization
+#'
+#' @format A data frame with 50 obs. of  6 variables:
+#' \describe{
+#'   \item{parameters}{Model specific parameter names}
+#'   \item{lower_bnd}{Lower bound range of parameter}
+#'   \item{upper_bnd}{Upper bound range of parameter}
+#'   \item{default_value}{Default, starting parameter value}
+#'   \item{data_type}{Data format (i.e., decimal, integer, NA)}
+#'   \item{note}{Detailed explanation of parameter}
+#' }
+#'
+#' @source Example data set
+"vsm_param"
+
+#' Parameter set for the RINGS3 model 
+#'
+#' Parameter set used for RINGS3 model calibration and optimization
+#'
+#' @format A data frame with 29 obs. of  6 variables:
+#' \describe{
+#'   \item{parameters}{Model specific parameter names}
+#'   \item{lower_bnd}{Lower bound range of parameter}
+#'   \item{upper_bnd}{Upper bound range of parameter}
+#'   \item{default_value}{Default, starting parameter value}
+#'   \item{data_type}{Data format (i.e., decimal, integer, NA)}
+#'   \item{note}{Detailed explanation of parameter}
+#' }
+#'
+#' @source Example data set
+"rings3_param"

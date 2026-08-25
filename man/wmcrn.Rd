@@ -12,7 +12,11 @@ A data frame with 22 rows and 2 variables.
 }
 }
 \source{
+<<<<<<< HEAD
+Example data set
+=======
 This data came from Salzer (2009).
+>>>>>>> fdbf196381f1400c14500427c992f176a302c47d
 }
 \usage{
 wmcrn

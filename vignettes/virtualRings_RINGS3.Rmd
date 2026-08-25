@@ -2,7 +2,7 @@
 title: "The virtualRings R package: RINGS3 examples"
 author: "Feng Wang, Jeff Atkins, Kevin Anchukaitis, Matthew Dannenberg"
 date: "`r Sys.Date()`"
-abstract: "This vignette provides an overview of the virtualRings R package fucntions and workflow. We provoide working examples to demontrate the basic functionality of the package using example data. \n \n \n"
+abstract: "This vignette provides an overview of the virtualRings R package fucntions and workflow. We provoide working examples to demontrate the basic functionality of the package using example data."
 bibliography: references.bib
 output: 
   rmarkdown::html_vignette:
@@ -11,7 +11,7 @@ output:
 vignette: >
   %\VignetteIndexEntry{Vignette for the virtualRings R package}
   %\VignetteEngine{knitr::rmarkdown}
-  \usepackage[utf8](inputenc)
+  \usepackage[utf8]{inputenc}
 ---
 
 ```{r setup, include=FALSE}

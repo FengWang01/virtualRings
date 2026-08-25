@@ -27,6 +27,10 @@ A list with N rows and M variables:
 tornvsm
 }
 \description{
+<<<<<<< HEAD
+Description of this data set.
+=======
 Optimal VSM output for Tornestrask based on optimal calibrated data.
+>>>>>>> fdbf196381f1400c14500427c992f176a302c47d
 }
 \keyword{datasets}
