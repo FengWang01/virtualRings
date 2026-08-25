@@ -1,7 +1,8 @@
-#' Run RINGS3 Model
+#' Run RINGS3 Wood Formation Model
 #' 
-#' Runs the RINGS3 model described by Friend et al. (2022). This function is
-#' called internally by \code{\link{run_rings3_boot}}.
+#' Runs the RINGS3 wood formation model originally described by Friend et al. (2022).
+#' The model can also be coupled with growth rates and cambial dormancy derived
+#' from calibrated VSM output. 
 #' 
 #' @param Temp A numeric matrix (366 x number of years) of daily temperature (°C).
 #'  Data for day 366 must be provided for leap years. The 366th row should be 
@@ -16,7 +17,7 @@
 #'  from \code{\link{build_parameter}} using \code{method = "boot"}.
 #' @param growth_rate A list containing radial growth rates and cell wall 
 #'  thickening rates. The list can be returned from
-#'  \code{\link{growth_rate_rings3}}, following the temperature-dependent
+#'  \code{growth_rate_rings3}, following the temperature-dependent
 #'  growth formulation of the original RINGS3 model, or from
 #'  \code{\link{vsm2rings3_growth_rate}}. If \code{NULL}, growth rates are
 #'  calculated based only on temperature.
@@ -36,13 +37,15 @@
 #'   \item{\code{endYear}: End year of simulation.}
 #'   \item{\code{simulationLength}: Length of simulation. }
 #'   \item{\code{latitude}: Latitude of the site. }
-#'   \item{\code{trw}: Simulated total ring width in unit of mm.}
-#'   \item{\code{mxd}: Simulated maximum density in unit of g cm-3.}
-#'   \item{\code{mnd}: Simulated minimum density in unit of g cm-3.}
-#'   \item{\code{meanden}: Simulated mean tree-ring density in unit of g cm-3.}
-#'   \item{\code{wmass}: Simulated mean wood mass in unit of g cm-3.}
+#'   \item{\code{trw}: Simulated total ring width in mm.}
+#'   \item{\code{mxd}: Simulated maximum density in g cm-3.}
+#'   \item{\code{mnd}: Simulated minimum density in g cm-3.}
+#'   \item{\code{meanden}: Simulated mean tree-ring density in g cm-3.}
+#'   \item{\code{wmass}: Simulated mean wood mass in g cm-3.}
 #'   \item{\code{nXylem}: Simulated number of xylem cells.}
-#'   \item{\code{den_profile}: Simulated density profile in each year with a spatial resolution of 1 mm. Returned if \code{density_diagnostic = TRUE}.}
+#'   \item{\code{den_profile}: Simulated density profile in each year with 
+#'   a spatial resolution of 1 mm. 
+#'   Returned when density diagnostics are enabled in \code{control}.}
 #'   \item{\code{startDay}: The first day of differentiation. }
 #'   \item{\code{endDay}: The last day of the differentiation. }
 #'   \item{\code{parameters}: A list of parameters used for RINGS3.}
@@ -56,13 +59,13 @@
 #' file_path <- system.file("extdata", "RINGS3_parameter_sheet.csv", package = "virtualRings")
 #' rings3_param <- read.csv(file_path)
 #' 
-#' # Build parameters for bootstrapping
+#' # Build default parameter input for a single run
 #' param_input_single <- build_parameter(rings3_param, method = "boot", nboot = 1)
 #' 
-#' # Load the Tornestrask daily climate data
+#' # Load the Tornetrask daily climate data
 #' data(tornclim)
 #' 
-#' # Run the orignal RINGS3 Model using a single set of parameters
+#' ## Run the original RINGS3 model using a single set of parameters
 #' rings3_single_out <- rings3R(Temp = tornclim$Temp,
 #'                       phi = tornclim$phi,
 #'                       syear = 1950,
@@ -70,41 +73,44 @@
 #'                       parameters = param_input_single[[1]],
 #'                       control = list(nfi = 1))
 #'                       
-#' # Vivualization
+#' # Visualization
 #' data(torncrn)
-#' plot(1950:2004, scale(rings3_out$mxd), 
+#' plot(1950:2004, scale(rings3_single_out$mxd), 
 #'      type = "l", lwd = 2, ylab = "MXD (Z-scores)", xlab = "Year", ylim = c(-3.5,3.5))
 #'      lines(1950:2004, scale(torncrn$mxd), col = 2, lwd = 2)
 #'      legend("topright", legend = c("Simulated", "Observed"),
 #'      col = c("black", "red"), lwd = 2, bty = "n")
-#'       
-#' ## Run the RINGS3 Model coupled with VSM output using a single set of parameters
+#' 
+#' \dontrun{
+#' ## Run the RINGS3 model coupled with VSM output using a single set of parameters
 #' # Load VSM output
 #' data(tornvsm)
 #' 
-#' # Convert VSM rate to rate with real units using nonlinear method
+#' # Convert VSM growth rates to physical units using the nonlinear method
 #' vsm_rate <- vsm2rings3_growth_rate(Temp = tornclim$Temp,
 #'                                    vsm_out = tornvsm,
-#'                                    rings3_gr_param = parameters[[1]],
+#'                                    rings3_gr_param = param_input_single[[1]],
 #'                                    method = "nonlinear",
 #'                                    make_plot = FALSE)
 #'
 #' # Calculate dormancy matrix from the VSM output
 #' vsm_dormancy <- vsm_calc_dormancy(tornvsm, use = "sday")
 #' 
-#' # Run the model: It is likely that this example crushes because of the carbon equilibrium
-#' # The script runs well if dormancy_matrix is set NULL
-#' rings3_out <- rings3R(Temp = tornclim$Temp,
+#' # Run the coupled framework
+#' # This configuration may fail to reach carbon equilibrium; setting 
+#' # dormancy_matrix = NULL can avoid this issue.
+#' 
+#' rings3_coupled_out <- rings3R(Temp = tornclim$Temp,
 #'                       phi = tornclim$phi,
 #'                       syear = 1950,
 #'                       eyear = 2004,
-#'                       parameters = parameters[[1]],
+#'                       parameters = param_input_single[[1]],
 #'                       growth_rate = vsm_rate,
 #'                       full_rate = TRUE,
 #'                       dormancy_matrix = vsm_dormancy,
 #'                       control = list(nfi = 1))
-#'
-#'      
+#' }
+#' 
 #' @export
 
 rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL, 

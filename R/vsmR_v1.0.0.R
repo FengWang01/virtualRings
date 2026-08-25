@@ -51,7 +51,7 @@
 #' file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
 #' vsm_param <- read.csv(file_path)
 #' 
-#' # Build default parameters
+#' # Build default parameter input for a single run
 #' param_input_single <- build_parameter(vsm_param, method = "boot", nboot = 1)
 #' 
 #' # Load the White Mountains daily climate data
@@ -126,7 +126,6 @@ vsmR <- function(Temp, Prec, phi, syear, eyear, parameters) {
   #  Wf1 <- Wf2 <- Wf3 <- Wf4 <- b9 <- b8 <- b5 <- b6 <- b7 <- b4 <- 
   #  k2 <- k3 <- K4 <- SNmt <- SNr <- k1 <- Pmax <- rated <- Wmin <- Wmax <- NULL
 
-  
   #cat("Vaganov-Shashkin Cambial Growth Model [vsmR] [version 1.0]")
   
   #=== Input checks ===

@@ -61,6 +61,7 @@ A list containing calibrated VSM outputs:
 \item \code{best_stat}: Performance statistics.
 \item \code{best_inx}: Simulated tree-ring indices.
 \item \code{best_sim}: Simulation output.
+See details in \code{\link{vsmR}.}
 \item \code{tr_obs}: Observed tree-ring chronology.
 \item \code{start_year}: Start year.
 \item \code{end_year}: End year.

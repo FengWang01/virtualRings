@@ -2,7 +2,7 @@
 % Please edit documentation in R/vsm2rings3_growth_rate.R
 \name{vsm2rings3_growth_rate}
 \alias{vsm2rings3_growth_rate}
-\title{Calculate Input Temperature and precipitation-Dependent Growth Rate for the RINGS3 Model.}
+\title{Convert VSM Growth Rates for RINGS3}
 \usage{
 vsm2rings3_growth_rate(
   Temp,
@@ -13,49 +13,58 @@ vsm2rings3_growth_rate(
 )
 }
 \arguments{
-\item{Temp}{A numeric matrix (366 x number of years) of daily temperature (Celsius).
-Data for day 366 must be provided for leap years. The 366th row should be \code{NA} for non-leap years.}
+\item{Temp}{A numeric matrix (366 x number of years) of daily temperature (°C).
+Data for day 366 must be provided for leap years. The 366th row should be
+\code{NA} for non-leap years.}
 
 \item{vsm_out}{A listing containing the output of the VSM (a 'vsm_out' object).}
 
-\item{rings3_gr_param}{A list containing parameters for calculating growth rate in RINGS3.}
+\item{rings3_gr_param}{A list containing parameters used to calculate growth
+rates in RINGS3.}
 
-\item{method}{Character. Method to generate moisture and temperature limited growth rate.
-Must be one of (default: \code{"nonlinear"}):
+\item{method}{Character. Method used to convert/scale VSM growth rates to RINGS3
+growth rates. Must be one of:
 \itemize{
-\item{\code{"linear"}: The dimensionless rates in VSM are linearly scaled according
-to the rates in the Tf1 and Tf2 range to match the magnitude of rates. This will compress
-the peak growth rate relative to RINGS3 rate which is based on the Boltzmann-Arrhenius approach.
-Finally scaled growth rates will also be forced to be zero in days where the overall VSM rate is zero.}
-\item{\code{"nonlinear"}: The dimensionless rates in VSM are (non-linearly) scaled according
-to the conversion equation (obtained from grow rate calculations in VSM and RINGS3) in the Tf1 and Tf2 range.
-This option will force the final scaled rates identical to the RINGS3 rates in the Tf1-Tf2 range.
-Similar to the \code{"linear"} method, the maximum of scaled growth rate may be smaller than that for
-the RINGS3 rate and a rate of zero will be assigned in days where the overall VSM rate is zero.}
+\item{\code{"linear"}: Dimensionless VSM growth rates are linearly scaled
+according to RINGS3 growth rates within the \code{Tf1}-\code{Tf2} range.
+This scaling may reduce the peak growth rate relative to the original
+RINGS3 rate based on the Boltzmann-Arrhenius approach. Scaled growth rates
+are set to zero on days when the overall VSM growth rate is zero.}
+\item{\code{"nonlinear"}: Dimensionless VSM growth rates are nonlinearly
+scaled using a conversion equation derived from growth-rate calculations
+in VSM and RINGS3 within the \code{Tf1}-\code{Tf2} range. This method
+forces the scaled rates to match the RINGS3 rates within this range.
+As with the \code{"linear"} method, the maximum scaled growth rate may be
+lower than the original RINGS3 rate, and rates are set to zero on days
+when the overall VSM growth rate is zero.}
 }}
 
-\item{make_plot}{Logical. Whether plot the comparison of the VSM and RINGS3 growth rates (default: \code{FALSE}).}
+\item{make_plot}{Logical. Whether to plot a comparison of the VSM and RINGS3
+growth rates (default: \code{FALSE}).}
 }
 \value{
-A list containing VSM-RINGS3 coupled growth rate (accounting for the impact of temperature and precipitation).
+A list containing VSM-RINGS3 coupled growth rate
+(accounting for the impact of temperature and precipitation).
 }
 \description{
-This function converts the dimensionless growth rate of the VSM model to the rate with units for the RINGS3 model.
+Converts dimensionless VSM growth rates to growth rates with physical units
+for the RINGS3 model.
 }
 \examples{
-# Read RINGS3 parameter file from standard excel sheet in ".csv" format
+# Read the standard RINGS3 parameter file in CSV format
 file_path <- system.file("extdata", "RINGS3_parameter_sheet.csv", package = "virtualRings")
-param <- read.csv(file_path)
+rings3_param <- read.csv(file_path)
 
-# Build parameters for bootstrapping
-parameters <- build_parameter(param, method = "boot", nboot = 1)
+# Build default parameter input for a single run
+param_input_single <- build_parameter(param, method = "boot", nboot = 1)
 
 # Load the Tornestrask daily climate data
 data(tornclim)
+data(tornvsm)
 
 x <- vsm2rings3_growth_rate(tornclim$Temp, 
                             tornvsm, 
-                            parameters[[1]], 
+                            param_input_single[[1]], 
                             method = "nonlinear", 
                             make_plot = TRUE)
 

@@ -60,7 +60,7 @@ by Vaganov et al. (2006).
 file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
 vsm_param <- read.csv(file_path)
 
-# Build default parameters
+# Build default parameter input for a single run
 param_input_single <- build_parameter(vsm_param, method = "boot", nboot = 1)
 
 # Load the White Mountains daily climate data
@@ -81,7 +81,7 @@ plot(1956:1977, vsm_single_out$trw, type = "l", ylim = c(0, 1.5),
 lines(1956:1977, wmcrn$trw, col = 2, lwd = 2)
 legend("topright", legend = c("Simulated", "Observed"),
        col = c("black", "red"), lwd = 2, bty = "n")
-  
+
 }
 \references{
 \insertRef{anchukaitis2020}{virtualRings}
