@@ -7,8 +7,7 @@
 cmaes_vectorized(
   obj_function,
   parameters,
-  controls = list(sigma = 2, mu = NULL, lambda = NULL, maxit = 500, nbest = 100,
-    scale_factor = 10),
+  controls = list(),
   tr_obs,
   tr_ind,
   ...

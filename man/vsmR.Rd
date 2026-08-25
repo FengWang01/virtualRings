@@ -2,24 +2,27 @@
 % Please edit documentation in R/vsmR_v1.0.0.R
 \name{vsmR}
 \alias{vsmR}
-\title{Run Vaganov-Shashkin (VSM) Cambial Growth Model}
+\title{Run Vaganov-Shashkin Cambial Growth Model (VSM)}
 \usage{
 vsmR(Temp, Prec, phi, syear, eyear, parameters)
 }
 \arguments{
 \item{Temp}{A numeric matrix (366 x number of years) of daily temperature (°C).
-Data for day 366 must be provided for leap years. The 366th row should be \code{NA} for non-leap years.}
+Data for day 366 must be provided for leap years. The 366th row should be
+\code{NA} for non-leap years.}
 
 \item{Prec}{A numeric matrix (366 x number of years) of daily precipitation (mm).
-Data for day 366 must be provided for leap years. The 366th row should be \code{NA} for non-leap years.}
+Data for day 366 must be provided for leap years. The 366th row should be
+\code{NA} for non-leap years.}
 
-\item{phi}{Numeric. Latitude of the tree location (decimal degrees).}
+\item{phi}{Numeric. Latitude of the site (decimal degrees).}
 
 \item{syear}{Numeric. Start year of simulation.}
 
 \item{eyear}{Numeric. End year of simulation.}
 
-\item{parameters}{A list containing one set of model parameter sets returned from \code{build_parameter()}.}
+\item{parameters}{A list containing a single set of model parameters returned
+from \code{\link{build_parameter}} using \code{method = "boot"}.}
 }
 \value{
 A 'vsm_out' object containing the VSM simulation output:
@@ -27,9 +30,9 @@ A 'vsm_out' object containing the VSM simulation output:
 \item{\code{startYear}: Start year of simulation.}
 \item{\code{endYear}: End year of simulation.}
 \item{\code{simulationLength}: Length of simulation.}
-\item{\code{latitude}: Latitude of the tree location.}
+\item{\code{latitude}: Latitude of the site.}
 \item{\code{trw}: Normalized ring width (number of xylem cells divided by mean xylem cells).}
-\item{\code{trws}: Normalized ring width ('cell size' divided by the average 'cell size'.}
+\item{\code{trws}: Normalized ring width ('cell size' divided by the average 'cell size').}
 \item{\code{nXylem}: Simulated number of xylem cells.}
 \item{\code{nCambium}: Simulated number of cambial cells.}
 \item{\code{Gr}: Overall growth rate (unitless, 366 x number of years).}
@@ -43,20 +46,45 @@ A 'vsm_out' object containing the VSM simulation output:
 \item{\code{startDay}: Day of the first differentiation.}
 \item{\code{endDay}: Day of the last differentiation.}
 \item{\code{parameters}: A list of parameters used for VSM.}
+\item{\code{cellCount}: Cell count per day.}
 }
 }
 \description{
-VSM simulation using a single set of parameters.
-This function is wrapped in \code{run_vsm_boot()}.
+Runs VSM using a single set of parameters.
+This function is a port of the MATLAB implementation by Anchukaitis et al. (2020).
+It therefore includes the ENVIRONMENT and CAMBIUM blocks of the original VSM described
+by Vaganov et al. (2006).
 }
 \examples{
-# Read parameter file from standard excel sheet in ".csv" format
-# param <- read.csv("your_file.csv")
+# Read the standard VSM parameter file in CSV format
+file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
+vsm_param <- read.csv(file_path)
 
-# Build parameters for bootstrapping
-# parameters <- build_parameter(param, model = "vsm", calibration_method = "boot")
+# Build default parameters
+param_input_single <- build_parameter(vsm_param, method = "boot", nboot = 1)
 
-# Run the VSM Model using a single set of parameters
-# vsm_out <- vsmR(Temp, Prec, phi, syear, eyear, parameters = parameters[[1]])
+# Load the White Mountains daily climate data
+data(wmclim)
 
+# Run the VSM using a single set of parameters
+vsm_single_out <- vsmR(Temp = wmclim$Temp, 
+                Prec = wmclim$Prec, 
+                phi = wmclim$phi, 
+                syear = 1956, 
+                eyear = 1977, 
+                parameters = param_input_single[[1]])
+
+# Visualization
+data(wmcrn)
+plot(1956:1977, vsm_single_out$trw, type = "l", ylim = c(0, 1.5), 
+     xlab = "Year",ylab = "Normalized TRW")
+lines(1956:1977, wmcrn$trw, col = 2, lwd = 2)
+legend("topright", legend = c("Simulated", "Observed"),
+       col = c("black", "red"), lwd = 2, bty = "n")
+  
+}
+\references{
+\insertRef{anchukaitis2020}{virtualRings}
+
+\insertRef{vaganov2006}{virtualRings}
 }

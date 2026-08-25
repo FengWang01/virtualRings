@@ -1,28 +1,49 @@
 #' Get Optimal Parameters.
 #'
-#' Get optimal simulation parameters based on the nbest calibrated outputs. 
+#' Gets optimal simulation parameters from the best-performing calibrated
+#' outputs. 
 #' 
 #' @param x A `vsm_calibration_result` or `rings3_calibration_result` object.
-#' @param nbest The number of the "best" simulations to be .
-#' @param para_ci Numeric. The uncertainty range of parameters and model outputs.
+#' @param nbest Numeric. Number of best-performing simulations used to
+#'   summarize the optimized parameters.
+#' @param para_ci Numeric. Uncertainty range used to summarize optimized
+#'   parameters and model outputs.
 #'
-#' @return A listing containing optimal and best parameters and parameter ranges.
+#' @return A list containing the optimal parameter set, best-performing
+#'   parameter sets, and parameter uncertainty ranges.
 #' 
 #' @examples
-#' # Bootstrap calibration
-#' # parameters <- build_parameter(param, method = "boot", nboot = 200)
+#' # Read the standard VSM parameter file in CSV format
+#' file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
+#' vsm_param <- read.csv(file_path)
+#' 
+#' # Load the White Mountains daily climate data
+#' data(wmclim)
+#' clim_input <- build_climate_input(Temp = wmclim$Temp, 
+#'                                   Prec = wmclim$Prec, 
+#'                                   phi = wmclim$phi, 
+#'                                   syear = 1956, 
+#'                                   eyear = 1977)
+#' 
+#' # Load the White Mountains chronology
+#' data(wmcrn)
+#' wmcrn_input <- wmcrn[wmcrn$Year %in% c(1956: 1977), "trw", drop = FALSE]
+#'
+#' # For bootstrapping calibration
+#' param_input_boot <- build_parameter(vsm_param, method = "boot", nboot = 200)
 #' 
 #' # Run calibration
-#' # vsm_cali <- vsm_calibration(
-#' #   clim = input_climate,
-#' #   tr_obs = tr_obs,
-#' #   tr_ind = "trw",
-#' #   method = "boot",
-#' #   parameters = parameters,
-#' #   nbest = 10
-#' # )
+#' vsm_calibration_boot <- vsm_calibration(clim = clim_input,
+#'                                         tr_obs = wmcrn_input,
+#'                                         tr_ind = "trw",
+#'                                         method = "boot",
+#'                                         parameters = param_input_boot,
+#'                                         nbest = 10)
 #' 
-#' # opt_param <- get_opt_parameter(vsm_cali, nbest = 10, para_ci = 0.05)
+#' # Obtain the optimal parameter set and uncertainty ranges
+#' 
+#' opt_vsm_param <- get_opt_parameter(vsm_calibration_boot, nbest = 5, para_ci = 0.05)
+#' head(opt_vsm_param$para_df)
 #' 
 #' @export
 
@@ -65,12 +86,25 @@ get_opt_parameter <- function(x, nbest = NULL, para_ci = 0.05) {
     }
   }))
   
+  # Format parameter values
+  for (i in seq_len(nrow(para_df))) {
+    
+    x <- para_sub[i, ]
+    x <- x[!is.na(x)]
+    
+    if (length(x) > 0 && all(x == round(x))) {
+      para_df[i, 2:5] <- round(para_df[i, 2:5])
+    } else {
+      para_df[i, 2:5] <- signif(para_df[i, 2:5], 3)
+    }
+  }
+  
   para_out <- list(para_list = list(lower = setNames(as.list(para_df[,2]), para_df$parameter),
                                     upper = setNames(as.list(para_df[,3]), para_df$parameter),
                                     median = setNames(as.list(para_df[,4]), para_df$parameter),
                                     best = setNames(as.list(para_df[,5]), para_df$parameter)),
                    para_df = para_df,
-                   uncertaity = para_ci,
+                   uncertainty = para_ci,
                    nbest = nbest)
   
   return(para_out)

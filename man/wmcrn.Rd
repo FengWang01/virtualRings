@@ -3,7 +3,7 @@
 \docType{data}
 \name{wmcrn}
 \alias{wmcrn}
-\title{Example tree-ring chronology data at the White Mountain site}
+\title{The White Mountains Tree-Ring Chronology for VSM calibration}
 \format{
 A data frame with 22 rows and 2 variables.
 \describe{
@@ -12,12 +12,12 @@ A data frame with 22 rows and 2 variables.
 }
 }
 \source{
-Example dataset
+This data came from Salzer (2009).
 }
 \usage{
-data(wmcrn)
+wmcrn
 }
 \description{
-Example tree-ring chronology used for VSM calibration.
+Standardized tree-ring data for the White Mountains.
 }
 \keyword{datasets}

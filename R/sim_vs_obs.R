@@ -10,7 +10,7 @@
 #' If multiple tree-ring parameters are specified in \code{tr_ind},
 #' the function returns the average metric value across parameters.
 #'
-#' Statistics return \code{NA} if more than 10\% of the simulated
+#' Statistics return \code{NA} if more than 10% of the simulated
 #' values are identical.
 #'
 #' @details
@@ -19,10 +19,10 @@
 #'   \item \code{"r"}: Pearson correlation coefficient.
 #'   \item \code{"rmse"}: Root mean square error.
 #'   \item \code{"kge"}: Kling-Gupta Efficiency combining correlation,
-#'   bias, and variability (Gupta et al., 2009). Values range from
+#'   bias, and variability by Gupta et al. (2009). Values range from
 #'   -Inf to 1, where higher is better.
 #'
-#'   A modified formulation (Tang et al., 2021) is used to avoid
+#'   A modified formulation by Tang et al. (2021) is used to avoid
 #'   extreme negative values when the mean is near zero.
 #' }
 #'
@@ -41,17 +41,11 @@
 #' @return A numeric vector of evaluation metric(s).
 #'
 #' @references
-#' Gupta, H. V., Kling, H., Yilmaz, K. K., & Martinez, G. F. (2009)...
-#' Tang, G., Clark, M. P., & Papalexiou, S. M. (2021)...
+#' \insertRef{gupta2009}{virtualRings}
+#' 
+#' \insertRef{tang2021}{virtualRings}
 #'
-#' @examples
-#' # Full metric set
-#' # out <- sim_vs_obs(sim, tr_obs, tr_ind = c("mxd", "trw"), stat = "all")
-#'
-#' # Correlation only
-#' # out <- sim_vs_obs(sim, tr_obs, tr_ind = "trws", stat = "r")
-#'
-#' @export
+#' @keywords internal
 
 sim_vs_obs <- function(sim, tr_obs, tr_ind = "trw", normalize = TRUE, stat = "r", 
                        invert = TRUE, message = TRUE) {

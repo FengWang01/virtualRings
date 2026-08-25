@@ -2,14 +2,18 @@
 #' 
 #' Calibrate the RINGS3 Model using CMA-ES or random bootstrapping resampling.
 #' 
-#' @param clim A list of input climate data returned from \code{\link{build_climate_input}}.
-#' @param parameters A full list returned from \code{\link{build_climate_input}} 
-#' (with \code{calibration_method = "boot"} or \code{calibration_method = "cmaes"}).
+#' @param clim A list of climate inputs returned from
+#' \code{\link{build_climate_input}}.
+#'
+#' @param parameters A parameter list returned from
+#' \code{\link{build_parameter}} using either
+#' \code{method = "boot"} or \code{method = "cmaes"}.
+#' 
 #' @param method Character. Calibration method, either \code{"cmaes"} or \code{"boot"}.
 #' @param tr_obs Numeric vector, matrix or data frame. A vector, matrix or a data frame 
 #' containing one or multiple columns of tree-ring parameter chronologies to be evaluated. 
 #' @param tr_ind Character scalar or vector. Type of tree-ring indices to be used for CMA-ES calibration (default: \code{"mxd"}). 
-#' Must be in accordance with the simulated tree-ring parameters by RINGS3  
+#' Must be in accordance with the simulated tree-ring parameters by RINGS3. 
 #' (\code{"trw"}, \code{"mxd"}, \code{"mnd"}, \code{"meanden"}, or \code{"wmass"}).
 #' @param stat Character. Statistic metrics used to assess the performance of simulated tree rings for calibration purposes. 
 #' Must be one of \code{"r"}, \code{"rmse"}, or \code{"kge"} (default: \code{"kge"}). 
@@ -50,6 +54,7 @@
 #'   \item{\code{runtime}: Calibration runtime.}
 #' }
 #' @examples
+#' # 
 #' \dontrun{
 #' x <- rings3_calibration(clim, parameters, method = "cmaes")
 #' }

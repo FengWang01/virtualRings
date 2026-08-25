@@ -1,20 +1,26 @@
 #' Build Parameter Sets for the VSM and RINGS3 Models
 #'
-#' Convert parameters saved in CSV format into a list of parameter sets for use in the VSM and RINGS3 models.
+#' Converts parameters saved in CSV format into structured parameter sets for
+#' use in the VSM and RINGS3 models.
 #'
-#' @param param A data frame containing parameter settings read from a standard CSV file.
-#' @param method Character. Method to build parameter sets for calibration or sensitivity test.
-#' Must be one of \code{"boot"}, \code{"cmaes"}, or \code{"stest"} (default: \code{"cmaes"}).
+#' @param param A data frame containing parameter settings read from a standard 
+#'  CSV file.
+#' @param method Character. Method to build parameter sets for calibration or sensitivity 
+#'  testing. Must be one of \code{"boot"}, \code{"cmaes"}, or \code{"stest"} 
+#'  (default: \code{"cmaes"}).
 #' \itemize{
-#'   \item{\code{"boot"}: Randomly samples parameter sets within user-defined bounds to be used with 
-#'   \code{\link{vsm_calibration}} or \code{\link{rings3_calibration}} (method = \code{"boot"}).}
-#'   \item{\code{"cmaes"}: Generates a structured list to be used with \code{\link{vsm_calibration}} 
-#'   or \code{\link{rings3_calibration}} (method = \code{"cmaes"}).}
-#'   \item{\code{"stest"}: Construct sets for sensitivity test to be used with 
+#'   \item{\code{"boot"}: Randomly samples parameter sets within user-defined bounds 
+#'   for use with \code{\link{vsm_calibration}} or \code{\link{rings3_calibration}} 
+#'   using \code{method = "boot"}.}
+#'   \item{\code{"cmaes"}: Generates a structured parameter input for use with 
+#'   \code{\link{vsm_calibration}} or \code{\link{rings3_calibration}} 
+#'   using method = \code{"cmaes"}.}
+#'   \item{\code{"stest"}: Construct parameter sets for sensitivity testing with
 #'   \code{\link{vsm_sens_test}} or \code{\link{rings3_sens_test}}.}
 #' }
-#' @param s_points Numeric. Uniform sampling points for sensitivity test when using \code{method = "stest"}, (default: \code{10})
-#' Not recommended to exceed \code{25}.
+#' @param s_points Numeric. Number of uniformly spaced sampling points used for
+#'   sensitivity testing when \code{method = "stest"} (default: \code{10}).
+#'   Values greater than \code{25} are not recommended.
 #' @param nboot Numeric. Number of parameter sets for bootstrapping calibration (default: \code{1000}). 
 #' Use \code{nboot = 1} to return default parameter settings.
 #'
@@ -26,18 +32,19 @@
 #' }
 #'
 #' @examples
-#' # Read parameter file
-#' # param <- read.csv("VSM_parameter_sheet.csv")
+#' # Read the standard VSM parameter file in CSV format
+#' file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
+#' vsm_param <- read.csv(file_path)
 #' 
-#' # For bootstrapping calibration for VSM
-#' # parameters <- build_parameter(param, method = "boot", nboot = 200)
+#' # For bootstrapping calibration
+#' param_input_boot <- build_parameter(vsm_param, method = "boot", nboot = 200)
+#' 
+#' # For CMA-ES (covariance matrix adaptation evolution strategy) calibration
+#' param_input_cmaes <- build_parameter(vsm_param, method = "cmaes")
 #' 
 #' # For sensitivity test with a uniform sampling space
-#' # parameters <- build_parameter(param, method = "stest", s_points = 10)
+#' param_input_stest <- build_parameter(vsm_param, method = "stest", s_points = 10)
 #' 
-#' # For CMA-ES (covariance matrix adaptation evolution strategy) calibration for RINGS3
-#' # parameters <- build_parameter(param, method = "cmaes")
-#'
 #' @export
 #' @importFrom magrittr %>%
 

@@ -24,14 +24,21 @@
 #' @return A list containing VSM-RINGS3 coupled growth rate (accounting for the impact of temperature and precipitation).
 #' 
 #' @examples
-#' # Build parameters
-#' # param_input <- build_parameter(rings3_param, method = "boot", nboot = 1)
+#' # Read RINGS3 parameter file from standard excel sheet in ".csv" format
+#' file_path <- system.file("extdata", "RINGS3_parameter_sheet.csv", package = "virtualRings")
+#' param <- read.csv(file_path)
 #' 
-#' # x <- vsm2rings3_growth_rate(tornclim$Temp, 
-#' #                             tornvsm, 
-#' #                             param_input[[1]], 
-#' #                             method = "nonlinear", 
-#' #                             make_plot = FALSE)
+#' # Build parameters for bootstrapping
+#' parameters <- build_parameter(param, method = "boot", nboot = 1)
+#' 
+#' # Load the Tornestrask daily climate data
+#' data(tornclim)
+#' 
+#' x <- vsm2rings3_growth_rate(tornclim$Temp, 
+#'                             tornvsm, 
+#'                             parameters[[1]], 
+#'                             method = "nonlinear", 
+#'                             make_plot = TRUE)
 #' 
 #' @export
 

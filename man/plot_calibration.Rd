@@ -21,6 +21,8 @@ Visualization of the VSM calibration results.
 Plot Results for VSM Calibration
 }
 \examples{
-# plot_vsm_calibration(vsm_calibration)
+\dontrun{
+plot_calibration(vsm_cali)
+}
 
 }

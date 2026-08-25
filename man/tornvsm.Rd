@@ -3,34 +3,30 @@
 \docType{data}
 \name{tornvsm}
 \alias{tornvsm}
-\title{Torngat VSM Output}
+\title{Tornestrask VSM Output}
 \format{
-A list/data frame with N rows and M variables:
+A list with N rows and M variables:
 \describe{
-\item{startYear}{Numeric. xxxx}
-\item{endYear}{Numeric. xxxx}
-\item{trw}{Numeric. Standardized ring-width index}
-\item{trws}{Numeric. xxxx}
-\item{nXylem}{Numeric. xxxx}
-\item{cellCount}{Numeric. xxxx}
-\item{Gr}{Numeric. xxxx}
-\item{GrT}{Numeric. xxxx}
-\item{Gr}{Numeric. xxxx}
-\item{GrT}{Numeric. xxxx}
-\item{GrW}{Numeric. xxxx}
-\item{GrE}{Numeric. xxxx}
-\item{fday}{Numeric. xxxx}
-\item{startDay}{Numeric. xxxx}
-\item{endDay}{Numeric. xxxx}
+\item{startYear}{Start year of simulation.}
+\item{endYear}{End year of simulation.}
+\item{trw}{Normalized ring width (number of xylem cells divided by mean xylem cells).}
+\item{trws}{Normalized ring width ('cell size' divided by the average 'cell size').}
+\item{nXylem}{Simulated number of xylem cells.}
+\item{cellCount}{Cell count per day.}
+\item{Gr}{Overall growth rate (unitless, 366 x number of years).}
+\item{GrT}{Temperature-related growth rate (unitless, 366 x number of years).}
+\item{GrW}{Moisture-related growth rate (unitless, 366 x number of years).}
+\item{GrE}{Energy-related growth rate (unitless, 366 days).}
+\item{fday}{First day of tree growth.}
+\item{startDay}{Day of the first differentiation.}
+\item{ndDay}{Day of the last differentiation.}
+\item{parameters}{A list of parameters used for VSM.}
 }
-}
-\source{
-Where this data came from.
 }
 \usage{
-data(tornvsm)
+tornvsm
 }
 \description{
-Description of this dataset.
+Optimal VSM output for Tornestrask based on optimal calibrated data.
 }
 \keyword{datasets}

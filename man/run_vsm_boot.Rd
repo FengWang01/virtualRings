@@ -2,36 +2,60 @@
 % Please edit documentation in R/vsm_with_bootstrap.R
 \name{run_vsm_boot}
 \alias{run_vsm_boot}
-\title{Run Vaganov-Shashkin (VSM) Cambial Growth Model with Bootstrap}
+\title{Run Vaganov-Shashkin Cambial Growth Model (VSM) with Bootstrap Parameters}
 \usage{
 run_vsm_boot(Temp, Prec, phi, syear, eyear, parameters, return_all = FALSE)
 }
 \arguments{
 \item{Temp}{A numeric matrix (366 x number of years) of daily temperature (°C).
-Data for day 366 must be provided for leap years. The 366th row should be \code{NA} for non-leap years.}
+Data for day 366 must be provided for leap years. The 366th row should be
+\code{NA} for non-leap years.}
 
 \item{Prec}{A numeric matrix (366 x number of years) of daily precipitation (mm).
-Data for day 366 must be provided for leap years. The 366th row should be \code{NA} for non-leap years.}
+Data for day 366 must be provided for leap years. The 366th row should be
+\code{NA} for non-leap years.}
 
-\item{phi}{Numeric. Latitude of the tree location (decimal degrees).}
+\item{phi}{Numeric. Latitude of the site (decimal degrees).}
 
 \item{syear}{Numeric. Start year of simulation.}
 
 \item{eyear}{Numeric. End year of simulation.}
 
-\item{parameters}{A "bootstrap_par_input" object of model parameter sets returned from \code{\link{build_parameter}}.}
+\item{parameters}{A list containing multiple sets of model parameters returned
+from \code{\link{build_parameter}} using \code{method = "boot"} and
+\code{nboot} greater than 1.}
 
-\item{return_all}{Logical. Whether or not return full model output.
-If \code{FALSE} (default), returns a subset of key outputs sufficient for calibration.}
+\item{return_all}{Logical. Whether to return the full model output. If
+\code{FALSE} (default), returns a subset of key outputs.}
 }
 \value{
-A list containing N = \code{nboot} 'vsm_out' object or NA (if VSM fails).
-If \code{return_all = TRUE}, only a subset of output will be included in the 'vsm_out' object.
+A list containing one VSM output object for each parameter set, or
+\code{NA} if a VSM run fails. If \code{return_all = FALSE}, only a subset
+of model outputs is included in each VSM output object.
 }
 \description{
-Simulate tree-ring growth using the VSM Model.
+Runs VSM using multiple parameter sets.
 }
 \examples{
-# vsm_out <- run_vsm_boot(Temp, Prec, phi, syear, eyear, parameters, return_all = FALSE)
+\dontrun{
+# Read the standard VSM parameter file in CSV format
+file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
+vsm_param <- read.csv(file_path)
+
+# Build parameters for bootstrapping
+param_input_boot <- build_parameter(vsm_param, method = "boot", nboot = 200)
+
+# Load the White Mountains daily climate data
+data(wmclim)
+
+# Run VSM with multiple parameter sets in parallel
+vsm_multiple_out <- run_vsm_boot(Temp = wmclim$Temp, 
+                                 Prec = wmclim$Prec, 
+                                 phi = wmclim$phi, 
+                                 syear = 1956, 
+                                 eyear = 1975, 
+                                 parameters = param_input_boot, 
+                                 return_all = FALSE)
+}
 
 }

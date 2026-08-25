@@ -3,7 +3,6 @@
 export(build_climate_input)
 export(build_parameter)
 export(clim_fillmiss)
-export(cmaes_mod)
 export(get_opt_parameter)
 export(long2short_dailyclim)
 export(plot_calibration)
@@ -13,32 +12,30 @@ export(rings3_calibration)
 export(rings3_sens_test)
 export(run_rings3_boot)
 export(run_vsm_boot)
-export(sim_vs_obs)
 export(temp_filter)
+export(vsm2rings3_growth_rate)
 export(vsmR)
+export(vsm_calc_dormancy)
 export(vsm_calibration)
 export(vsm_sens_test)
-importFrom(dplyr,
-  "%>%",
-  group_by,
-  n,
-  summarise,
-  sym,
-  tibble
-)
+importFrom(Rdpack,reprompt)
+importFrom(dplyr,"%>%")
+importFrom(dplyr,group_by)
+importFrom(dplyr,n)
+importFrom(dplyr,summarise)
+importFrom(dplyr,sym)
+importFrom(dplyr,tibble)
 importFrom(graphics,matplot)
 importFrom(lubridate,leap_year)
 importFrom(magrittr,"%>%")
-importFrom(stats,
-  cor,
-  lm,
-  median,
-  na.omit,
-  quantile,
-  rnorm,
-  runif,
-  sd,
-  setNames,
-  sigma
-)
+importFrom(stats,cor)
+importFrom(stats,lm)
+importFrom(stats,median)
+importFrom(stats,na.omit)
+importFrom(stats,quantile)
+importFrom(stats,rnorm)
+importFrom(stats,runif)
+importFrom(stats,sd)
+importFrom(stats,setNames)
+importFrom(stats,sigma)
 importFrom(utils,tail)

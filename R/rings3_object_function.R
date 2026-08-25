@@ -7,7 +7,7 @@
 #' @param scale_factor Numeric. Factor for scaling the range of parameters.
 #' @param Temp A numeric matrix (366 x number of years) of daily temperature (°C). 
 #' Data for day 366 must be provided for leap years.
-#' @param phi Numeric. Latitude of the tree location (decimal degrees).
+#' @param phi Numeric. Latitude of the site (decimal degrees).
 #' @param syear Numeric. Start year of simulation.
 #' @param eyear Numeric. End year of simulation.
 #' @param tr_obs Numeric vector, matrix or data frame. A vector, matrix or a data frame 

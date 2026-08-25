@@ -14,11 +14,13 @@ clim_fillmiss(
 )
 }
 \arguments{
-\item{clim}{A numeric matrix (366 x number of years) of daily climate (Temp or Prec).
+\item{clim}{A numeric matrix (366 x number of years) of daily climate
+(temperature or precipitation).
 Data for day 366 must be provided for leap years.
 The 366th row should be \code{NA} for non-leap years.}
 
-\item{outlier_bnd}{Numeric vector of length two specifying outlier bounds.}
+\item{outlier_bnd}{Numeric vector of length two specifying the lower and
+upper bounds for identifying outliers.}
 
 \item{missing_flag}{Value used to represent missing data.
 Can be numeric or character (default: \code{-999.99}).}
@@ -27,7 +29,7 @@ Can be numeric or character (default: \code{-999.99}).}
 
 \item{eyear}{Numeric. End year of climate data.}
 
-\item{method}{Character. Interpolation method.
+\item{method}{Character. Gap-filling method.
 Choose one of \code{"approx"} (linear interpolation),
 \code{"spline"} (spline interpolation), or
 \code{"zero"} (replace missing values with zero).}
@@ -36,16 +38,34 @@ Choose one of \code{"approx"} (linear interpolation),
 A numeric matrix (366 x number of years) of gap-filled daily climate.
 }
 \description{
-Translated from Matlab code of Anchukaitis et al. (2020).
-See https://doi.org/10.1016/j.dendro.2020.125677
+Identifies missing and outlier values in daily climate data and fills
+resulting gaps using the specified interpolation method.
+Translated from the MATLAB code by Anchukaitis et al. (2020).
 }
 \examples{
-# filled_climate <- clim_fillmiss(
-#   clim = Temp,
-#   outlier_bnd = c(-40, 60),
-#   missing_flag = NA,
-#   syear = 1970,
-#   eyear = 2000
-# )
+# Load the White Mountains daily climate data
+data(wmclim)
 
+# Manually create missing data gaps in the first year
+set.seed(123)
+temp <- wmclim$Temp
+temp[sample(seq_len(nrow(temp)), 20), 1] <- NA
+
+# Fill gaps using linear interpolation
+filled_temp <- clim_fillmiss(clim = temp,
+                             outlier_bnd = c(-40, 60),
+                             missing_flag = NA,
+                             syear = 1956,
+                             eyear = 1977,
+                             method = "approx")
+                                
+plot(1:366, filled_temp[, 1], type = "l", col = "red", xlab = "Day of Year",
+     ylab = "Temperature (ºC)")
+lines(1:366, temp[, 1])
+legend("topright", legend = c("Filled", "Original"), col = c("red", "black"), lty = 1,
+       lwd = c(2, 1), bty = "n")
+
+}
+\references{
+\insertRef{anchukaitis2020}{virtualRings}
 }

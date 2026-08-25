@@ -1,17 +1,32 @@
-#' Pre-filter Daily Temperature.
+#' Pre-filter Daily Temperature
 #' 
-#' Pre-filter daily temperature as is in the FORTRAN version of the Vaganov-Shashkin Model.
-#' Translated from the Matlab code of Anchukaitis et al., 2020. https://doi.org/10.1016/j.dendro.2020.125677.
+#' Pre-filters daily temperature as implemented in the FORTRAN version of the
+#' Vaganov-Shashkin Model. Translated from the MATLAB code by Anchukaitis et al. (2020).
 #' 
 #' @param Temp A numeric matrix (366 x number of years) of daily temperature (°C).
-#'  Data for day 366 must be provided for leap years. The 366th row should be \code{NA} for non-leap years.
-#' @param type Character. Type of filters to be passed (default: \code{"V"}). 
-#'  Choose one of \code{"V"}, \code{"L"}, or \code{"A"}.
+#'  Data for day 366 must be provided for leap years. 
+#'  The 366th row should be \code{NA} for non-leap years.
+#' @param type Character. Type of temperature filter. Must be one of
+#'   \code{"V"} (lower low-pass half filter), \code{"L"} (low-pass half
+#'   filter), or \code{"A"} (seven-day moving average).
 #'
 #' @return A numeric matrix (366 x number of years) of pre-filtered daily temperature (°C).
-#' @examples
-#' # filtered_Temp <- vsm_temp_filter(wmclim$Temp, type = "V")
 #' 
+#' @examples
+#' # Load the White Mountains daily climate data
+#' data(wmclim)
+#' 
+#' # Apply the "V" temperature filter
+#' filtered_temp <- temp_filter(wmclim$Temp, type = "V")
+#' plot(1:366, filtered_temp[, 1], type = "l", col = "red", ylim = c(-20,15),
+#'      xlab = "Day of Year", ylab = "Temperature (ºC)")
+#' lines(1:366, wmclim$Temp[, 1])
+#' legend("topright", legend = c("Filtered", "Original"), col = c("red", "black"), lty = 1,
+#'        lwd = c(2, 1), bty = "n")
+#'        
+#' @references 
+#' \insertRef{anchukaitis2020}{virtualRings}    
+#'   
 #' @export
 
 temp_filter <- function(Temp, type) {

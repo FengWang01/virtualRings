@@ -240,7 +240,7 @@ cmaes_mod <- function (par, fn, ..., lower, upper, control = list()) {
     #  conv_code <- 0L
     #}
     
-    #### Here we added a convergence check, added by FW
+    #### Here we added a convergence check, FW
     vx_range <- as.numeric(apply(vx, 1, max) - apply(vx, 1, min))
     if (all(vx_range < stoprange)) {
       msg <- paste0("All parameters within the defined range, algorithm converged with iter = ", iter, ".")
@@ -331,8 +331,38 @@ cmaes_mod <- function (par, fn, ..., lower, upper, control = list()) {
 #'
 #' @keywords internal
 
-cmaes_vectorized <- function(obj_function, parameters, controls = list(sigma=2, mu=NULL, lambda=NULL, maxit=500, nbest = 100, scale_factor = 10),
+cmaes_vectorized <- function(obj_function, parameters, controls = list(),
                              tr_obs, tr_ind, ...) {
+  # Defaults
+  defaults <- list(
+    sigma = 2,
+    mu = NULL,
+    lambda = NULL,
+    maxit = 500,
+    nbest = 100,
+    scale_factor = 10,
+    stoptol = NULL
+  )
+  
+  controls <- utils::modifyList(
+    defaults,
+    controls,
+    keep.null = TRUE
+  )
+  
+  # Controls passed to cmaes_mod
+  cma_control <- list(
+    sigma = controls$sigma,
+    mu = controls$mu,
+    lambda = controls$lambda,
+    maxit = controls$maxit,
+    nbest = controls$nbest
+  )
+  
+  if (!is.null(controls$stoptol)) {
+    cma_control$stoprange <- controls$stoptol * controls$scale_factor
+  }
+  
   start_time <- Sys.time()
   # Linear scaling
   param_init <- as.numeric(parameters$cali_ini)
@@ -357,9 +387,7 @@ cmaes_vectorized <- function(obj_function, parameters, controls = list(sigma=2, 
                           tr_ind = tr_ind,
                           tr_obs = tr_obs,
                           ...,
-                          control=list(sigma=controls$sigma, mu=controls$mu, lambda=controls$lambda, 
-                                       maxit=controls$maxit, nbest = controls$nbest, 
-                                       stoprange = controls$stoptol * controls$scale_factor))
+                          control = cma_control)
   
   end_time <- Sys.time()
   return(c(cma_output, runtime=round(as.numeric(end_time - start_time, units="secs"),1)))

@@ -64,17 +64,34 @@ for each tested parameter.
 Run a sensitivity test to determine which parameters the RINGS3 model is most sensitive to.
 }
 \examples{
-# Basic sensitivity test
-# sens_test <- rings_sens_test(clim, parameters, tr_obs, tr_ind = "mxd", normalize = FALSE)
+# Build climate input
+# climate_input <- build_climate_input(Temp = tornclim$Temp, 
+#                                      Prec = tornclim$Prec, 
+#                                      phi = tornclim$phi,
+#                                      syear = 1950, 
+#                                      eyear = 2004, 
+#                                      filter_Temp = FALSE, 
+#                                      filter_type = NULL)
 
-# Sensitivity test with VSM-coupled growth rates
-# sens_test <- rings_sens_test(
-#   clim, parameters, tr_obs,
-#   gr_coupling = TRUE,
-#   vsm_out = vsm_out,
-#   coupling_method = "nonlinear",
-#   vsm_dormancy = TRUE,
-#   vsm_dormancy_use = "sday"
-# )
+# For sensitivity test with a uniform sampling space
+# parameters <- build_parameter(rings3_param, method = "stest", s_points = 10)
+# 
+# Sensitivity test of original RINGS3
+# sens_test <- rings_sens_test(clim = climate_input, 
+#                              parameters = parameters, 
+#                              tr_obs, 
+#                              tr_ind = "mxd", 
+#                              normalize = FALSE)
+
+# Sensitivity test of RINGS3 fully coupled with VSM
+# sens_test <- rings_sens_test(clim = climate_input, 
+#                              parameters = parameters, 
+#                              tr_obs, 
+#                              tr_ind = "mxd", 
+#                              gr_coupling = TRUE,
+#                              vsm_out = tornvsm,
+#                              coupling_method = "nonlinear",
+#                              vsm_dormancy = TRUE,
+#                              vsm_dormancy_use = "sday")
 
 }
