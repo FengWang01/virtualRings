@@ -16,7 +16,7 @@ A data frame with N rows and M variables:
 Where this data came from (e.g., a station, agency, or citation).
 }
 \usage{
-data(tornclim)
+tornclim
 }
 \description{
 Daily climate records (temperature, precipitation) for the

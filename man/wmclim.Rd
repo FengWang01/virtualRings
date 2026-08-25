@@ -3,7 +3,7 @@
 \docType{data}
 \name{wmclim}
 \alias{wmclim}
-\title{Example climate dataset for White Mountain site}
+\title{Example climate data set for White Mountain site}
 \format{
 A data frame with 1 row and 3 variables:
 \describe{
@@ -13,10 +13,10 @@ A data frame with 1 row and 3 variables:
 }
 }
 \source{
-Example dataset
+Example data set
 }
 \usage{
-data(wmclim)
+wmclim
 }
 \description{
 Climate data used for VSM simulations including temperature,

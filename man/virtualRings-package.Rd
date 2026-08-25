@@ -11,11 +11,6 @@ Tree ring growth modeling using VSM and RINGS3 models
 \author{
 \strong{Maintainer}: Feng Wang \email{feng.wang@iowa.edu}
 
-Authors:
-\itemize{
-  \item Feng Wang \email{feng.wang@iowa.edu}
-}
-
 Other contributors:
 \itemize{
   \item Jeff Atkins \email{jwatkins6@vcu.edu} [contributor]

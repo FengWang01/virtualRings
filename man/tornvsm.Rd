@@ -28,9 +28,9 @@ A list/data frame with N rows and M variables:
 Where this data came from.
 }
 \usage{
-data(tornvsm)
+tornvsm
 }
 \description{
-Description of this dataset.
+Description of this data set.
 }
 \keyword{datasets}

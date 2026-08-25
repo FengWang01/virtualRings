@@ -2,7 +2,7 @@
 title: "The virtualRings R package: VSM examples"
 author: "Feng Wang, Jeff Atkins, Kevin Anchukaitis, Matthew Dannenberg"
 date: "`r Sys.Date()`"
-abstract: "This vignette provides an overview of the virtualRings R package fucntions and workflow. We provoide working examples to demontrate the basic functionality of the package using example data. \n \n \n"
+abstract: "This vignette provides an overview of the virtualRings R package functions and workflow. We provide working examples to demonstrate the basic functionality of the package using example data."
 bibliography: references.bib
 output: 
   rmarkdown::html_vignette:
@@ -11,7 +11,7 @@ output:
 vignette: >
   %\VignetteIndexEntry{Vignette for the virtualRings R package}
   %\VignetteEngine{knitr::rmarkdown}
-  \usepackage[utf8](inputenc)
+  \usepackage[utf8]{inputenc}
 ---
 
 ```{r setup, include=FALSE}
@@ -27,10 +27,7 @@ knitr::opts_chunk$set(echo = TRUE,
 
 `virtualRings` provides implementation of two process-based wood formation models, the Vaganov-Shashkin Model (VSM; @vaganov2006) and the RINGS3 model (@friend2022). VSM simulates radial tree growth (i.e., normalized ring width) while RINGS3 simulates radial growth and wood density.
 
-This vignette demonstrates the basic workflow of the VSM implementation in `virtualRings`, including:
-- perform simple or batch simulations of VSM;
-- demonstrate the model calibration; and
-- present sensitivity analyses.
+This vignette demonstrates the basic workflow of the VSM implementation in `virtualRings`, including: - perform simple or batch simulations of VSM; - demonstrate the model calibration; and - present sensitivity analyses.
 
 In this example, we use a bristlecone pine ring-width chronology (spanning 1956 to 1977) from the White Mountains, California (@salzer2009) to demonstrate VSM implementation. The altitude of the White Mountain site is 37.45 ºN. Daily temperature and precipitation data used here are derived directly from (@anchukaitis2020).
 
@@ -101,7 +98,7 @@ In this example, we demonstrate the calibration of VSM using the `vsm_calibratio
 
 ### Calibration using the bootstrapping method
 
-The bootstrapping-based VSM calibration is evaluated according to the Root-Mean-Square-Error metric between simulated ("trw" in this example) and observed ring width. Other metrics including Pearson's correlation coefficient and Kling–Gupta Efficiency (kge) can also be used. Note that the kge metric is identical to Pearson's correlation when calibrating VSM because the VSM output are dimensionless. 
+The bootstrapping-based VSM calibration is evaluated according to the Root-Mean-Square-Error metric between simulated ("trw" in this example) and observed ring width. Other metrics including Pearson's correlation coefficient and Kling–Gupta Efficiency (kge) can also be used. Note that the kge metric is identical to Pearson's correlation when calibrating VSM because the VSM output are dimensionless.
 
 ```{r VSM bootstrapping calibration}
 

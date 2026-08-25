@@ -16,7 +16,7 @@ A data frame with N rows and M variables:
 Where this data came from.
 }
 \usage{
-data(torncrn)
+torncrn
 }
 \description{
 Description of this dataset.

@@ -28,7 +28,7 @@
 
 #' Torngat VSM Output
 #'
-#' Description of this dataset.
+#' Description of this data set.
 #'
 #' @format A list/data frame with N rows and M variables:
 #' \describe{
@@ -61,10 +61,10 @@
 #'   \item{trw}{Numeric. Standardized ring-width index}
 #' }
 #'
-#' @source Example dataset
+#' @source Example data set
 "wmcrn"
 
-#' Example climate dataset for White Mountain site
+#' Example climate data set for White Mountain site
 #'
 #' Climate data used for VSM simulations including temperature,
 #' precipitation, and latitude.
@@ -76,5 +76,40 @@
 #'   \item{Phi}{Latitude of the site (deg)}
 #' }
 #'
-#' @source Example dataset
+#' @source Example data set
 "wmclim"
+
+
+#' Parameter set for the Vaganov-Shashkin model 
+#'
+#' Parameter set used for VSM model calibration and optimization
+#'
+#' @format A data frame with 50 obs. of  6 variables:
+#' \describe{
+#'   \item{parameters}{Model specific parameter names}
+#'   \item{lower_bnd}{Lower bound range of parameter}
+#'   \item{upper_bnd}{Upper bound range of parameter}
+#'   \item{default_value}{Default, starting parameter value}
+#'   \item{data_type}{Data format (i.e., decimal, integer, NA)}
+#'   \item{note}{Detailed explanation of parameter}
+#' }
+#'
+#' @source Example data set
+"vsm_param"
+
+#' Parameter set for the RINGS3 model 
+#'
+#' Parameter set used for RINGS3 model calibration and optimization
+#'
+#' @format A data frame with 29 obs. of  6 variables:
+#' \describe{
+#'   \item{parameters}{Model specific parameter names}
+#'   \item{lower_bnd}{Lower bound range of parameter}
+#'   \item{upper_bnd}{Upper bound range of parameter}
+#'   \item{default_value}{Default, starting parameter value}
+#'   \item{data_type}{Data format (i.e., decimal, integer, NA)}
+#'   \item{note}{Detailed explanation of parameter}
+#' }
+#'
+#' @source Example data set
+"rings3_param"
