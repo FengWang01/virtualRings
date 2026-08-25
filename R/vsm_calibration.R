@@ -1,28 +1,28 @@
-#' Calibrate the Vaganov-Shashkin (VSM) Cambial Growth Model
+#' Calibrate the Vaganov-Shashkin Cambial Growth Model (VSM) 
 #'
-#' Calibrate the VSM model using CMA-ES or bootstrap resampling.
+#' Calibrates the VSM model using CMA-ES or bootstrap methods.
+#' The CMA-ES is decribed by Hansen and Ostermeier (2001) and is adapted from
+#' the code by Van der Meersch et al. (2023).
 #'
-#' @param clim A list of climate inputs returned from
-#' \code{\link{build_climate_input}}.
-#'
+#' @param clim A list of climate inputs returned from 
+#'  \code{\link{build_climate_input}}.
 #' @param parameters A parameter list returned from
-#' \code{\link{build_parameter}} using either
-#' \code{method = "boot"} or \code{method = "cmaes"}.
-#'
+#'  \code{\link{build_parameter}} using either \code{method = "boot"} or 
+#'  \code{method = "cmaes"}.
 #' @param method Character. Calibration method:
-#' \code{"cmaes"} or \code{"boot"}.
+#'  \code{"cmaes"} or \code{"boot"}.
+#' @param tr_obs Numeric vector, matrix, or data frame containing observed
+#'   tree-ring chronologies.
+#' @param tr_ind Character. Tree-ring index used for the sensitivity test
+#'   (default: \code{"trw"}). Must match the simulated tree-ring index
+#'   (\code{"trw"} or \code{"trws"}).
+#' @param stat Character. Evaluation metric used to assess model performance.
+#'   Must be one of \code{"r"} (Pearson correlation coefficient),
+#'   \code{"rmse"} (root mean square error), or \code{"kge"} (Kling-Gupta
+#'   efficiency, Gupta et al. (2009) and Tang et al., (2021)). 
+#'   Default is \code{"rmse"}.
 #'
-#' @param tr_obs Numeric vector, matrix, or data frame containing
-#' observed tree-ring chronologies.
-#'
-#' @param tr_ind Character. Tree-ring index used for calibration
-#' (default: \code{"trw"}). Must match model output.
-#'
-#' @param stat Character. Evaluation metric:
-#' \code{"r"}, \code{"rmse"}, or \code{"kge"}.
-#' Default is \code{"rmse"}.
-#'
-#' Note: \code{stat = "all"} is not allowed in calibration mode.
+#'  Note: \code{stat = "all"} is not allowed in calibration mode.
 #'
 #' @param nbest Numeric. Number of best simulations to return.
 #'
@@ -41,43 +41,79 @@
 #'   \item \code{best_paras}: Best parameter set.
 #'   \item \code{best_stat}: Performance statistics.
 #'   \item \code{best_inx}: Simulated tree-ring indices.
-#'   \item \code{best_sim}: Full simulation output.
-#'   \item \code{tr_obs}: Observed chronology.
+#'   \item \code{best_sim}: Simulation output.
+#'   \item \code{tr_obs}: Observed tree-ring chronology.
 #'   \item \code{start_year}: Start year.
 #'   \item \code{end_year}: End year.
 #'   \item \code{cali_method}: Calibration method used.
 #'   \item \code{runtime}: Execution time.
 #' }
 #'
+#' @references
+#' \insertRef{hansen2001}{virtualRings}
+#' 
+#' \insertRef{vandermeersch2023}{virtualRings}
+#' 
+#' \insertRef{gupta2009}{virtualRings}
+#' 
+#' \insertRef{tang2021}{virtualRings}
+#' 
 #' @examples
+#' # Read the standard VSM parameter file in CSV format
+#' file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
+#' vsm_param <- read.csv(file_path)
+#' 
+#' # Load the White Mountains daily climate data
+#' data(wmclim)
+#' 
 #' # Build climate input
-#' # input_climate <- build_climate_input(
-#' #   Temp = Temp, Prec = Prec, phi = phi,
-#' #   syear = syear, eyear = eyear,
-#' #   filter_Temp = FALSE
-#' # )
-#'
-#' # CMA-ES calibration
-#' # parameters <- build_parameter(param, method = "cmaes")
-#'
-#' # Bootstrap calibration
-#' # parameters <- build_parameter(param, method = "boot", nboot = 10000)
-#'
+#' clim_input <- build_climate_input(Temp = wmclim$Temp, 
+#'                                   Prec = wmclim$Prec, 
+#'                                   phi = wmclim$phi, 
+#'                                   syear = 1956, 
+#'                                   eyear = 1977)
+#' 
+#' # Load the White Mountains chronology
+#' data(wmcrn)
+#' wmcrn_input <- wmcrn[wmcrn$Year %in% c(1956: 1977), "trw", drop = FALSE]
+#' 
+#' ## Bootstrap calibration using rmse
+#' param_input_boot <- build_parameter(vsm_param, method = "boot", nboot = 200)
+#' 
 #' # Run calibration
-#' # vsm_cali <- vsm_calibration(
-#' #   clim = input_climate,
-#' #   tr_obs = tr_obs,
-#' #   tr_ind = "trw",
-#' #   method = "cmaes",
-#' #   parameters = parameters,
-#' #   nbest = 100,
-#' #   cmaes_controls = list(
-#' #     sigma = 2, mu = NULL, lambda = NULL,
-#' #     maxit = 1000, scale_factor = 10
-#' #   )
-#' # )
-#'
+#' 
+#' vsm_calibration_boot <- vsm_calibration(clim = clim_input,
+#'                                         tr_obs = wmcrn_input,
+#'                                         tr_ind = "trw",
+#'                                         method = "boot",
+#'                                         parameters = param_input_boot,
+#'                                         nbest = 10)
+#' 
+#' # Plot calibration results
+#' plot_calibration(vsm_calibration_boot)
+#' 
+#' \dontrun{
+#' ## CMA-ES calibration using Pearson's r (no convergence criterion applied, stoptol not defined)
+#' param_input_cmaes <- build_parameter(vsm_param, method = "cmaes")
+#' 
+#' # Run calibration
+#' vsm_calibration_cmaes <- vsm_calibration(clim = clim_input,
+#'                             tr_obs = wmcrn_input,
+#'                             tr_ind = "trw",
+#'                             method = "cmaes",
+#'                             parameters = param_input_cmaes,
+#'                             stat = "r",
+#'                             nbest = 10,
+#'                             cmaes_controls = list(
+#'                             sigma = 2, mu = NULL, lambda = NULL,
+#'                             maxit = 25, scale_factor = 10))
+#'                             
+#' # Plot calibration results
+#' plot_calibration(vsm_calibration_cmaes)
+#' }
+#' 
 #' @export
+
 vsm_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind = "trw", 
                             nbest = 100, stat = "rmse",  
                             cmaes_controls = list(sigma=2, mu=NULL, lambda=NULL, maxit=500, 

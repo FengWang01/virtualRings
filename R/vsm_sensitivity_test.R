@@ -1,20 +1,63 @@
-#' Sensitivity test of the Vaganov-Shashkin (VSM) Cambial Growth Model
+#' Sensitivity Test of the Vaganov-Shashkin Cambial Growth Model (VSM)
 #' 
-#' Run sensitivity test to determine parameters that VSM is more sensitive to.
+#' Runs a sensitivity test to identify VSM parameters to which model
+#' performance is sensitive.
 #' 
-#' @param clim A list of input climate data returned from \code{build_climate_input()}.
-#' @param parameters A full list returned from \code{\link{build_climate_input}} (with \code{calibration_method = "stest"}).
-#' @param tr_obs Numeric vector. A vector of one standardized tree-ring width chronology.
-#' @param tr_ind Character. Type of tree-ring indices to be used for sensitivity test (default: \code{"trw"}). 
-#' Must be in accordance with the simulated tree-ring parameters by VSM (\code{"trw"} or \code{"trws"}).
-#' @param test_model_par Character vector or \code{NULL}. Parameters for sensitivity test. 
-#' If \code{NULL} (default), all parameters in \code{parameters} will be tested. Otherwise, use a subset of parameters in \code{parameters}.
+#' @param clim A list of climate inputs returned from 
+#'  \code{\link{build_climate_input}}.
+#' @param parameters A parameter list returned from
+#'  \code{\link{build_parameter}} using \code{method = "stest"}.
+#' @param tr_obs Numeric vector, matrix, or data frame containing observed
+#'   tree-ring chronologies.
+#' @param tr_ind Character. Tree-ring index used for the sensitivity test
+#'   (default: \code{"trw"}). Must match the simulated tree-ring index
+#'   (\code{"trw"} or \code{"trws"}).
+#' @param test_model_par Character vector or \code{NULL}. Parameters included
+#'   in the sensitivity test. If \code{NULL} (default), all non-fixed
+#'   parameters in \code{parameters} are tested. Otherwise, a subset of
+#'   parameters can be specified.
 #' 
-#' @return A list containing Pearson's r, Root Mean Square Error, and Kling-Gupta Efficiency (see) for sensitivity test on different parameters.
+#' @return A list containing Pearson's r, root mean square error (RMSE), and
+#'   Kling-Gupta efficiency (KGE; Gupta et al. (2009) and Tang et al., (2021)) 
+#'   from sensitivity tests of different parameters. 
+#'   
+#' @references
+#' \insertRef{gupta2009}{virtualRings}
+#' 
+#' \insertRef{tang2021}{virtualRings}
+#' 
 #' @examples
+#' # Read VSM parameter file from standard excel sheet in ".csv" format
+#' file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
+#' param <- read.csv(file_path)
+#' 
+#' # Build parameters for sensitivity test
+#' parameters <- build_parameter(param, method = "stest", s_points = 10)
+#' 
+#' # Load the White Mountains daily climate data
+#' data(wmclim)
+#' 
+#' # Build climate input
+#' climate_input <- build_climate_input(Temp = wmclim$Temp, 
+#'                                      Prec = wmclim$Prec, 
+#'                                      phi = wmclim$phi, 
+#'                                      syear = 1956, 
+#'                                      eyear = 1977)
+#' 
+#' # Load the White Mountains chronology
+#' data(wmcrn)
+#' wmcrn_input <- wmcrn[wmcrn$Year %in% c(1956: 1977), "trw", drop = FALSE]
+#' colnames(wmcrn_input) <- "trws"
+#' 
 #' # Run sensitivity test on all the parameters that are not fixed
-#' # sens_test <- vsm_sens_test(clim, parameters, tr_obs, tr_ind = "trw")
-#'  
+#' sens_test <- vsm_sens_test(clim = climate_input, 
+#'                            parameters = parameters, 
+#'                            tr_obs = wmcrn_input, 
+#'                            tr_ind = "trws")
+#'
+#' # Visualize results
+#' plot_sens_test(sens_test)
+#' 
 #' @export
 
 vsm_sens_test <- function(clim, parameters, tr_obs, tr_ind = "trw", test_model_par = NULL) {

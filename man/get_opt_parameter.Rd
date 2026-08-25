@@ -9,17 +9,51 @@ get_opt_parameter(x, nbest = NULL, para_ci = 0.05)
 \arguments{
 \item{x}{A \code{vsm_calibration_result} or \code{rings3_calibration_result} object.}
 
-\item{nbest}{The number of the "best" simulations to be .}
+\item{nbest}{Numeric. Number of best-performing simulations used to
+summarize the optimized parameters.}
 
-\item{para_ci}{Numeric. The uncertainty range of parameters and model outputs.}
+\item{para_ci}{Numeric. Uncertainty range used to summarize optimized
+parameters and model outputs.}
 }
 \value{
-A listing containing optimal and best parameters and parameter ranges.
+A list containing the optimal parameter set, best-performing
+parameter sets, and parameter uncertainty ranges.
 }
 \description{
-Get optimal simulation parameters based on the nbest calibrated outputs.
+Gets optimal simulation parameters from the best-performing calibrated
+outputs.
 }
 \examples{
-# get_opt_parameter(vsm_calibration, nbest = 10, para_ci = 0.05)
+# Read the standard VSM parameter file in CSV format
+file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
+vsm_param <- read.csv(file_path)
+
+# Load the White Mountains daily climate data
+data(wmclim)
+clim_input <- build_climate_input(Temp = wmclim$Temp, 
+                                  Prec = wmclim$Prec, 
+                                  phi = wmclim$phi, 
+                                  syear = 1956, 
+                                  eyear = 1977)
+
+# Load the White Mountains chronology
+data(wmcrn)
+wmcrn_input <- wmcrn[wmcrn$Year \%in\% c(1956: 1977), "trw", drop = FALSE]
+
+# For bootstrapping calibration
+param_input_boot <- build_parameter(vsm_param, method = "boot", nboot = 200)
+
+# Run calibration
+vsm_calibration_boot <- vsm_calibration(clim = clim_input,
+                                        tr_obs = wmcrn_input,
+                                        tr_ind = "trw",
+                                        method = "boot",
+                                        parameters = param_input_boot,
+                                        nbest = 10)
+
+# Obtain the optimal parameter set and uncertainty ranges
+
+opt_vsm_param <- get_opt_parameter(vsm_calibration_boot, nbest = 5, para_ci = 0.05)
+head(opt_vsm_param$para_df)
 
 }

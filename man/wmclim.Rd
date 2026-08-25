@@ -3,23 +3,31 @@
 \docType{data}
 \name{wmclim}
 \alias{wmclim}
+<<<<<<< HEAD
 \title{Example climate data set for White Mountain site}
+=======
+\title{Climate Data for the White Mountains site}
+>>>>>>> fdbf196381f1400c14500427c992f176a302c47d
 \format{
 A data frame with 1 row and 3 variables:
 \describe{
-\item{Temp}{Daily temperature (C)}
-\item{Prec}{Daily precipitation (mm)}
-\item{Phi}{Latitude of the site (deg)}
+\item{Temp}{Numeric matrix. Daily temperature (°C)}
+\item{Prec}{Numeric matrix. Daily precipitation (mm).}
+\item{phi}{Numeric. Latitude of the site (decimal degrees).}
 }
 }
 \source{
+<<<<<<< HEAD
 Example data set
+=======
+Climate were extracted from Era5-land dataset by Munoz-Sabater et al. 2021.
+>>>>>>> fdbf196381f1400c14500427c992f176a302c47d
 }
 \usage{
 wmclim
 }
 \description{
-Climate data used for VSM simulations including temperature,
-precipitation, and latitude.
+Daily climate records (temperature, precipitation) and latitude for the
+White Mountains site used in calibrating/validating the VSM model.
 }
 \keyword{datasets}

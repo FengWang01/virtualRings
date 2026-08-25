@@ -7,7 +7,7 @@
 day_length(phi, method = "rings3")
 }
 \arguments{
-\item{phi}{Numeric. Latitude of the tree location (decimal degrees).}
+\item{phi}{Numeric. Latitude of the site (decimal degrees).}
 
 \item{method}{Character. Either \code{"vsm"} or \code{"rings3"} (default: \code{"vsm"}).
 \code{"vsm"} for normalized day length and \code{"rings3"} for day length in hours.}

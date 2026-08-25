@@ -3,24 +3,23 @@
 \docType{data}
 \name{tornclim}
 \alias{tornclim}
-\title{Torngat Climate Data}
+\title{Climate Data for Tornestrask}
 \format{
-A data frame with N rows and M variables:
+A listing with three elements:
 \describe{
-\item{Temp}{Numeric. Dailt temperature (C)}
-\item{Prec}{Numeric. Daily precipitation (mm).}
-\item{phi}{Numeric. Latitude of the site (deg).}
+\item{Temp}{Numeric matrix. Daily temperature (°C)}
+\item{Prec}{Numeric matrix. Daily precipitation (mm).}
+\item{phi}{Numeric. Latitude of the site (decimal degrees).}
 }
 }
 \source{
-Where this data came from (e.g., a station, agency, or citation).
+Climate were extracted from Era5-land dataset by Munoz-Sabater et al. 2021.
 }
 \usage{
 tornclim
 }
 \description{
-Daily climate records (temperature, precipitation) for the
-Torngat Mountains site used in
-calibrating/validating the RINGS3 and VSM models.
+Daily climate records (temperature, precipitation) and latitude for Tornestrask
+used in calibrating/validating the RINGS3 model.
 }
 \keyword{datasets}

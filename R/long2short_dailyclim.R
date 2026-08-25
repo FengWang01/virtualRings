@@ -1,16 +1,15 @@
-#' Convert Daily Climate Data from Long Format to Short Format.
+#' Convert Daily Climate Data from Long Format to Short Format
 #'
-#' @param clim_df A data frame containing three columns of data.
-#'  The first two columns should be years (year) and day of years (doy) and the third column should be daily climate. 
+#' Converts daily climate data from long format to a 366-by-year matrix.
+#' If data for day 366 are not available for a leap year, data from day 365
+#' are used to fill the missing value.
 #'
-#' @return A numeric matrix (366 x number of years) of daily climate.
-#' 
-#' @description
-#' If data on day 366 is not available for leap years, data on day 365 will be used to fill the missing data on day 366.
-#' 
-#' @examples
-#' # Temp <- long2short_dailyclim(clim_df)
-#' 
+#' @param clim_df A data frame containing three columns. The first two columns
+#'   should contain year (\code{year}) and day of year (\code{doy}), and the
+#'   third column should contain daily climate data.
+#'
+#' @return A numeric matrix (366 x number of years) of daily climate data.
+#'
 #' @export
 #' @importFrom magrittr %>%
 

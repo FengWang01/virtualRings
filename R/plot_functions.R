@@ -7,8 +7,11 @@
 #'  plot all parameters if not defined for a `rings3_calibration_result` object.
 #'
 #' @return Visualization of the VSM calibration results.
+#' 
 #' @examples
-#' # plot_vsm_calibration(vsm_calibration)
+#' \dontrun{
+#' plot_calibration(vsm_cali)
+#' }
 #' 
 #' @export
 #' @importFrom magrittr %>%
@@ -119,6 +122,12 @@ plot_calibration <- function(x, par = NULL) {
 #' @param stat Character. Statistic metrics used to assess the performance of simulated tree rings.
 #' Must be one of \code{"r"}, \code{"rmse"}, \code{"kge"} (default \code{"r"}).
 #' @return Visualization of the sensitivity test.
+#' 
+#' @examples
+#' #' \dontrun{
+#' plot_sens_test(rings3_sens)
+#' }
+#' 
 #' @export
 
 plot_sens_test <- function(x, stat = "r") {

@@ -18,3 +18,9 @@ Visualization of the sensitivity test.
 \description{
 Plot results from sensitivity tests
 }
+\examples{
+#' \dontrun{
+plot_sens_test(rings3_sens)
+}
+
+}

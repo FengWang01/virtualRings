@@ -1,18 +1,17 @@
 #' Run RINGS3 Model with Bootstrap
 #'
-#' Run the RINGS3 process-based tree growth model using bootstrap parameter sets.
-#'
 #' The RINGS3 model is described in Friend et al. (2022):
 #' https://doi.org/10.1038/s41467-022-35451-7.
 #'
-#' This function is an internal wrapper around \code{run_rings3_boot()}.
+#' This function is an internal wrapper around \code{\link{run_rings3_boot}}.
 #'
 #' @param Temp A numeric matrix (366 × number of years) of daily temperature (°C).
 #' Leap years must include day 366; non-leap years should contain \code{NA} in row 366.
 #' @param phi Numeric. Latitude of the site (decimal degrees).
 #' @param syear Numeric. Start year of simulation.
 #' @param eyear Numeric. End year of simulation.
-#' @param parameters A single parameter set (named list) returned from \code{\link{build_parameter}}.
+#' @param parameters A list containing one set of model parameter sets returned from \code{\link{build_parameter}} using
+#' \code{method = "boot"}.
 #' @param gr_coupling Logical. If \code{TRUE}, couples RINGS3 growth rate with VSM output.
 #' @param full_rate Logical. Whether to fully couple VSM rates. 
 #' If \code{TRUE}, the model will use VSM simulated radial and wall thickening rates. 
@@ -35,19 +34,30 @@
 #' If the model fails, returns \code{NA}.
 #'
 #' @examples
-#' # Basic run (no VSM coupling)
+#' # Build parameters
+#' # parameters <- build_parameter(rings3_param, method = "boot", nboot = 200)
+#' 
+#' # Run original RINGS3 (not coupled with VSM)
 #' # rings3_out <- run_rings3_boot(
-#' #   Temp, phi, syear, eyear, parameters,
+#' #   Temp = tornclim$Temp, 
+#' #   phi = tornclim$phi, 
+#' #   syear = 1950, 
+#' #   eyear = 2004, 
+#' #   parameters = parameters,
 #' #   return_all = FALSE
 #' # )
 #'
 #' # Coupled run with VSM growth and dormancy
 #' # rings3_out <- run_rings3_boot(
-#' #   Temp, phi, syear, eyear, parameters,
+#' #   Temp = tornclim$Temp, 
+#' #   phi = tornclim$phi, 
+#' #   syear = 1950, 
+#' #   eyear = 2004, 
+#' #   parameters = parameters,
 #' #   gr_coupling = TRUE,
-#' #   vsm_out = vsm_out,
+#' #   vsm_out = tornvsm,
 #' #   coupling_method = "nonlinear",
-#' #   full_rate = TRUE
+#' #   full_rate = TRUE,
 #' #   vsm_dormancy = TRUE,
 #' #   return_all = FALSE
 #' # )

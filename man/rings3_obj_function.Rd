@@ -35,7 +35,7 @@ rings3_obj_function(
 \item{Temp}{A numeric matrix (366 x number of years) of daily temperature (°C).
 Data for day 366 must be provided for leap years.}
 
-\item{phi}{Numeric. Latitude of the tree location (decimal degrees).}
+\item{phi}{Numeric. Latitude of the site (decimal degrees).}
 
 \item{syear}{Numeric. Start year of simulation.}
 

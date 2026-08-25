@@ -31,7 +31,9 @@ Imports:
     future,
     future.apply,
     magrittr,
-    dplyr
+    dplyr,
+    Rdpack,
+    tidyverse
 Suggests:
     knitr,
     rmarkdown
@@ -39,3 +41,4 @@ VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0
 LazyData: true
 RoxygenNote: 7.3.2
+RdMacros: Rdpack

@@ -3,22 +3,22 @@
 \docType{data}
 \name{torncrn}
 \alias{torncrn}
-\title{Torngat Tree-Ring Chronology}
+\title{Tornestrask Tree-Ring Chronology for RINGS3 Calibration}
 \format{
 A data frame with N rows and M variables:
 \describe{
 \item{Year}{Numeric. Calendar year.}
 \item{trw}{Numeric. Standardized ring-width index.}
-\item{mxd}{Numeric. Maximum latewood density}
+\item{mxd}{Numeric. Standardized maximum latewood density}
 }
 }
 \source{
-Where this data came from.
+This data came from Grudd (2008).
 }
 \usage{
 torncrn
 }
 \description{
-Description of this dataset.
+Standardized tree-ring data for Tornestrask.
 }
 \keyword{datasets}

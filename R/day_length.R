@@ -2,7 +2,7 @@
 #' 
 #' Internal helper function to calculate day length for use in the VSM and RINGS3 models.
 #' 
-#' @param phi Numeric. Latitude of the tree location (decimal degrees).
+#' @param phi Numeric. Latitude of the site (decimal degrees).
 #' @param method Character. Either \code{"vsm"} or \code{"rings3"} (default: \code{"vsm"}).
 #'  \code{"vsm"} for normalized day length and \code{"rings3"} for day length in hours.
 #'  

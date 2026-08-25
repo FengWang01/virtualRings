@@ -25,10 +25,12 @@ rings3_calibration(
 )
 }
 \arguments{
-\item{clim}{A list of input climate data returned from \code{\link{build_climate_input}}.}
+\item{clim}{A list of climate inputs returned from
+\code{\link{build_climate_input}}.}
 
-\item{parameters}{A full list returned from \code{\link{build_climate_input}}
-(with \code{calibration_method = "boot"} or \code{calibration_method = "cmaes"}).}
+\item{parameters}{A parameter list returned from
+\code{\link{build_parameter}} using either
+\code{method = "boot"} or \code{method = "cmaes"}.}
 
 \item{method}{Character. Calibration method, either \code{"cmaes"} or \code{"boot"}.}
 
@@ -36,7 +38,7 @@ rings3_calibration(
 containing one or multiple columns of tree-ring parameter chronologies to be evaluated.}
 
 \item{tr_ind}{Character scalar or vector. Type of tree-ring indices to be used for CMA-ES calibration (default: \code{"mxd"}).
-Must be in accordance with the simulated tree-ring parameters by RINGS3
+Must be in accordance with the simulated tree-ring parameters by RINGS3.
 (\code{"trw"}, \code{"mxd"}, \code{"mnd"}, \code{"meanden"}, or \code{"wmass"}).}
 
 \item{stat}{Character. Statistic metrics used to assess the performance of simulated tree rings for calibration purposes.
@@ -93,6 +95,7 @@ See \code{\link{run_rings3_boot}} with \code{return_all = FALSE} for details.}
 Calibrate the RINGS3 Model using CMA-ES or random bootstrapping resampling.
 }
 \examples{
+# 
 \dontrun{
 x <- rings3_calibration(clim, parameters, method = "cmaes")
 }

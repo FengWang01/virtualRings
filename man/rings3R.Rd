@@ -21,17 +21,18 @@ rings3R(
 \item{Temp}{A numeric matrix (366 x number of years) of daily temperature (°C).
 Data for day 366 must be provided for leap years. The 366th row should be \code{NA} for non-leap years.}
 
-\item{phi}{Numeric. Latitude of the tree location (decimal degrees).}
+\item{phi}{Numeric. Latitude of the site (decimal degrees).}
 
 \item{syear}{Numeric. Start year of simulation.}
 
 \item{eyear}{Numeric. End year of simulation.}
 
-\item{parameters}{A list containing one set of model parameters returned from \code{build_parameter()}.}
+\item{parameters}{A list containing one set of model parameter sets returned from \code{\link{build_parameter}} using
+\code{method = "boot"}.}
 
 \item{growth_rate}{A list containing radial growth rates and cell wall thickening rates.
 The list is either returned from \code{growth_rate_rings3()} strictly following the
-temperature-dependent growth rate or from \code{vsm2rings3_growth_rate()}.
+temperature-dependent growth rate or from \code{\link{vsm2rings3_growth_rate}}.
 If not provided (\code{growth_rate = NULL}), growth rate will be calculated only based on temperature.}
 
 \item{full_rate}{Logical. Whether to fully couple VSM rates.
@@ -54,7 +55,7 @@ A list containing the RINGS3 simulation output:
 \item{\code{startYear}: Start year of simulation.}
 \item{\code{endYear}: End year of simulation.}
 \item{\code{simulationLength}: Length of simulation. Returned if \code{return_all = TRUE}.}
-\item{\code{latitude}: Latitude of the tree location. Returned if \code{return_all = TRUE}.}
+\item{\code{latitude}: Latitude of the site. Returned if \code{return_all = TRUE}.}
 \item{\code{trw}: Simulated total ring width in unit of mm.}
 \item{\code{mxd}: Simulated maximum density in unit of g cm-3.}
 \item{\code{mnd}: Simulated minimum density in unit of g cm-3.}
@@ -69,24 +70,60 @@ A list containing the RINGS3 simulation output:
 }
 \description{
 RINGS3 model is described in Friend et al., 2022: https://doi.org/10.1038/s41467-022-35451-7.
-This function is internally wrapped in \code{run_rings3_boot()}.
+This function is internally wrapped in \code{\link{run_rings3_boot}}.
 }
 \examples{
-# Read parameter file from standard excel sheet in ".csv" format
-# param <- read.csv("your_file.csv")
+# Read RINGS3 parameter file from standard excel sheet in ".csv" format
+file_path <- system.file("extdata", "RINGS3_parameter_sheet.csv", package = "virtualRings")
+param <- read.csv(file_path)
 
 # Build parameters for bootstrapping
-# parameters <- build_parameter(param, calibration_method = "boot")
+parameters <- build_parameter(param, method = "boot", nboot = 1)
 
-# Run the RINGS3 Model using a single set of parameters
-# rings3_out <- rings3R(
-#   Temp = Temp,
-#   phi = phi,
-#   syear = syear,
-#   eyear = eyear,
-#   parameters = parameters[[1]],
-#   growth_rate = growth_rate,
-#   full_rate = TRUE
-# )
+# Load the Tornestrask daily climate data
+data(tornclim)
 
+# Run the orignal RINGS3 Model using a single set of parameters
+rings3_out <- rings3R(Temp = tornclim$Temp,
+                      phi = tornclim$phi,
+                      syear = 1950,
+                      eyear = 2004,
+                      parameters = parameters[[1]],
+                      control = list(nfi = 1))
+                      
+# Vivualization
+data(torncrn)
+plot(1950:2004, scale(rings3_out$mxd), 
+     type = "l", lwd = 2, ylab = "MXD (Z-scores)", xlab = "Year", ylim = c(-3.5,3.5))
+     lines(1950:2004, scale(torncrn$mxd), col = 2, lwd = 2)
+     legend("topright", legend = c("Simulated", "Observed"),
+     col = c("black", "red"), lwd = 2, bty = "n")
+      
+## Run the RINGS3 Model coupled with VSM output using a single set of parameters
+# Load VSM output
+data(tornvsm)
+
+# Convert VSM rate to rate with real units using nonlinear method
+vsm_rate <- vsm2rings3_growth_rate(Temp = tornclim$Temp,
+                                   vsm_out = tornvsm,
+                                   rings3_gr_param = parameters[[1]],
+                                   method = "nonlinear",
+                                   make_plot = FALSE)
+
+# Calculate dormancy matrix from the VSM output
+vsm_dormancy <- vsm_calc_dormancy(tornvsm, use = "sday")
+
+# Run the model: It is likely that this example crushes because of the carbon equilibrium
+# The script runs well if dormancy_matrix is set NULL
+rings3_out <- rings3R(Temp = tornclim$Temp,
+                      phi = tornclim$phi,
+                      syear = 1950,
+                      eyear = 2004,
+                      parameters = parameters[[1]],
+                      growth_rate = vsm_rate,
+                      full_rate = TRUE,
+                      dormancy_matrix = vsm_dormancy,
+                      control = list(nfi = 1))
+
+     
 }

@@ -1,17 +1,25 @@
-#' Calculate Dormancy Matrix
+#' Calculate dormancy matrix from VSM output.
 #' 
-#' Calculate dormancy matrix from the output of the VSM model.
+#' Calculates a logical dormancy matrix from the output of a single VSM run.
 #' 
-#' @param x A list of the output for a single VSM run.
-#' @param use Character indicating whether \code{"sday"} (default) or \code{"fday"} is used as the start of cambial activity.
-#'  \code{"sday"} for the VSM simulated start day of cambial growth and \code{"fday"} for thermal controlled start day.
-#' 
-#' @return A logical matrix (366 x number of years) of cambial dormancy.
+#' @param x A list containing the output of a single VSM run.
+#' @param use Character. Start-day definition for cambial activity. Must be
+#'   either \code{"sday"} (default), the VSM-simulated start day of cambial
+#'   growth, or \code{"fday"}, the temperature-controlled start day.
+#'   
+#' @return A logical matrix (366 x number of years) indicating cambial dormancy.
 #' 
 #' @examples
+#' # Load calibrated VSM output for the Tornestrask site
+#' data(tornvsm)
 #' 
-#' # vsm_out <- vsmR(Temp, Prec, phi, syear, eyear, parameters)
-#' # dormancy <- vsm_calc_dormancy(vsm_out)
+#' # Calculate cambial dormancy using the temperature-controlled start day
+#' vsm_dormancy <- vsm_calc_dormancy(tornvsm, use = "fday")
+#' 
+#' matplot(vsm_dormancy, type = "l", col = "gray", lty = "solid", 
+#'         xlab = "Day of Year", ylab = "Cambial dormancy")
+#' 
+#' @export
 
 vsm_calc_dormancy <- function(x, use = "sday"){
   # Error checks
