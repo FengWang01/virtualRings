@@ -7,7 +7,7 @@
 \format{
 A data frame with 29 obs. of  6 variables:
 \describe{
-\item{parameters}{Model specific parameter names}
+\item{parameter}{Model specific parameter names}
 \item{lower_bnd}{Lower bound range of parameter}
 \item{upper_bnd}{Upper bound range of parameter}
 \item{default_value}{Default, starting parameter value}

@@ -19,7 +19,7 @@ Visualization of the sensitivity test.
 Plot results from sensitivity tests
 }
 \examples{
-#' \dontrun{
+\dontrun{
 plot_sens_test(rings3_sens)
 }
 

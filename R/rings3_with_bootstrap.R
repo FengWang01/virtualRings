@@ -5,9 +5,6 @@
 #' @param Temp A numeric matrix (366 x number of years) of daily temperature (°C).
 #'  Data for day 366 must be provided for leap years. The 366th row should be 
 #'  \code{NA} for non-leap years.
-#' @param Prec A numeric matrix (366 x number of years) of daily precipitation (mm).
-#'  Data for day 366 must be provided for leap years. The 366th row should be 
-#'  \code{NA} for non-leap years.
 #' @param phi Numeric. Latitude of the site (decimal degrees).
 #' @param syear Numeric. Start year of simulation.
 #' @param eyear Numeric. End year of simulation.
