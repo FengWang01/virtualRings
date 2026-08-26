@@ -142,7 +142,7 @@ sim_vs_obs <- function(sim, tr_obs, tr_ind = "trw", normalize = TRUE, stat = "r"
   y <- y[, tr_ind, drop = FALSE]
   
   # In this version we use several metrics including Pearson's r, RMSE, and Kling-Gupta Efficiency (kge) to assess model performance
-  if (any(colSums(is.na(y)) > nrow(y) / 5) | colSums(y == 0, na.rm = TRUE) > nrow(y) / 5) { 
+  if (any(colSums(is.na(y)) > nrow(y) / 5 | colSums(y == 0, na.rm = TRUE) > nrow(y) / 5)) { 
     # Each row should contain less than 1/5 of NAs or 0 (i.e., missing rings)
     return(1e7) # penalty value
   } else {

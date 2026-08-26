@@ -9,7 +9,7 @@ Authors@R:
              email = "jwatkins6@vcu.edu",
              role = c("ctb")))
 Description: Implements process-based tree growth modeling including the 
-    Vaganov-Shashkin cambial growth model and RINGS3 carbon allocation model. 
+    Vaganov-Shashkin cambial growth model and RINGS3 wood formation model. 
     Provides tools for parameter calibration, sensitivity analysis, and 
     simulation of daily tree-ring formation driven by climate inputs.
 License: GPL (>= 3)
@@ -32,7 +32,8 @@ Imports:
     future.apply,
     magrittr,
     dplyr,
-    Rdpack
+    Rdpack,
+    cowplot
 Suggests:
     knitr,
     rmarkdown
@@ -40,3 +41,4 @@ VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0
 LazyData: true
 RdMacros: Rdpack
+RoxygenNote: 7.3.2

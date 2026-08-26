@@ -4,14 +4,18 @@
 \alias{plot_calibration}
 \title{Plot Results for VSM Calibration}
 \usage{
-plot_calibration(x, par = NULL)
+plot_calibration(x, plot_par = TRUE, par = NULL)
 }
 \arguments{
 \item{x}{A \code{vsm_calibration_result} or \code{rings3_calibration_result} object.}
 
+\item{plot_par}{Logical. Whether to plot distributions of calibrated
+parameters (default: \code{TRUE}).}
+
 \item{par}{Character vector. Names of parameters to plot.
 If not defined:
-plot c("Tf1", "Tf2", "Tf3", "Tf4", "Wf1", "Wf2", "Wf3", "Wf4") for a \code{vsm_calibration_result} object.
+plot c("Tf1", "Tf2", "Tf3", "Tf4", "Wf1", "Wf2", "Wf3", "Wf4")
+for a \code{vsm_calibration_result} object.
 plot all parameters if not defined for a \code{rings3_calibration_result} object.}
 }
 \value{

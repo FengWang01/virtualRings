@@ -135,10 +135,11 @@ vsm_calibration_boot <- vsm_calibration(clim = wm_clim_input,
                                         stat = "rmse")
 
 ## Visualize calibration results
-plot_calibration(vsm_calibration_boot)
+plot_calibration(vsm_calibration_boot, plot_par = TRUE)
 
 ## Get optimal parameters and their bounds from the nbest calibration results
 opt_parameters <- get_opt_parameter(vsm_calibration_boot)
+head(opt_parameters)
 
 ```
 
@@ -171,7 +172,7 @@ vsm_calibration_cmaes <- vsm_calibration(clim = wm_clim_input,
 ## Visualize calibration results
 ## One may have noticed that the calibration statistics are much improved compared with bootstrapping method
 
-plot_calibration(vsm_calibration_cmaes)
+plot_calibration(vsm_calibration_cmaes, plot_par = TRUE)
 
 ```
 

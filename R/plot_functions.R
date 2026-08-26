@@ -1,11 +1,13 @@
 #' Plot Results for VSM Calibration
 #'
 #' @param x A `vsm_calibration_result` or `rings3_calibration_result` object.
+#' @param plot_par Logical. Whether to plot distributions of calibrated 
+#'  parameters (default: \code{TRUE}).
 #' @param par Character vector. Names of parameters to plot. 
 #'  If not defined:
-#'  plot c("Tf1", "Tf2", "Tf3", "Tf4", "Wf1", "Wf2", "Wf3", "Wf4") for a `vsm_calibration_result` object.
+#'  plot c("Tf1", "Tf2", "Tf3", "Tf4", "Wf1", "Wf2", "Wf3", "Wf4") 
+#'  for a `vsm_calibration_result` object.
 #'  plot all parameters if not defined for a `rings3_calibration_result` object.
-#'
 #' @return Visualization of the VSM calibration results.
 #' 
 #' @examples
@@ -16,7 +18,7 @@
 #' @export
 #' @importFrom magrittr %>%
 
-plot_calibration <- function(x, par = NULL) {
+plot_calibration <- function(x, plot_par = TRUE, par = NULL) {
   
   # Error checks
   if (!inherits(x, c("vsm_calibration_result", "rings3_calibration_result"))) {
@@ -36,6 +38,7 @@ plot_calibration <- function(x, par = NULL) {
       par <- sub(".*\\.", "", names(which(apply(x$best_paras, 1, sd) != 0)))
     }
   }
+  
   tr_ind = x$tr_ind
   
   capitalize <- function(s) {
@@ -47,33 +50,6 @@ plot_calibration <- function(x, par = NULL) {
   model <- gsub("_", replacement = " ", class(x))
   model_title <- capitalize(model)
   
-  # Plot parameters
-  #par <- paste0("parameters.", par)
-  par_df <- as.data.frame(t(x$best_paras[rownames(x$best_paras),]))
-  par_all <- sub(".*\\.", "", colnames(par_df))
-  
-  par_df <- tibble::rownames_to_column(par_df, "ID") %>%
-    tidyr::pivot_longer(-ID, names_to = "Var2", values_to = "value")
-  par_df$Var2 <-  factor(sub(".*\\.", "", par_df$Var2), par_all)
-  
-  par_df <-  subset(par_df, Var2 %in% par)
-  
-  par_medians <- par_df %>%
-    group_by(Var2) %>%
-    summarise(med = median(value, na.rm = TRUE), .groups = "drop")
-  n_pages <- ceiling(length(par)/8)
-  
-  for (i in 1:n_pages) {
-  p1 <- ggplot2::ggplot(par_df, ggplot2::aes(x = value)) +
-    ggplot2::geom_histogram(fill = "#4573b4") +
-    ggplot2::geom_vline(data = par_medians, ggplot2::aes(xintercept = med), color = "#d73221", linetype = "dashed", linewidth = 0.5) +
-    ggforce::facet_wrap_paginate(~Var2, scales = "free", ncol = 4, nrow = 2, page = i) +
-    ggplot2::theme_bw() +
-    ggplot2::theme(aspect.ratio = 1) +
-    ggplot2::ggtitle((paste0(model_title, ": Calibration parameters", " (p.", i, "/", n_pages, ")")))
-  print(p1)
-  }
-  
   # Plot simulated tree-ring data
   for (i in 1:length(tr_ind)) {
     ind <- tr_ind[i]
@@ -82,37 +58,94 @@ plot_calibration <- function(x, par = NULL) {
     tr_df_long <- reshape2::melt(tr_df, id = "Year")
     tr_df_long$type <- "Simulated"
     tr_obs <- tibble(Year = x$startYear:x$endYear, variable = "obs",
-                      value = as.numeric(scale(x$tr_obs[,ind])), type = "Observed")
+                     value = as.numeric(scale(x$tr_obs[,ind])), type = "Observed")
     tr_df_long <- rbind(tr_df_long, tr_obs)
     
-    p2 <- ggplot2::ggplot(tr_df_long, ggplot2::aes(Year, value)) +
+    p1 <- ggplot2::ggplot(tr_df_long, ggplot2::aes(Year, value)) +
       ggplot2::geom_line(ggplot2::aes(group = variable, color = type, alpha = type, linewidth = type)) +
       ggplot2::scale_color_manual(values = c("Simulated" = "#4573b4", "Observed" = "#d73221")) +
       ggplot2::scale_alpha_manual(values = c("Simulated" = 0.3, "Observed" = 1)) +
       ggplot2::scale_linewidth_manual(values = c("Simulated" = 0.5, "Observed" = 0.8)) +
       ggplot2::theme_bw() +
       ggplot2::theme(legend.position = "inside",
-                     legend.position.inside = c(0.95, 0.05),
-                     legend.justification = c("right", "bottom"),
-                     legend.key.width = grid::unit(2, "line"),
+                     legend.position.inside = c(0.98, 0.98),
+                     legend.justification = c("right", "top"),
+                     legend.key.width = grid::unit(1.8, "line"),
+                     legend.key.height = grid::unit(0.7, "line"),
                      legend.background = ggplot2::element_rect(fill = "white", color = "black", linewidth = 0.2),
                      legend.title = ggplot2::element_blank()) +   
       ggplot2::ylab("Zscore") + 
-      ggplot2::ggtitle(paste0(model_title, ": timeseries of ", ind))
-    print(p2)
+      ggplot2::ggtitle(paste0(model_title, " for ", ind, ": timeseries and statistics"))
+    #print(p1)
     
     # Plot r, rmse, and kge
     stat_long <- reshape2::melt(data.frame(x$best_stat[[ind]]), id = 0)
     r_range <- range(stat_long$value[stat_long$variable == "r"], na.rm = TRUE)
-    p3 <- ggplot2::ggplot(stat_long, ggplot2::aes(x = value)) +
+    p2 <- ggplot2::ggplot(stat_long, ggplot2::aes(x = value)) +
       ggplot2::geom_histogram(fill = "#4573b4") +
       ggplot2::facet_wrap(~variable, scales = "free", ncol = 3) +
-      ggplot2::theme_bw() +
-      ggplot2::theme(aspect.ratio = 1)+ 
-      ggplot2::ggtitle(paste0(model_title, " for ", ind,
-                              ", r: ", round(min(r_range), digits = 2), "-", round(max(r_range), digits = 2)))
-      
-    print(p3)
+      ggplot2::theme_bw()
+    
+    #print(p2)
+    
+    p_combined <- cowplot::plot_grid(p1, p2, ncol = 1,
+                                     align = "v", axis = "lr", rel_heights = c(1.2, 1))
+    
+    print(p_combined)
+  }
+  
+  
+  if(plot_par) {
+    # Plot parameters
+    #par <- paste0("parameters.", par)
+    par_df <- as.data.frame(t(x$best_paras[rownames(x$best_paras),]))
+    par_all <- sub(".*\\.", "", colnames(par_df))
+    
+    par_df <- tibble::rownames_to_column(par_df, "ID") %>%
+      tidyr::pivot_longer(-ID, names_to = "Var2", values_to = "value")
+    par_df$Var2 <-  factor(sub(".*\\.", "", par_df$Var2), par_all)
+    
+    par_df <-  subset(par_df, Var2 %in% par)
+    
+    par_medians <- par_df %>%
+      group_by(Var2) %>%
+      summarise(
+        med = median(value, na.rm = TRUE),
+        is_integer = {
+          x <- value[is.finite(value)]
+          length(x) > 0 && all(x == round(x))
+        },
+        .groups = "drop"
+      )
+    
+    par_medians$med_label <- mapply(
+      function(med, is_integer) {
+        if (is_integer) {
+          as.character(round(med))
+        } else {
+          format(signif(med, 3), trim = TRUE, scientific = FALSE)
+        }
+      },
+      par_medians$med,
+      par_medians$is_integer
+    )
+    
+    n_pages <- ceiling(length(par)/8)
+    
+    for (i in 1:n_pages) {
+      p3 <- ggplot2::ggplot(par_df, ggplot2::aes(x = value)) +
+        ggplot2::geom_histogram(fill = "#4573b4") +
+        ggplot2::geom_vline(data = par_medians, ggplot2::aes(xintercept = med), 
+                            color = "#d73221", linetype = "dashed", linewidth = 0.5) +
+        ggplot2::geom_text(data = par_medians,
+                           ggplot2::aes(x = med, y = Inf, label = med_label), 
+                           inherit.aes = FALSE, color = "#d73221", vjust = 1.5, hjust = -0.1, size = 3.2) + 
+        ggforce::facet_wrap_paginate(~Var2, scales = "free", ncol = 4, nrow = 2, page = i) +
+        ggplot2::theme_bw() +
+        ggplot2::theme(aspect.ratio = 1) +
+        ggplot2::ggtitle((paste0(model_title, ": calibrated parameters", " (p.", i, "/", n_pages, ")")))
+      print(p3)
+    }
   }
 }
 
