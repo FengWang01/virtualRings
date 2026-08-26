@@ -41,4 +41,3 @@ VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0
 LazyData: true
 RdMacros: Rdpack
-RoxygenNote: 7.3.2
