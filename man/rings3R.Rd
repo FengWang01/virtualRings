@@ -49,10 +49,6 @@ the original RINGS3 model.}
 cambial dormancy, returned from \code{\link{vsm_calc_dormancy}}.}
 
 \item{control}{A list of control parameters to be passed to the RINGS3 model.}
-
-\item{Prec}{A numeric matrix (366 x number of years) of daily precipitation (mm).
-Data for day 366 must be provided for leap years. The 366th row should be
-\code{NA} for non-leap years.}
 }
 \value{
 A list containing the RINGS3 simulation output:
@@ -101,13 +97,12 @@ rings3_single_out <- rings3R(Temp = tornclim$Temp,
                       
 # Visualization
 data(torncrn)
-plot(1950:2004, scale(rings3_single_out$mxd), 
+\dontrun{
      type = "l", lwd = 2, ylab = "MXD (Z-scores)", xlab = "Year", ylim = c(-3.5,3.5))
      lines(1950:2004, scale(torncrn$mxd), col = 2, lwd = 2)
      legend("topright", legend = c("Simulated", "Observed"),
      col = c("black", "red"), lwd = 2, bty = "n")
 
-\dontrun{
 ## Run the RINGS3 model coupled with VSM output using a single set of parameters
 # Load VSM output
 data(tornvsm)

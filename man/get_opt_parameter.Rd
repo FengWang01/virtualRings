@@ -30,30 +30,29 @@ vsm_param <- read.csv(file_path)
 
 # Load the White Mountains daily climate data
 data(wmclim)
-clim_input <- build_climate_input(Temp = wmclim$Temp, 
-                                  Prec = wmclim$Prec, 
-                                  phi = wmclim$phi, 
-                                  syear = 1956, 
-                                  eyear = 1977)
+clim_input <- build_climate_input(Temp = wmclim$Temp,
+                                   Prec = wmclim$Prec,
+                                   phi = wmclim$phi,
+                                   syear = 1956,
+                                   eyear = 1977)
 
 # Load the White Mountains chronology
 data(wmcrn)
-wmcrn_input <- wmcrn[wmcrn$Year \%in\% c(1956: 1977), "trw", drop = FALSE]
+wmcrn_input <- wmcrn[wmcrn$Year \%in\% 1956:1977, "trw", drop = FALSE]
 
+\donttest{
 # For bootstrapping calibration
 param_input_boot <- build_parameter(vsm_param, method = "boot", nboot = 200)
 
 # Run calibration
 vsm_calibration_boot <- vsm_calibration(clim = clim_input,
-                                        tr_obs = wmcrn_input,
-                                        tr_ind = "trw",
-                                        method = "boot",
-                                        parameters = param_input_boot,
-                                        nbest = 10)
+                                         tr_obs = wmcrn_input,
+                                         tr_ind = "trw",
+                                         method = "boot",
+                                         parameters = param_input_boot,
+                                         nbest = 10)
 
 # Obtain the optimal parameter set and uncertainty ranges
-
 opt_vsm_param <- get_opt_parameter(vsm_calibration_boot, nbest = 5, para_ci = 0.05)
-head(opt_vsm_param$para_df)
-
+}
 }

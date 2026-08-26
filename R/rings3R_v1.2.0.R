@@ -7,9 +7,6 @@
 #' @param Temp A numeric matrix (366 x number of years) of daily temperature (°C).
 #'  Data for day 366 must be provided for leap years. The 366th row should be 
 #'  \code{NA} for non-leap years.
-#' @param Prec A numeric matrix (366 x number of years) of daily precipitation (mm).
-#'  Data for day 366 must be provided for leap years. The 366th row should be 
-#'  \code{NA} for non-leap years.
 #' @param phi Numeric. Latitude of the site (decimal degrees).
 #' @param syear Numeric. Start year of simulation.
 #' @param eyear Numeric. End year of simulation.
@@ -75,13 +72,12 @@
 #'                       
 #' # Visualization
 #' data(torncrn)
-#' plot(1950:2004, scale(rings3_single_out$mxd), 
+#' \dontrun{
 #'      type = "l", lwd = 2, ylab = "MXD (Z-scores)", xlab = "Year", ylim = c(-3.5,3.5))
 #'      lines(1950:2004, scale(torncrn$mxd), col = 2, lwd = 2)
 #'      legend("topright", legend = c("Simulated", "Observed"),
 #'      col = c("black", "red"), lwd = 2, bty = "n")
 #' 
-#' \dontrun{
 #' ## Run the RINGS3 model coupled with VSM output using a single set of parameters
 #' # Load VSM output
 #' data(tornvsm)

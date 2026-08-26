@@ -87,14 +87,15 @@
 #' 
 #' # Build climate input
 #' torn_clim_input <- build_climate_input(Temp = tornclim$Temp, 
-#'                                       phi = tornclim$phi, 
-#'                                       syear = 1950, 
-#'                                       eyear = 2004)
-#'                                   
+#'                                        phi = tornclim$phi, 
+#'                                        syear = 1950, 
+#'                                        eyear = 2004)
+#' 
 #' # Load the Tornetrask tree-ring chronologies
 #' data(torncrn)
 #' torncrn_mxd_input <- torncrn[torncrn$Year %in% 1950:2004, "mxd", drop = FALSE]
 #' 
+#' \donttest{
 #' ## Bootstrap calibration using rmse
 #' param_input_boot <- build_parameter(rings3_param, method = "boot", nboot = 200)
 #' 
@@ -109,12 +110,11 @@
 #'                                                vsm_dormancy = FALSE, 
 #'                                                nfi = 1, 
 #'                                                nbest = 10)
-#'                                           
+#' 
 #' # Plot calibration results
 #' plot_calibration(rings3_ori_cali_mxd_boot)
-#'                                                     
-#' # Plot calibration results
-#' plot_calibration(rings3_ori_cali_mxd_trw_cmaes)   
+#' }
+#' 
 #' \dontrun{
 #' ## CMA-ES calibration of RINGS3 fully coupled with VSM using Pearson's r
 #' data(tornvsm)
@@ -135,15 +135,15 @@
 #'                                   nfi = 1, 
 #'                                   nbest = 10,
 #'                                   stat = "r",
-#'                                   cmaes_controls = list(sigma=2, mu=NULL,
-#'                                   lambda=20, maxit=50,
-#'                                   scale_factor=10, stoptol= 0.1))
-#'                                   
+#'                                   cmaes_controls = list(sigma = 2, mu = NULL,
+#'                                   lambda = 20, maxit = 50,
+#'                                   scale_factor = 10, stoptol = 0.1))
+#' 
 #' # Plot calibration results
-#' plot_calibration(rings3_vsm_full_cali_mxd_cmaes)        
+#' plot_calibration(rings3_vsm_full_cali_mxd_cmaes)
 #' 
 #' ## CMA-ES calibration of the original RINGS3 based on both MXD and TRW
-#' torncrn_input <- torncrn[torncrn$Year %in% 1950: 2004, c("trw", "mxd"), drop = FALSE]
+#' torncrn_input <- torncrn[torncrn$Year %in% 1950:2004, c("trw", "mxd"), drop = FALSE]
 #' 
 #' rings3_ori_cali_mxd_trw_cmaes <- rings3_calibration(clim = torn_clim_input, 
 #'                                                     parameters = param_input_cmaes,
@@ -154,13 +154,15 @@
 #'                                                     nfi = 1, 
 #'                                                     nbest = 10,
 #'                                                     stat = "r",
-#'                                                     cmaes_controls = list(sigma=2, mu=NULL,
-#'                                                     lambda=20, maxit=50,
-#'                                                     scale_factor=10, stoptol= 0.1))
+#'                                                     cmaes_controls = list(sigma = 2, mu = NULL,
+#'                                                     lambda = 20, maxit = 50,
+#'                                                     scale_factor = 10, stoptol = 0.1))
+#' 
+#' # Plot calibration results
+#' plot_calibration(rings3_ori_cali_mxd_trw_cmaes)
 #' }
 #' 
 #' @export
-
 rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind = "mxd", 
                                stat = "kge", normalize = TRUE, 
                                gr_coupling = FALSE, full_rate = FALSE, 

@@ -124,7 +124,7 @@ plot_calibration <- function(x, par = NULL) {
 #' @return Visualization of the sensitivity test.
 #' 
 #' @examples
-#' #' \dontrun{
+#' \dontrun{
 #' plot_sens_test(rings3_sens)
 #' }
 #' 

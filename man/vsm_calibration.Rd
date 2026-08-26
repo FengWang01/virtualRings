@@ -40,7 +40,7 @@ tree-ring chronologies.}
 Must be one of \code{"r"} (Pearson correlation coefficient),
 \code{"rmse"} (root mean square error), or \code{"kge"} (Kling-Gupta
 efficiency, Gupta et al. (2009) and Tang et al., (2021)).
-Default is \code{"rmse"}.\code{stat = "all"} is not allowed in
+Default is \code{"rmse"}. \code{stat = "all"} is not allowed in
 calibration mode.}
 
 \item{cmaes_controls}{A list of CMA-ES control parameters:
@@ -90,13 +90,13 @@ clim_input <- build_climate_input(Temp = wmclim$Temp,
 
 # Load the White Mountains chronology
 data(wmcrn)
-wmcrn_input <- wmcrn[wmcrn$Year \%in\% c(1956: 1977), "trw", drop = FALSE]
+wmcrn_input <- wmcrn[wmcrn$Year \%in\% 1956:1977, "trw", drop = FALSE]
 
+\donttest{
 ## Bootstrap calibration using rmse
 param_input_boot <- build_parameter(vsm_param, method = "boot", nboot = 200)
 
 # Run calibration
-
 vsm_calibration_boot <- vsm_calibration(clim = clim_input,
                                         tr_obs = wmcrn_input,
                                         tr_ind = "trw",
@@ -106,6 +106,7 @@ vsm_calibration_boot <- vsm_calibration(clim = clim_input,
 
 # Plot calibration results
 plot_calibration(vsm_calibration_boot)
+}
 
 \dontrun{
 ## CMA-ES calibration using Pearson's r (no convergence criterion applied, stoptol not defined)
@@ -122,7 +123,7 @@ vsm_calibration_cmaes <- vsm_calibration(clim = clim_input,
                             cmaes_controls = list(
                             sigma = 2, mu = NULL, lambda = NULL,
                             maxit = 25, scale_factor = 10))
-                            
+
 # Plot calibration results
 plot_calibration(vsm_calibration_cmaes)
 }

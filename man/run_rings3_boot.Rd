@@ -63,10 +63,6 @@ cambial dormancy. Must be either \code{"sday"} (default) or \code{"fday"}.}
 
 \item{control}{A named list of RINGS3 control parameters.
 See \code{\link{rings3R}}.}
-
-\item{Prec}{A numeric matrix (366 x number of years) of daily precipitation (mm).
-Data for day 366 must be provided for leap years. The 366th row should be
-\code{NA} for non-leap years.}
 }
 \value{
 A list containing one RINGS3 output object for each parameter set,

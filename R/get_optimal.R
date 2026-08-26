@@ -16,42 +16,40 @@
 #' # Read the standard VSM parameter file in CSV format
 #' file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
 #' vsm_param <- read.csv(file_path)
-#' 
+#'
 #' # Load the White Mountains daily climate data
 #' data(wmclim)
-#' clim_input <- build_climate_input(Temp = wmclim$Temp, 
-#'                                   Prec = wmclim$Prec, 
-#'                                   phi = wmclim$phi, 
-#'                                   syear = 1956, 
-#'                                   eyear = 1977)
-#' 
+#' clim_input <- build_climate_input(Temp = wmclim$Temp,
+#'                                    Prec = wmclim$Prec,
+#'                                    phi = wmclim$phi,
+#'                                    syear = 1956,
+#'                                    eyear = 1977)
+#'
 #' # Load the White Mountains chronology
 #' data(wmcrn)
-#' wmcrn_input <- wmcrn[wmcrn$Year %in% c(1956: 1977), "trw", drop = FALSE]
+#' wmcrn_input <- wmcrn[wmcrn$Year %in% 1956:1977, "trw", drop = FALSE]
 #'
+#' \donttest{
 #' # For bootstrapping calibration
 #' param_input_boot <- build_parameter(vsm_param, method = "boot", nboot = 200)
-#' 
+#'
 #' # Run calibration
 #' vsm_calibration_boot <- vsm_calibration(clim = clim_input,
-#'                                         tr_obs = wmcrn_input,
-#'                                         tr_ind = "trw",
-#'                                         method = "boot",
-#'                                         parameters = param_input_boot,
-#'                                         nbest = 10)
-#' 
+#'                                          tr_obs = wmcrn_input,
+#'                                          tr_ind = "trw",
+#'                                          method = "boot",
+#'                                          parameters = param_input_boot,
+#'                                          nbest = 10)
+#'
 #' # Obtain the optimal parameter set and uncertainty ranges
-#' 
 #' opt_vsm_param <- get_opt_parameter(vsm_calibration_boot, nbest = 5, para_ci = 0.05)
-#' head(opt_vsm_param$para_df)
-#' 
+#' }
 #' @export
-
 get_opt_parameter <- function(x, nbest = NULL, para_ci = 0.05) {
   
   # Error checks
   # x
-  if (!inherits(x, c("vsm_calibration_result", "rings3_calibration_result"))){
+  if(!inherits(x, c("vsm_calibration_result", "rings3_calibration_result"))){
     stop("Input 'x' must be of class 'vsm_calibration_result' or 'rings3_calibration_result'.")
   }
   
@@ -79,7 +77,7 @@ get_opt_parameter <- function(x, nbest = NULL, para_ci = 0.05) {
   para_df$best <- x$best_paras[ ,1]
 
   para_df[,2:4] <- t(apply(para_sub, 1, function(x) {
-    if (all(is.na(x))) {
+    if(all(is.na(x))) {
       return(rep(NA, 3))  # or length of your quantile vector
     } else {
       return(quantile(x, probs = c((para_ci/2),  (1-para_ci/2), 0.5), na.rm = TRUE))
@@ -92,7 +90,7 @@ get_opt_parameter <- function(x, nbest = NULL, para_ci = 0.05) {
     x <- para_sub[i, ]
     x <- x[!is.na(x)]
     
-    if (length(x) > 0 && all(x == round(x))) {
+    if(length(x) > 0 && all(x == round(x))) {
       para_df[i, 2:5] <- round(para_df[i, 2:5])
     } else {
       para_df[i, 2:5] <- signif(para_df[i, 2:5], 3)
