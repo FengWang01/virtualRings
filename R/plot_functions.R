@@ -133,6 +133,10 @@ plot_calibration <- function(x, plot_par = TRUE, par = NULL) {
     n_pages <- ceiling(length(par)/8)
     
     for (i in 1:n_pages) {
+      # median label
+      med_label <- par_medians$med_label
+      
+      # plot
       p3 <- ggplot2::ggplot(par_df, ggplot2::aes(x = value)) +
         ggplot2::geom_histogram(fill = "#4573b4") +
         ggplot2::geom_vline(data = par_medians, ggplot2::aes(xintercept = med), 
