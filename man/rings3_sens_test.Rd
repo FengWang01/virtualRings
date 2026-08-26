@@ -2,7 +2,7 @@
 % Please edit documentation in R/rings3_sensitivity_test.R
 \name{rings3_sens_test}
 \alias{rings3_sens_test}
-\title{Sensitivity Test for the RINGS3 Cambial Growth Model}
+\title{Sensitivity Test of the RINGS3 Wood Formation Model}
 \usage{
 rings3_sens_test(
   clim,
@@ -20,78 +20,112 @@ rings3_sens_test(
 )
 }
 \arguments{
-\item{clim}{A list of input climate data returned from \code{\link{build_climate_input}}.}
+\item{clim}{A list of climate inputs returned from
+\code{\link{build_climate_input}}.}
 
-\item{parameters}{A parameter set returned from \code{\link{build_parameter}} using
-\code{method = "stest"}.}
+\item{parameters}{A parameter list returned from
+\code{\link{build_parameter}} using \code{method = "stest"}.}
 
-\item{tr_obs}{Numeric vector or data frame. Standardized tree-ring width chronology.}
+\item{tr_obs}{Numeric vector, matrix, or data frame containing one or more
+observed tree-ring chronologies.}
 
-\item{tr_ind}{Character. Tree-ring index used for sensitivity testing (default: \code{"mxd"}).
-Must match simulated outputs from RINGS3, e.g. \code{"trw"}, \code{"mxd"}, \code{"mnd"},
-\code{"meanden"}, or \code{"wmass"}.}
+\item{tr_ind}{Character scalar or vector. Tree-ring indices used for
+sensitivity test (default: \code{"mxd"}). Must match the simulated tree-ring
+indices: \code{"trw"}, \code{"mxd"}, \code{"mnd"}, \code{"meanden"},
+or \code{"wmass"}.}
 
-\item{normalize}{Logical. If TRUE, metrics are computed on normalized (z-scored) data (default: TRUE).}
+\item{normalize}{Logical. Whether performance metrics are calculated using
+normalized observed and simulated data (default: \code{TRUE}).}
 
-\item{test_model_par}{Character vector or NULL. Optional subset of parameter names to test.
-If NULL (default), all non-fixed parameters in \code{parameters} are tested.}
+\item{test_model_par}{Character vector or \code{NULL}. Parameters included
+in the sensitivity test. If \code{NULL} (default), all non-fixed
+parameters in \code{parameters} are tested. Otherwise, a subset of
+parameters can be specified.}
 
-\item{gr_coupling}{Logical. Whether to compute growth rates coupled with VSM output.}
+\item{gr_coupling}{Logical. Whether to couple RINGS3 growth rates with
+VSM output.}
 
-\item{vsm_out}{A single VSM model output object of class \code{"vsm_out"} (required if \code{gr_coupling = TRUE}).}
+\item{vsm_out}{A single object of class \code{"vsm_out"} used for
+coupling (required if \code{gr_coupling = TRUE}).}
 
-\item{coupling_method}{Character. Coupling method: \code{"nonlinear"} (default) or \code{"linear"}.
-See \code{\link{vsm2rings3_growth_rate}}.}
+\item{coupling_method}{Character. Coupling method: \code{"nonlinear"}
+(default) or \code{"linear"}. See \code{\link{vsm2rings3_growth_rate}}.}
 
-\item{full_rate}{Logical. Whether to fully couple VSM rates.
-If \code{TRUE}, the model will use VSM simulated radial and wall thickening rates.
-If \code{FALSE}, the model will only use VSM simulated radial rates while retaining
-the temperature-dependent growth rate from the original RINGS3 model. This option is
-used only for separating climatic control on radial and wall growth. The partial coupling
-was shown to better simulate both TRW and MXD data at boreal sites, likely because these
-two parameters are limited by different environmental factors at boreal sites
-(TRW: temperature + precipitation; MXD: mainly temperature).}
+\item{full_rate}{Logical. Whether to fully couple VSM growth rates. If
+\code{TRUE}, the model uses VSM-simulated radial growth rate to drive
+both radial growth and cell wall thickening in RINGS3.
+If \code{FALSE}, the model uses only the VSM-simulated radial growth rate
+while retaining the temperature-dependent cell wall thickening rate from
+the original RINGS3 model.}
 
-\item{vsm_dormancy}{Logical. Whether to use cambial dormancy status from VSM output (default: FALSE).}
+\item{vsm_dormancy}{Logical. Whether to use cambial dormancy derived from
+VSM output (default: \code{FALSE}).}
 
-\item{vsm_dormancy_use}{Character. Must be one of \code{"sday"}, \code{"fday"} (default: \code{sday})}
+\item{vsm_dormancy_use}{Character. Start-day definition for VSM-simulated
+cambial dormancy. Must be either \code{"sday"} (default) or \code{"fday"}.}
 }
 \value{
-A list containing sensitivity metrics (e.g., Pearson correlation and RMSE)
-for each tested parameter.
+A list containing Pearson's r, root mean square error (RMSE), and
+Kling-Gupta efficiency (KGE; Gupta et al. (2009) and Tang et al., (2021))
+from sensitivity tests of different parameters.
 }
 \description{
-Run a sensitivity test to determine which parameters the RINGS3 model is most sensitive to.
+Runs a sensitivity test to identify RINGS3 parameters to which model
+performance is sensitive.
 }
 \examples{
+# Read the standard RINGS3 parameter file in CSV format
+file_path <- system.file("extdata", "RINGS3_parameter_sheet.csv", package = "virtualRings")
+rings3_param <- read.csv(file_path)
+
+# Build parameters for sensitivity test
+param_input_stest <- build_parameter(rings3_param, method = "stest", s_points = 10)
+
+# Load the Tornetrask daily climate data
+data(tornclim)
+
 # Build climate input
-# climate_input <- build_climate_input(Temp = tornclim$Temp, 
-#                                      Prec = tornclim$Prec, 
-#                                      phi = tornclim$phi,
-#                                      syear = 1950, 
-#                                      eyear = 2004, 
-#                                      filter_Temp = FALSE, 
-#                                      filter_type = NULL)
+torn_clim_input <- build_climate_input(Temp = tornclim$Temp, 
+                                      phi = tornclim$phi, 
+                                      syear = 1950, 
+                                      eyear = 2004)
 
-# For sensitivity test with a uniform sampling space
-# parameters <- build_parameter(rings3_param, method = "stest", s_points = 10)
-# 
-# Sensitivity test of original RINGS3
-# sens_test <- rings_sens_test(clim = climate_input, 
-#                              parameters = parameters, 
-#                              tr_obs, 
-#                              tr_ind = "mxd", 
-#                              normalize = FALSE)
+# Load the Tornetrask tree-ring chronologies
+data(torncrn)
+torncrn_mxd_input <- torncrn[torncrn$Year \%in\% 1950:2004, "mxd", drop = FALSE]
 
-# Sensitivity test of RINGS3 fully coupled with VSM
-# sens_test <- rings_sens_test(clim = climate_input, 
-#                              parameters = parameters, 
-#                              tr_obs, 
-#                              tr_ind = "mxd", 
-#                              gr_coupling = TRUE,
-#                              vsm_out = tornvsm,
-#                              coupling_method = "nonlinear",
-#                              vsm_dormancy = TRUE,
-#                              vsm_dormancy_use = "sday")
+# Run sensitivity test of the original RINGS3 all non-fixed parameters
+rings3_ori_sens_test <- rings3_sens_test(clim = torn_clim_input, 
+                                        parameters = param_input_stest, 
+                                        tr_obs = torncrn_mxd_input, 
+                                        tr_ind = "mxd", 
+                                        normalize = TRUE)
+                                        
+# Visualize results
+plot_sens_test(rings3_ori_sens_test)
 
+\dontrun{
+# Sensitivity test of RINGS3 fully coupled with VSM all non-fixed parameters
+data(tornvsm)
+rings3_vsm_full_sens_test <- rings3_sens_test(clim = torn_clim_input, 
+                                              parameters = param_input_stest, 
+                                              tr_obs = torncrn_mxd_input,  
+                                              tr_ind = "mxd", 
+                                              gr_coupling = TRUE,
+                                              full_rate = TRUE,
+                                              vsm_out = tornvsm,
+                                              normalize = TRUE,
+                                              coupling_method = "nonlinear",
+                                              vsm_dormancy = TRUE,
+                                              vsm_dormancy_use = "sday")
+                                             
+# Visualize results
+plot_sens_test(rings3_vsm_full_sens_test)
+}
+
+}
+\references{
+\insertRef{gupta2009}{virtualRings}
+
+\insertRef{tang2021}{virtualRings}
 }

@@ -37,34 +37,34 @@ performance is sensitive.
 \examples{
 # Read VSM parameter file from standard excel sheet in ".csv" format
 file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
-param <- read.csv(file_path)
+vsm_param <- read.csv(file_path)
 
 # Build parameters for sensitivity test
-parameters <- build_parameter(param, method = "stest", s_points = 10)
+param_input_stest <- build_parameter(vsm_param, method = "stest", s_points = 10)
 
 # Load the White Mountains daily climate data
 data(wmclim)
 
 # Build climate input
-climate_input <- build_climate_input(Temp = wmclim$Temp, 
-                                     Prec = wmclim$Prec, 
-                                     phi = wmclim$phi, 
-                                     syear = 1956, 
-                                     eyear = 1977)
+clim_input <- build_climate_input(Temp = wmclim$Temp, 
+                                  Prec = wmclim$Prec, 
+                                  phi = wmclim$phi, 
+                                  syear = 1956, 
+                                  eyear = 1977)
 
 # Load the White Mountains chronology
 data(wmcrn)
 wmcrn_input <- wmcrn[wmcrn$Year \%in\% c(1956: 1977), "trw", drop = FALSE]
 colnames(wmcrn_input) <- "trws"
 
-# Run sensitivity test on all the parameters that are not fixed
-sens_test <- vsm_sens_test(clim = climate_input, 
-                           parameters = parameters, 
-                           tr_obs = wmcrn_input, 
-                           tr_ind = "trws")
+# Run sensitivity test on all non-fixed parameters
+vsm_sens_test <- vsm_sens_test(clim = clim_input, 
+                               parameters = param_input_stest, 
+                               tr_obs = wmcrn_input, 
+                               tr_ind = "trws")
 
 # Visualize results
-plot_sens_test(sens_test)
+plot_sens_test(vsm_sens_test)
 
 }
 \references{

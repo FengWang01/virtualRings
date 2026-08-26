@@ -12,14 +12,14 @@
 #' @param syear Numeric. Start year of simulation.
 #' @param eyear Numeric. End year of simulation.
 #' @param parameters A list containing multiple sets of model parameters returned
-#'   from \code{\link{build_parameter}} using \code{method = "boot"} and 
-#'   \code{nboot} greater than 1.
+#'  from \code{\link{build_parameter}} using \code{method = "boot"} and 
+#'  \code{nboot} greater than 1.
 #' @param return_all Logical. Whether to return the full model output. If
-#'   \code{FALSE} (default), returns a subset of key outputs.
+#'  \code{FALSE} (default), returns a subset of key outputs.
 #' 
 #' @return A list containing one VSM output object for each parameter set, or
-#'   \code{NA} if a VSM run fails. If \code{return_all = FALSE}, only a subset
-#'   of model outputs is included in each VSM output object.
+#'  \code{NA} if a VSM run fails. If \code{return_all = FALSE}, only a subset
+#'  of model outputs is included in each VSM output object.
 #' 
 #' @examples
 #' \dontrun{

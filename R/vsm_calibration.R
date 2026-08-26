@@ -1,8 +1,8 @@
 #' Calibrate the Vaganov-Shashkin Cambial Growth Model (VSM) 
 #'
 #' Calibrates the VSM model using CMA-ES or bootstrap methods.
-#' The CMA-ES is decribed by Hansen and Ostermeier (2001) and is adapted from
-#' the code by Van der Meersch et al. (2023).
+#' CMA-ES is described by Hansen and Ostermeier (2001) and adapted from
+#' the implementation by Van der Meersch et al. (2023).
 #'
 #' @param clim A list of climate inputs returned from 
 #'  \code{\link{build_climate_input}}.
@@ -12,20 +12,17 @@
 #' @param method Character. Calibration method:
 #'  \code{"cmaes"} or \code{"boot"}.
 #' @param tr_obs Numeric vector, matrix, or data frame containing observed
-#'   tree-ring chronologies.
+#'  tree-ring chronologies.
 #' @param tr_ind Character. Tree-ring index used for the sensitivity test
-#'   (default: \code{"trw"}). Must match the simulated tree-ring index
-#'   (\code{"trw"} or \code{"trws"}).
+#'  (default: \code{"trw"}). Must match the simulated tree-ring index
+#'  (\code{"trw"} or \code{"trws"}).
 #' @param stat Character. Evaluation metric used to assess model performance.
-#'   Must be one of \code{"r"} (Pearson correlation coefficient),
-#'   \code{"rmse"} (root mean square error), or \code{"kge"} (Kling-Gupta
-#'   efficiency, Gupta et al. (2009) and Tang et al., (2021)). 
-#'   Default is \code{"rmse"}.
-#'
-#'  Note: \code{stat = "all"} is not allowed in calibration mode.
-#'
-#' @param nbest Numeric. Number of best simulations to return.
-#'
+#'  Must be one of \code{"r"} (Pearson correlation coefficient),
+#'  \code{"rmse"} (root mean square error), or \code{"kge"} (Kling-Gupta
+#'  efficiency, Gupta et al. (2009) and Tang et al., (2021)). 
+#'  Default is \code{"rmse"}.\code{stat = "all"} is not allowed in
+#'  calibration mode.
+#' @param nbest Numeric. Number of best simulations to return (default: \code{100}).
 #' @param cmaes_controls A list of CMA-ES control parameters:
 #' \itemize{
 #'   \item \code{sigma} (default 2)
@@ -38,11 +35,11 @@
 #'
 #' @return A list containing calibrated VSM outputs:
 #' \itemize{
-#'   \item \code{best_paras}: Best parameter set.
+#'   \item \code{best_paras}: Best parameter sets.
 #'   \item \code{best_stat}: Performance statistics.
 #'   \item \code{best_inx}: Simulated tree-ring indices.
-#'   \item \code{best_sim}: Simulation output. 
-#'   See details in \code{\link{vsmR}.}
+#'   \item \code{best_sim}: Simulation outputs. 
+#'   See details in \code{\link{vsmR}}.
 #'   \item \code{tr_obs}: Observed tree-ring chronology.
 #'   \item \code{start_year}: Start year.
 #'   \item \code{end_year}: End year.

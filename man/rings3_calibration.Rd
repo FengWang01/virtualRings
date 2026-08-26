@@ -2,7 +2,7 @@
 % Please edit documentation in R/rings3_calibration.R
 \name{rings3_calibration}
 \alias{rings3_calibration}
-\title{Calibrate the RINGS3 Cambial Growth Model}
+\title{Calibrate RINGS3 Wood Formation Model}
 \usage{
 rings3_calibration(
   clim,
@@ -29,74 +29,195 @@ rings3_calibration(
 \code{\link{build_climate_input}}.}
 
 \item{parameters}{A parameter list returned from
-\code{\link{build_parameter}} using either
-\code{method = "boot"} or \code{method = "cmaes"}.}
+\code{\link{build_parameter}} using either \code{method = "boot"} or
+\code{method = "cmaes"}.}
 
-\item{method}{Character. Calibration method, either \code{"cmaes"} or \code{"boot"}.}
+\item{method}{Character. Calibration method:
+\code{"cmaes"} or \code{"boot"}.}
 
-\item{tr_obs}{Numeric vector, matrix or data frame. A vector, matrix or a data frame
-containing one or multiple columns of tree-ring parameter chronologies to be evaluated.}
+\item{tr_obs}{Numeric vector, matrix, or data frame containing one or more
+observed tree-ring chronologies.}
 
-\item{tr_ind}{Character scalar or vector. Type of tree-ring indices to be used for CMA-ES calibration (default: \code{"mxd"}).
-Must be in accordance with the simulated tree-ring parameters by RINGS3.
-(\code{"trw"}, \code{"mxd"}, \code{"mnd"}, \code{"meanden"}, or \code{"wmass"}).}
+\item{tr_ind}{Character scalar or vector. Tree-ring indices used for
+calibration (default: \code{"mxd"}). Must match the simulated tree-ring
+indices: \code{"trw"}, \code{"mxd"}, \code{"mnd"}, \code{"meanden"},
+or \code{"wmass"}.}
 
-\item{stat}{Character. Statistic metrics used to assess the performance of simulated tree rings for calibration purposes.
-Must be one of \code{"r"}, \code{"rmse"}, or \code{"kge"} (default: \code{"kge"}).
-See details in \code{\link{sim_vs_obs}}. \code{stat} cannot be 'all'.}
+\item{stat}{Character. Evaluation metric used to assess model performance.
+Must be one of \code{"r"} (Pearson correlation coefficient),
+\code{"rmse"} (root mean square error), or \code{"kge"} (Kling-Gupta
+efficiency; Gupta et al., 2009; Tang et al., 2021).
+Default is \code{"rmse"}. \code{stat = "all"} is not allowed in
+calibration mode.}
 
-\item{normalize}{Logical. Whether the metrics are calculated based on normalized data (default: \code{TRUE}).}
+\item{normalize}{Logical. Whether performance metrics are calculated using
+normalized observed and simulated data (default: \code{TRUE}).}
 
-\item{gr_coupling}{Logical. Whether calculate growth rate coupled with VSM?}
+\item{gr_coupling}{Logical. Whether to couple RINGS3 growth rates with
+VSM output.}
 
-\item{full_rate}{Logical. Whether to fully couple VSM rates.
-If \code{TRUE}, the model will use VSM simulated radial and wall thickening rates.
-If \code{FALSE}, the model will only use VSM simulated radial rates while retaining
-the temperature-dependent growth rate from the original RINGS3 model. This option is
-used only for separating climatic control on radial and wall growth. The partial coupling
-was shown to better simulate both TRW and MXD data at boreal sites, likely because these
-two parameters are limited by different environmental factors at boreal sites
-(TRW: temperature + precipitation; MXD: mainly temperature).}
+\item{full_rate}{Logical. Whether to fully couple VSM growth rates. If
+\code{TRUE}, the model uses VSM-simulated radial growth rate to drive
+both radial growth and cell wall thickening in RINGS3.
+If \code{FALSE}, the model uses only the VSM-simulated radial growth rate
+while retaining the temperature-dependent cell wall thickening rate from
+the original RINGS3 model.}
 
-\item{vsm_out}{A list containing the output of a single VSM run (a 'model_out' object).}
+\item{vsm_out}{A single object of class \code{"vsm_out"} used for
+coupling (required if \code{gr_coupling = TRUE}).}
 
-\item{coupling_method}{Character. Coupling method: \code{"nonlinear"} (default) or \code{"linear"}.
-See \code{\link{vsm2rings3_growth_rate}}.}
+\item{coupling_method}{Character. Coupling method: \code{"nonlinear"}
+(default) or \code{"linear"}. See \code{\link{vsm2rings3_growth_rate}}.}
 
-\item{vsm_dormancy}{Logical. Whether or not using cambial dormancy status from VSM output (default: \code{FALSE})?}
+\item{vsm_dormancy}{Logical. Whether to use cambial dormancy derived from
+VSM output (default: \code{FALSE}).}
 
-\item{vsm_dormancy_use}{Character. Must be \code{"sday"} (default) or \code{"fday"}.}
+\item{vsm_dormancy_use}{Character. Start-day definition for VSM-simulated
+cambial dormancy. Must be either \code{"sday"} (default) or \code{"fday"}.}
 
-\item{nfi}{Numeric. The number of radial files for simulation (default: \code{1}).}
+\item{nfi}{Numeric. The number of radial files to be simulated
+(default: \code{1}).}
 
-\item{nbest}{Numeric. The number of the "best" matches to be returned.}
+\item{nbest}{Numeric. Number of best simulations to return (default: \code{100}).}
 
-\item{cmaes_controls}{A list of control parameters for CMA-ES calibration,
-including \code{sigma} (default: \code{2}),
-\code{mu} (default: \code{NULL}), \code{lambda} (default: \code{NULL}),
-\code{maxit} (default: \code{500}), and \code{scale_factor} (default: \code{10}).}
+\item{cmaes_controls}{A list of CMA-ES control parameters:
+\itemize{
+\item \code{sigma} (default 2)
+\item \code{mu} (default NULL)
+\item \code{lambda} (default NULL)
+\item \code{maxit} (default 500)
+\item \code{scale_factor} (default 10)
+\item \code{stoptol} (default NULL)
+}}
 }
 \value{
-A list containing the calibrated RINGS3 simulation output:
+A list containing calibrated RINGS3 outputs:
 \itemize{
-\item{\code{best_paras}: Best parameters.}
-\item{\code{best_stat}: Best statistics including RMSE and Pearson's r.}
-\item{\code{best_inx}: Best simulated trw and trws series.}
-\item{\code{best_sim}: A list of key outputs of best simulations.
-See \code{\link{run_rings3_boot}} with \code{return_all = FALSE} for details.}
-\item{\code{tr_obs}: Observed tree-ring chronology.}
-\item{\code{startYear}: Start year of simulation.}
-\item{\code{endyear}: End year of simulation.}
-\item{\code{cali_method}: Calibration method.}
-\item{\code{runtime}: Calibration runtime.}
+\item \code{best_paras}: Best parameter sets.
+\item \code{best_stat}: Performance statistics.
+\item \code{best_inx}: Simulated tree-ring indices.
+\item \code{best_sim}: Simulation outputs.
+See details in \code{\link{rings3R}}.
+\item \code{tr_obs}: Observed tree-ring chronology.
+\item \code{start_year}: Start year.
+\item \code{end_year}: End year.
+\item \code{cali_method}: Calibration method used.
+\item \code{runtime}: Execution time.
 }
 }
 \description{
-Calibrate the RINGS3 Model using CMA-ES or random bootstrapping resampling.
+Calibrates the RINGS3 model using CMA-ES or bootstrap methods.
+CMA-ES is described by Hansen and Ostermeier (2001) and adapted from
+the implementation by Van der Meersch et al. (2023).
 }
 \examples{
-# 
+# Read the standard RINGS3 parameter file in CSV format
+file_path <- system.file("extdata", "RINGS3_parameter_sheet.csv", package = "virtualRings")
+rings3_param <- read.csv(file_path)
+
+# Load the Tornetrask daily climate data
+data(tornclim)
+
+# Build climate input
+torn_clim_input <- build_climate_input(Temp = tornclim$Temp, 
+                                      phi = tornclim$phi, 
+                                      syear = 1950, 
+                                      eyear = 2004)
+                                  
+# Load the Tornetrask tree-ring chronologies
+data(torncrn)
+torncrn_mxd_input <- torncrn[torncrn$Year \%in\% 1950:2004, "mxd", drop = FALSE]
+
+## Bootstrap calibration using rmse
+param_input_boot <- build_parameter(rings3_param, method = "boot", nboot = 200)
+
+# Run calibration
+rings3_ori_cali_mxd_boot <- rings3_calibration(clim = torn_clim_input, 
+                                               parameters = param_input_boot,
+                                               method = "boot", 
+                                               tr_obs = torncrn_mxd_input,
+                                               tr_ind = "mxd", 
+                                               normalize = TRUE, 
+                                               gr_coupling = FALSE, 
+                                               vsm_dormancy = FALSE, 
+                                               nfi = 1, 
+                                               nbest = 10)
+                                          
+# Plot calibration results
+plot_calibration(rings3_ori_cali_mxd_boot)
+
+param_input_cmaes <- build_parameter(rings3_param, method = "cmaes")
+torncrn_input <- torncrn[torncrn$Year \%in\% 1950: 2004, c("trw", "mxd"), drop = FALSE]
+
+rings3_ori_cali_mxd_trw_cmaes <- rings3_calibration(clim = torn_clim_input, 
+                                                    parameters = param_input_cmaes,
+                                                    method = "cmaes", 
+                                                    tr_obs = torncrn_input,
+                                                    tr_ind = c("mxd", "trw"), 
+                                                    normalize = TRUE, 
+                                                    nfi = 1, 
+                                                    nbest = 10,
+                                                    stat = "r",
+                                                    cmaes_controls = list(sigma=2, mu=NULL,
+                                                    lambda=20, maxit=10,
+                                                    scale_factor=10, stoptol= 0.1))
+                                                    
+# Plot calibration results
+plot_calibration(rings3_ori_cali_mxd_trw_cmaes)   
 \dontrun{
-x <- rings3_calibration(clim, parameters, method = "cmaes")
+## CMA-ES calibration of RINGS3 fully coupled with VSM using Pearson's r
+data(tornvsm)
+param_input_cmaes <- build_parameter(rings3_param, method = "cmaes")
+
+rings3_vsm_full_cali_mxd_cmaes <- rings3_calibration(clim = torn_clim_input, 
+                                  parameters = param_input_cmaes,
+                                  method = "cmaes", 
+                                  tr_obs = torncrn_mxd_input,
+                                  tr_ind = "mxd", 
+                                  normalize = TRUE, 
+                                  gr_coupling = TRUE, 
+                                  full_rate = TRUE,
+                                  vsm_out = tornvsm, 
+                                  coupling_method = "nonlinear", 
+                                  vsm_dormancy = TRUE, 
+                                  vsm_dormancy_use = "sday",
+                                  nfi = 1, 
+                                  nbest = 10,
+                                  stat = "r",
+                                  cmaes_controls = list(sigma=2, mu=NULL,
+                                  lambda=20, maxit=10,
+                                  scale_factor=10, stoptol= 0.1))
+                                  
+# Plot calibration results
+plot_calibration(rings3_vsm_full_cali_mxd_cmaes)        
+
+## CMA-ES calibration of the original RINGS3 based on both MXD and TRW
+torncrn_input <- torncrn[torncrn$Year \%in\% 1950: 2004, c("trw", "mxd"), drop = FALSE]
+
+rings3_ori_cali_mxd_trw_cmaes <- rings3_calibration(clim = torn_clim_input, 
+                                                    parameters = param_input_cmaes,
+                                                    method = "cmaes", 
+                                                    tr_obs = torncrn_input,
+                                                    tr_ind = c("mxd", "trw"), 
+                                                    normalize = TRUE, 
+                                                    nfi = 1, 
+                                                    nbest = 10,
+                                                    stat = "r",
+                                                    cmaes_controls = list(sigma=2, mu=NULL,
+                                                    lambda=20, maxit=10,
+                                                    scale_factor=10, stoptol= 0.1))
+                                                    
+# Plot calibration results
+plot_calibration(rings3_ori_cali_mxd_trw_cmaes)   
 }
+
+}
+\references{
+\insertRef{hansen2001}{virtualRings}
+
+\insertRef{vandermeersch2023}{virtualRings}
+
+\insertRef{gupta2009}{virtualRings}
+
+\insertRef{tang2021}{virtualRings}
 }

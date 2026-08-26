@@ -2,7 +2,7 @@
 % Please edit documentation in R/rings3_with_bootstrap.R
 \name{run_rings3_boot}
 \alias{run_rings3_boot}
-\title{Run RINGS3 Model with Bootstrap}
+\title{Run RINGS3 Wood Formation Model with Bootstrap Parameters}
 \usage{
 run_rings3_boot(
   Temp,
@@ -22,8 +22,9 @@ run_rings3_boot(
 )
 }
 \arguments{
-\item{Temp}{A numeric matrix (366 × number of years) of daily temperature (°C).
-Leap years must include day 366; non-leap years should contain \code{NA} in row 366.}
+\item{Temp}{A numeric matrix (366 x number of years) of daily temperature (°C).
+Data for day 366 must be provided for leap years. The 366th row should be
+\code{NA} for non-leap years.}
 
 \item{phi}{Numeric. Latitude of the site (decimal degrees).}
 
@@ -31,72 +32,82 @@ Leap years must include day 366; non-leap years should contain \code{NA} in row 
 
 \item{eyear}{Numeric. End year of simulation.}
 
-\item{parameters}{A list containing one set of model parameter sets returned from \code{\link{build_parameter}} using
-\code{method = "boot"}.}
+\item{parameters}{A list containing multiple sets of model parameters returned
+from \code{\link{build_parameter}} using \code{method = "boot"} and
+\code{nboot} greater than 1.}
 
-\item{gr_coupling}{Logical. If \code{TRUE}, couples RINGS3 growth rate with VSM output.}
+\item{gr_coupling}{Logical. Whether to couple RINGS3 growth rates with
+VSM output.}
 
-\item{vsm_out}{A single object of class \code{"vsm_out"} used for coupling (required if \code{gr_coupling = TRUE}).}
+\item{vsm_out}{A single object of class \code{"vsm_out"} used for
+coupling (required if \code{gr_coupling = TRUE}).}
 
-\item{coupling_method}{Character. Coupling method: \code{"nonlinear"} (default) or \code{"linear"}.
-See \code{\link{vsm2rings3_growth_rate}}.}
+\item{coupling_method}{Character. Coupling method: \code{"nonlinear"}
+(default) or \code{"linear"}. See \code{\link{vsm2rings3_growth_rate}}.}
 
-\item{full_rate}{Logical. Whether to fully couple VSM rates.
-If \code{TRUE}, the model will use VSM simulated radial and wall thickening rates.
-If \code{FALSE}, the model will only use VSM simulated radial rates while retaining
-the temperature-dependent growth rate from the original RINGS3 model. This option is
-used only for separating climatic control on radial and wall growth. The partial coupling
-was shown to better simulate both TRW and MXD data at boreal sites, likely because these
-two parameters are limited by different environmental factors at boreal sites
-(TRW: temperature + precipitation; MXD: mainly temperature).}
+\item{full_rate}{Logical. Whether to fully couple VSM growth rates. If
+\code{TRUE}, the model uses VSM-simulated radial growth rate to drive
+both radial growth and cell wall thickening in RINGS3.
+If \code{FALSE}, the model uses only the VSM-simulated radial growth rate
+while retaining the temperature-dependent cell wall thickening rate from
+the original RINGS3 model.}
 
-\item{vsm_dormancy}{Logical. Whether or not using cambial dormancy status from VSM output (default: \code{FALSE})?}
+\item{vsm_dormancy}{Logical. Whether to use cambial dormancy derived from
+VSM output (default: \code{FALSE}).}
 
-\item{vsm_dormancy_use}{Character. Must be \code{"sday"} (default) or \code{"fday"}.}
+\item{vsm_dormancy_use}{Character. Start-day definition for VSM-simulated
+cambial dormancy. Must be either \code{"sday"} (default) or \code{"fday"}.}
 
-\item{return_all}{Logical. If \code{TRUE}, returns full model output; otherwise returns a reduced output
-suitable for calibration (default: \code{FALSE}).}
+\item{return_all}{Logical. Whether to return the full model output. If
+\code{FALSE} (default), returns a subset of key outputs.}
 
-\item{control}{A named list of RINGS3 control parameters. See package documentation for defaults.}
+\item{control}{A named list of RINGS3 control parameters.
+See \code{\link{rings3R}}.}
+
+\item{Prec}{A numeric matrix (366 x number of years) of daily precipitation (mm).
+Data for day 366 must be provided for leap years. The 366th row should be
+\code{NA} for non-leap years.}
 }
 \value{
-A list containing a single \code{"rings3_out"} object.
-If the model fails, returns \code{NA}.
+A list containing one RINGS3 output object for each parameter set,
+or \code{NA} if a RINGS3 run fails.
 }
 \description{
-The RINGS3 model is described in Friend et al. (2022):
-https://doi.org/10.1038/s41467-022-35451-7.
-}
-\details{
-This function is an internal wrapper around \code{\link{run_rings3_boot}}.
+Runs RINGS3 using multiple parameter sets.
 }
 \examples{
-# Build parameters
-# parameters <- build_parameter(rings3_param, method = "boot", nboot = 200)
+\dontrun{
+# Read the standard RINGS3 parameter file in CSV format
+file_path <- system.file("extdata", "RINGS3_parameter_sheet.csv", package = "virtualRings")
+rings3_param <- read.csv(file_path)
 
-# Run original RINGS3 (not coupled with VSM)
-# rings3_out <- run_rings3_boot(
-#   Temp = tornclim$Temp, 
-#   phi = tornclim$phi, 
-#   syear = 1950, 
-#   eyear = 2004, 
-#   parameters = parameters,
-#   return_all = FALSE
-# )
+# Build parameters for bootstrapping
+param_input_boot <- build_parameter(rings3_param, method = "boot", nboot = 200)
 
-# Coupled run with VSM growth and dormancy
-# rings3_out <- run_rings3_boot(
-#   Temp = tornclim$Temp, 
-#   phi = tornclim$phi, 
-#   syear = 1950, 
-#   eyear = 2004, 
-#   parameters = parameters,
-#   gr_coupling = TRUE,
-#   vsm_out = tornvsm,
-#   coupling_method = "nonlinear",
-#   full_rate = TRUE,
-#   vsm_dormancy = TRUE,
-#   return_all = FALSE
-# )
+# Load the Tornetrask daily climate data
+data(tornclim)
 
+# Run original RINGS3
+rings3_multiple_out <- run_rings3_boot(Temp = tornclim$Temp, 
+                                       phi = tornclim$phi, 
+                                       syear = 1950, 
+                                       eyear = 2004, 
+                                       parameters = param_input_boot,
+                                       return_all = FALSE)
+
+# Coupled run with VSM growth rate (not dormancy)
+data(tornvsm)
+
+rings3_coupled_out <- run_rings3_boot(Temp = tornclim$Temp, 
+                                       phi = tornclim$phi, 
+                                       syear = 1950, 
+                                       eyear = 2004, 
+                                       parameters = param_input_boot,
+                                       gr_coupling = TRUE,
+                                       vsm_out = tornvsm,
+                                       coupling_method = "nonlinear",
+                                       full_rate = TRUE,
+                                       vsm_dormancy = FALSE,
+                                       return_all = FALSE)
+}
 }

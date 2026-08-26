@@ -682,9 +682,18 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
     #tM_mean <- tM_mean / nfi
     #N_mean <- N_mean / nfi
 
-    mxd[cyear] <- max(profile)
-    mnd[cyear] <- min(profile)
-    meanden[cyear] <-  mean(profile)
+    if (all(is.na(profile))) {
+      mxd[cyear] <- NA_real_
+      mnd[cyear] <- NA_real_
+      meanden[cyear] <- NA_real_
+    } else {
+      mxd[cyear] <- max(profile, na.rm = TRUE)
+      mnd[cyear] <- min(profile, na.rm = TRUE)
+      meanden[cyear] <-  mean(profile, na.rm = TRUE)
+    }
+    #mxd[cyear] <- max(profile)
+    #mnd[cyear] <- min(profile)
+    #meanden[cyear] <-  mean(profile)
     trw[cyear] <- trw[cyear] / (nfi*1000)
     wmass[cyear] <- wmass[cyear] / nfi
     nxylem[cyear] <- round(nxylem[cyear] / nfi)

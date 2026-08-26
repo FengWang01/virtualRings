@@ -37,7 +37,7 @@
 #' rings3_param <- read.csv(file_path)
 #' 
 #' # Build default parameter input for a single run
-#' param_input_single <- build_parameter(param, method = "boot", nboot = 1)
+#' param_input_single <- build_parameter(rings3_param, method = "boot", nboot = 1)
 #' 
 #' # Load the Tornestrask daily climate data
 #' data(tornclim)
