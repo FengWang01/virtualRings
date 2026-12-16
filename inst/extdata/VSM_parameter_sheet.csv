@@ -3,13 +3,13 @@ Tf1,0,10,3,decimal,Minimum temperature (C) for growth
 Tf2,10,20,16,decimal,"Growth rate is max in the range T2-T3 (lower optimal temperature, C)  "
 Tf3,20,28,22,decimal,"Growth rate is max in the range T2-T3 (upper optimal temperature, C)"
 Tf4,28,40,30,decimal,Maximum temperature (C) for growth
-Wf1,0,0.05,0.01,decimal,Minimum soil moisture for growth (v/v)
-Wf2,0.05,0.4,0.05,decimal,"The growth rate is max in range W2-W3 (lower optimal soil moisture, v/v)"
+Wf1,0,0.015,0.01,decimal,Minimum soil moisture for growth (v/v)
+Wf2,0.15,0.4,0.015,decimal,"The growth rate is max in range W2-W3 (lower optimal soil moisture, v/v)"
 Wf3,0.7,0.85,0.8,decimal,"The growth rate is max in range W2-W3 (upper optimal soil moisture, v/v)"
 Wf4,0.85,1,0.9,decimal,Growth is stopped at this soil moisture (v/v)
 SNo,0,500,300,decimal,Initial snowpack (mm)
-Wo,0,0.4,0.2183,decimal,Initial soil moisture (v/v)
-Wmax,0.2,0.5,0.7,decimal,"Maximum soil moisture (field capacity, (v/v)"
+Wo,0,1,0.2183,decimal,Initial soil moisture (v/v)
+Wmax,0.2,1,0.7,decimal,"Maximum soil moisture (field capacity, (v/v)"
 Wmin,0,0.15,0.01,decimal,"Minimum soil moisture (wilting point, v/v)"
 rootd,150,2000,500,decimal,The root/soil melt depth (mm)
 rated,0,0.1,0.0051,decimal,The rate of water drainage from soil
@@ -17,11 +17,11 @@ Pmax,5,50,30,decimal,Maximum rate of infiltration water into soil  (mm/day)
 k1,0.01,1,0.9,decimal,k1 (1-k1) is the interception precipitation by the tree crown
 k2,0.01,1,0.25,decimal,1st coefficient for calculation the transpiration
 k3,0.01,1,0.18,decimal,2nd coefficient for calculation the transpiration
-Tm,0,100,20,decimal,Sum of temperature for start soil melting (C)
+Tm,0,100,20,decimal,Sum of temperature to start soil melting (C)
 a1,1,20,10,decimal,1st coefficient of soil melting
 a2,1,20,0.006,decimal,2nd coefficient of soil melting
 Tg,0,50,30,decimal,Sum of temperature to start growth (C)
-SNr,0,10,3,decimal,The rate of snow melting (mm/C/day)
+SNr,0,10,3,decimal,Rate of snow melting (mm/C/day)
 SNmt,0,10,0,decimal,Minimum temperature for snow melting
 K1,0,0,0,NA,Soil melting switch: yes = 1; no = 0
 K2,NA,NA,NA,NA,Not used in the current model
@@ -31,18 +31,18 @@ K5,NA,NA,NA,NA,Not used in the current model
 K6,NA,NA,NA,NA,Not used in the current model
 K7,NA,NA,NA,NA,Not used in the current model
 K8,50,50,50,integer,Maximum duration (days) of latewood formation
-K9,5,15,14,integer,the period (days) over which to sum temperature to calculate start of growth
-K10,5,15,10,integer,the period (days) over which to sum temperature to calculate start soil melting
+K9,5,15,14,integer,The period (days) over which to sum temperature to calculate start of growth
+K10,5,15,10,integer,The period (days) over which to sum temperature to calculate start soil melting
 ndc,1,1,1,integer,"Use previous cambium for following year? 1 = yes (dynamic cambium), 0 = no(static)"
 b1,0.01,0.5,0.04,decimal,The critical growth rate (Vcr or Vs)
 b2,NA,NA,NA,NA,Not used in the current model
 b3,NA,NA,NA,NA,Not used in the current model
-b4,0.01,5,0.6,decimal,The correction of growth rate (Gr*b[4])
-b5,0.01,5,1.9,decimal,The correction of Vo(j*b[5]) and Vmin(j*b[5])
-b6,0.01,5,0.25,decimal,Vo[j]= b[6]*j+b[7]
-b7,0.01,5,0.42,decimal,b[7] and b[6] determine the function Vo[j]
-b8,0.01,5,2.5,decimal,Vmin[j]=(EXP((b[8]+j)*0.4)-5.0)*b[9]
-b9,0.01,1,0.04,decimal,b[8] and b[9] determine the function Vmin[j]
+b4,0.01,5,0.6,decimal,The correction of growth rate (Gr*b4)
+b5,0.01,5,1.9,decimal,The correction of Vo(j*b5) and Vmin(j*b5)
+b6,0.01,5,0.25,decimal,Vo[j]= b6*j+b7
+b7,0.01,5,0.42,decimal,b7 and b6 determine the function Vo[j]
+b8,0.01,5,2.5,decimal,Vmin[j]=(EXP((b8+j)*0.4)-5.0)*b9
+b9,0.01,1,0.04,decimal,b8 and b9 determine the function Vmin[j]
 b10,1,11,1,decimal,"The growth rate in the S, G2 & M phases "
 b11,8,8,8,decimal,The maximum size of a cell in the G1 phase (SIG1)
 b12,9,9,9,decimal,The maximum size of a cell in the S phase
