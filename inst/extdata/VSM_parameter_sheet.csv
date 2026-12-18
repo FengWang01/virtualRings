@@ -4,7 +4,7 @@ Tf2,10,20,16,decimal,"Growth rate is max in the range T2-T3 (lower optimal tempe
 Tf3,20,28,22,decimal,"Growth rate is max in the range T2-T3 (upper optimal temperature, C)"
 Tf4,28,40,30,decimal,Maximum temperature (C) for growth
 Wf1,0,0.015,0.01,decimal,Minimum soil moisture for growth (v/v)
-Wf2,0.15,0.4,0.015,decimal,"The growth rate is max in range W2-W3 (lower optimal soil moisture, v/v)"
+Wf2,0.015,0.4,0.015,decimal,"The growth rate is max in range W2-W3 (lower optimal soil moisture, v/v)"
 Wf3,0.7,0.85,0.8,decimal,"The growth rate is max in range W2-W3 (upper optimal soil moisture, v/v)"
 Wf4,0.85,1,0.9,decimal,Growth is stopped at this soil moisture (v/v)
 SNo,0,500,300,decimal,Initial snowpack (mm)
@@ -34,16 +34,16 @@ K8,50,50,50,integer,Maximum duration (days) of latewood formation
 K9,5,15,14,integer,The period (days) over which to sum temperature to calculate start of growth
 K10,5,15,10,integer,The period (days) over which to sum temperature to calculate start soil melting
 ndc,1,1,1,integer,"Use previous cambium for following year? 1 = yes (dynamic cambium), 0 = no(static)"
-b1,0.01,0.5,0.04,decimal,The critical growth rate (Vcr or Vs)
+b1,0.04,0.04,0.04,decimal,The critical growth rate (Vcr or Vs)
 b2,NA,NA,NA,NA,Not used in the current model
 b3,NA,NA,NA,NA,Not used in the current model
-b4,0.01,5,0.6,decimal,The correction of growth rate (Gr*b4)
-b5,0.01,5,1.9,decimal,The correction of Vo(j*b5) and Vmin(j*b5)
-b6,0.01,5,0.25,decimal,Vo[j]= b6*j+b7
-b7,0.01,5,0.42,decimal,b7 and b6 determine the function Vo[j]
-b8,0.01,5,2.5,decimal,Vmin[j]=(EXP((b8+j)*0.4)-5.0)*b9
-b9,0.01,1,0.04,decimal,b8 and b9 determine the function Vmin[j]
-b10,1,11,1,decimal,"The growth rate in the S, G2 & M phases "
+b4,0.6,0.6,0.6,decimal,The correction of growth rate (Gr*b4)
+b5,1.9,1.9,1.9,decimal,The correction of Vo(j*b5) and Vmin(j*b5)
+b6,0.25,0.25,0.25,decimal,Vo[j]= b6*j+b7
+b7,0.42,0.42,0.42,decimal,b7 and b6 determine the function Vo[j]
+b8,2.5,2.5,2.5,decimal,Vmin[j]=(EXP((b8+j)*0.4)-5.0)*b9
+b9,0.04,0.04,0.04,decimal,b8 and b9 determine the function Vmin[j]
+b10,1,1,1,decimal,"The growth rate in the S, G2 & M phases "
 b11,8,8,8,decimal,The maximum size of a cell in the G1 phase (SIG1)
 b12,9,9,9,decimal,The maximum size of a cell in the S phase
 b13,9.5,9.5,9.5,decimal,The maximum size of a cell in the G2 phase
