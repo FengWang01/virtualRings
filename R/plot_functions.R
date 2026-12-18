@@ -86,7 +86,7 @@ plot_calibration <- function(x, plot_par = TRUE, par = NULL) {
     
     # Plot r, rmse, and kge
     stat_long <- reshape2::melt(data.frame(x$best_stat[[ind]]), id = 0)
-
+    
     p2 <- ggplot2::ggplot(stat_long, ggplot2::aes(x = value)) +
       ggplot2::geom_histogram(fill = "#4573b4", bins = 30) +
       ggplot2::facet_wrap(~variable, scales = "free", ncol = 3) +
@@ -139,6 +139,7 @@ plot_calibration <- function(x, plot_par = TRUE, par = NULL) {
     n_pages <- ceiling(length(par)/8)
     
     for (i in seq_len(n_pages)) {
+      # plot
       p3 <- ggplot2::ggplot(par_df, ggplot2::aes(x = value)) +
         ggplot2::geom_histogram(fill = "#4573b4", bins = 30) +
         ggplot2::geom_vline(data = par_medians, ggplot2::aes(xintercept = med), 

@@ -2,18 +2,12 @@
 
 [![DOI]]
 
-virtualRings is an R package that implements two process-based wood formation models: the Vaganov-Shashkin model (VSM; Vaganov et al. 2006; Anchukaitis et al. 2020) and the RINGS3 model (Friend et al.2022). VSM is a widely used model to simulate climate-driven radial tree growth while RINGS3 simulates both radial growth and wood density. virtualRings provides a unified framework for model simulation, calibration (parameter optimization) using bootstrap and CMA-ES approaches (Covariance Matrix Adaptation Evolution Strategy; Hansen and Ostermeier 2001), as well as parameter sensitivity analysis.
+virtualRings is an R package that implements two process-based wood formation models: the Vaganov-Shashkin model (VSM; Vaganov et al. 2006; Anchukaitis et al. 2020) and the RINGS3 model (Friend et al.2022). VSM is a widely used model to simulate climate-driven radial tree growth while RINGS3 simulates both radial growth and wood density. virtualRings provides a unified framework for model simulation, calibration (parameter optimization) using Monte Carlo random sampling and CMA-ES approaches (Covariance Matrix Adaptation Evolution Strategy; Hansen and Ostermeier 2001), as well as parameter sensitivity analysis.
 
 ## Installation
 
-To install version 1.2.0
 
-```         
-install_packages("virtualRings")
-
-```
-
-To install the development version
+To install the development version (v1.2.0):
 
 ``` 
 devtools::install_github("FengWang01/virtualRings")
