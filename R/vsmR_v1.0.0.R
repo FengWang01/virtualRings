@@ -586,8 +586,8 @@ vsmR <- function(Temp, Prec, phi, syear, eyear, parameters) {
  output$startDay <- floor(sday)
  output$endDay <- floor(eday)
  output$parameters <- parameters
- #output$difftime <- RT
  output$cellCount <- cellCount
 
+ class(output) <- "vsm_out"
  return(output)
 }

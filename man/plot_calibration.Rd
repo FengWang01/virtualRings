@@ -19,7 +19,7 @@ for a \code{vsm_calibration_result} object.
 plot all parameters if not defined for a \code{rings3_calibration_result} object.}
 }
 \value{
-Visualization of the calibration results.
+No return value, called for side effects (plots of the calibration results).
 }
 \description{
 Plot Calibration Results

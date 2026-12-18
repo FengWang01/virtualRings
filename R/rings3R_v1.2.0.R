@@ -121,7 +121,7 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
   
   ## Parameters
   list2env(parameters, envir = environment())
-
+  
   controlParam <- function(name, default) {
     v <- control[[name]]
     if (is.null(v)) 
@@ -135,7 +135,7 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
   TOL <- controlParam("TOL", 0.001)
   itermax <- controlParam("itermax", 100)
   density_diagnostic <- controlParam("density_diagnostic", FALSE)
-
+  
   #################################
   ## DAYLENGTH CALCULATION
   dlength_hour <- day_length(phi, method = 'rings3')
@@ -229,7 +229,7 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
       M[fi,ic] <- rho_w * Vw  # Assuming density in ug/cell
     }
   }
-
+  
   # Initialize Phenology variables
   #dorm <- TRUE                                   # The cambium is dormant initially
   #cd <- 0                                        # Chill-day sum from DOY 306
@@ -240,7 +240,7 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
   dM_max <- matrix(0, nrow = nfi, ncol = ncells_max)
   SUC <- matrix(0, nrow = nfi, ncol = ncells_max)
   rasymn <- Ln <- Mn <- In <- matrix(NA, nrow = nfi, ncol = ncells_max)
-
+  
   #################################
   ## CALL DIST MODULE
   # Compute distance of each cell center from phloem on DOY=1 (um)
@@ -250,7 +250,7 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
   if (max(D) < pz) {
     stop("Initial cell cannot leave the cambial zone, use another set of parameters.")
   }
-
+  
   if (min(D) > pz) {
     stop("No cell in the cambial zone, use another set of parameters.")
   }
@@ -295,14 +295,14 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
       Gr <- growth_rate[["r_radial"]] # Rate for radial enlargement
       Grw <- growth_rate[["r_wall"]] # Rate for thickening - Note: dMmax = w * Vl * Grw (see Eq9)
     } else {
-    # If only partially couple the VSM simulated radial growth rate, the algorithm still uses 
-    # rings3 simulated rates for cell wall thickening
+      # If only partially couple the VSM simulated radial growth rate, the algorithm still uses 
+      # rings3 simulated rates for cell wall thickening
       Gr <- growth_rate[["r_radial"]] # Rate for radial enlargement
       Grw <- growth_rate[["r_wall_T_r3"]] # Rate for thickening - Note: dMmax = w * Vl * Grw (see Eq9)
     }
     
   }
-
+  
   #################################
   ## LOOP MODEL FOR EACH YEAR
   # Number of years
@@ -319,9 +319,9 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
   if(density_diagnostic){
     den_profiles <- matrix(NA, ncol = length(iyear), nrow = lmax)
   }
-
+  
   for (cyear in 1:length(iyear)) { 
-
+    
     if(lubridate::leap_year(iyear[cyear])) {
       ndays[cyear] <- 366
       dlength <- dlength_hour[,2]
@@ -329,7 +329,7 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
       ndays[cyear] <- 365
       dlength <- dlength_hour[-366,1]
     }
-  
+    
     #print(paste0('Running VSM-Rings3 model for Year: ', iyear[cyear]))
     
     # Temperature in Kelvin, note input is in degree C
@@ -341,26 +341,26 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
       
       # Temperature in Celsius Degrees relative to the freezing temperature
       #tC <- temp[kday]-tfc
-
+      
       #if(dorm){
-        # Calculate chill-day sum
+      # Calculate chill-day sum
       #  if((kday >= 306 || kday < 182) && tC <= tfc){
       #    cd <- cd + 1
       #  }
-        # Calculate degree-day sum
+      # Calculate degree-day sum
       #  if (kday > 32 && kday < 182) {
       #    dd <- dd + max(0, tC - tfc)
       #  }
-        
-        # Required sum of degree-days (°C) from DOY 32 for dormancy release (Eq.18)
+      
+      # Required sum of degree-days (°C) from DOY 32 for dormancy release (Eq.18)
       #  dd_req <- dd_a + 4401.8 * exp(-0.042*cd)
       #  if(dd >= dd_req){
       #    dorm <- FALSE
       #    cd <- 0
       #    dd <- 0
-          # Save first day (fday) of cambial release
+      # Save first day (fday) of cambial release
       #    fday[cyear] <- kday
-          # print(kday)
+      # print(kday)
       #  }
       #}
       
@@ -369,7 +369,7 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
       #}
       # Save dormancy and active status
       #dormancy_matrix[kday,cyear] <- dorm
-
+      
       #################################
       ## CALL ZONE MODULE
       ## Calculate zone width for pz, ez, and tz based on Fig S2
@@ -468,7 +468,7 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
       SUC[,] <- 0
       
       out <- tryCatch({solve_carb_distribution(nfi, ncells, ncells_max, SUC, D, tz, Cbase, 
-                                    dM_max, Km, res, TOL=TOL, ITMAX=itermax)},
+                                               dM_max, Km, res, TOL=TOL, ITMAX=itermax)},
                       error = function(e) { stop(sprintf("ERROR in solve_carb_distribution at year %d, day %d:\n%s", iyear[cyear], kday, e$message)) })
       
       dM <- out$dM
@@ -485,7 +485,7 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
       
       # Recalculate cell positions
       D <- rings3_dist(D, L, nfi, f_phloem, pz, ncells)
-
+      
       ## Proliferate cells
       #rasymn <- Ln <- Mn <- In <- matrix(NA, nrow = nfi, ncol = ncells_max)
       rasymn[,] <- NA_real_
@@ -592,9 +592,9 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
       
       # Recalculate cell positions
       D <- rings3_dist(D, L, nfi, f_phloem, pz, ncells)
-
+      
     }
-
+    
     #################################
     # End of year error catching
     if (max(D) < pz) {
@@ -627,7 +627,7 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
       last_pz_cell <- max(which(D[fi, ] <= pz))
       trw[cyear] <- trw[cyear] + sum(L[fi, (last_pz_cell+1):ncells[fi]])
     }
-
+    
     ## This is the original code...
     # Work up profile as sum across files of 1um length
     #tM_mean <- 0
@@ -660,24 +660,24 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
         wmass[cyear] <- wmass[cyear] + 1e3 * M[fi, ic] # total wood mass in grams
       }
     }
-
+    
     profile <- ifelse(profile_count > 0, profile_sum / profile_count, NA)
     profile <- profile[!is.na(profile)]
-
+    
     # This is mean density profile in 1 um
     # profile <- profile / nfi
     # Remove 0 values
     profile <- profile[profile > 0]
     # Remove profiles in pz zone
     profile <- profile[-c(1:(ceiling(pz)))]
-
+    
     if(density_diagnostic){
       den_profiles[length(profile):1, cyear] <- profile
     }
     
     #tM_mean <- tM_mean / nfi
     #N_mean <- N_mean / nfi
-
+    
     if (all(is.na(profile))) {
       mxd[cyear] <- NA_real_
       mnd[cyear] <- NA_real_
@@ -742,6 +742,6 @@ rings3R <- function(Temp, phi, syear, eyear, parameters, growth_rate = NULL,
   output$endDay <- eday
   output$parameters <- parameters
   
- class(output) <- "rings3_out"
+  class(output) <- "rings3_out"
   return(output)
 }

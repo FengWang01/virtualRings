@@ -13,7 +13,7 @@ plot_sens_test(x, stat = "r")
 Must be one of \code{"r"}, \code{"rmse"}, \code{"kge"} (default \code{"r"}).}
 }
 \value{
-Visualization of the sensitivity test.
+No return value, called for side effects (plots of the sensitivity test).
 }
 \description{
 Plot sensitivity test results

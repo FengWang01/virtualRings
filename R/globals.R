@@ -50,7 +50,7 @@ utils::globalVariables(c(
   # ==============================================================================
   
   # Column names used in dplyr/tidyverse operations
-  "year", "n_days", "doy", "clim", "DOY",
+  "year", "n_days", "doy", "clim", "DOY",  "rate", "lo", "hi",
   "ID", "Var2", "value", "med", "med_label", "Year", "variable", "type",
   "VSM", "RINGS3", "VSM_phase2", "RINGS3_wall",
   "P5", "P50", "P95",
