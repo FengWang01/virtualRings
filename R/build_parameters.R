@@ -6,28 +6,27 @@
 #' @param param A data frame containing parameter settings read from a standard 
 #'  CSV file.
 #' @param method Character. Method to build parameter sets for calibration or sensitivity 
-#'  testing. Must be one of \code{"boot"}, \code{"cmaes"}, or \code{"stest"} 
+#'  testing. Must be one of \code{"cmaes"}, \code{"mc"}, or \code{"stest"}
 #'  (default: \code{"cmaes"}).
 #' \itemize{
-#'   \item{\code{"boot"}: Randomly samples parameter sets within user-defined bounds 
-#'   for use with \code{\link{vsm_calibration}} or \code{\link{rings3_calibration}} 
-#'   using \code{method = "boot"}.}
+#'   \item{\code{"mc"}: Monte Carlo random sampling of parameter sets within
+#'   user-defined bounds, for \code{method = "mc"} in
+#'   \code{\link{vsm_calibration}} or \code{\link{rings3_calibration}}.}
 #'   \item{\code{"cmaes"}: Generates a structured parameter input for use with 
-#'   \code{\link{vsm_calibration}} or \code{\link{rings3_calibration}} 
-#'   using method = \code{"cmaes"}.}
+#'   \code{\link{vsm_calibration}} or \code{\link{rings3_calibration}}.}
 #'   \item{\code{"stest"}: Construct parameter sets for sensitivity testing with
 #'   \code{\link{vsm_sens_test}} or \code{\link{rings3_sens_test}}.}
 #' }
-#' @param s_points Numeric. Number of uniformly spaced sampling points used for
+#' @param s_points Integer (>= 2). Number of uniformly spaced sampling points used for
 #'   sensitivity testing when \code{method = "stest"} (default: \code{10}).
 #'   Values greater than \code{25} are not recommended.
-#' @param nboot Numeric. Number of parameter sets for bootstrapping calibration (default: \code{1000}). 
-#' Use \code{nboot = 1} to return default parameter settings.
+#' @param n_sets Integer (>= 1). Number of parameter sets for Monte Carlo calibration (default: \code{1000}).
+#' Use \code{n_sets = 1} to return default parameter settings.
 #'
 #' @return A structured list of parameter sets:
 #' \describe{
-#'   \item{\code{boot}}{Object of class \code{"boot_par_input"} for bootstrap calibration.}
 #'   \item{\code{cmaes}}{Object of class \code{"cmaes_par_input"} for CMA-ES calibration.}
+#'   \item{\code{mc}}{Object of class \code{"mc_par_input"} for Monte Carlo calibration.}
 #'   \item{\code{stest}}{Object of class \code{"sensitivity_par_input"} for sensitivity analysis.}
 #' }
 #'
@@ -36,8 +35,8 @@
 #' file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
 #' vsm_param <- read.csv(file_path)
 #' 
-#' # For bootstrapping calibration
-#' param_input_boot <- build_parameter(vsm_param, method = "boot", nboot = 200)
+#' # For Monte Carlo calibration
+#' param_input_mc <- build_parameter(vsm_param, method = "mc", n_sets = 200)
 #' 
 #' # For CMA-ES (covariance matrix adaptation evolution strategy) calibration
 #' param_input_cmaes <- build_parameter(vsm_param, method = "cmaes")
@@ -48,7 +47,7 @@
 #' @export
 #' @importFrom magrittr %>%
 
-build_parameter <- function(param, method = c("boot", "cmaes", "stest"), nboot = 1000, s_points = 10) {
+build_parameter <- function(param, method = c("cmaes", "mc", "stest"), n_sets = 1000, s_points = 10) {
 
   ## =========================
   ## INPUT VALIDATION
@@ -130,18 +129,18 @@ build_parameter <- function(param, method = c("boot", "cmaes", "stest"), nboot =
   }
   
   ## =========================
-  ## BOOTSTRAP METHOD
+  ## MONTE CARLO METHOD
   ## =========================
-  if (method == "boot") {
+  if (method == "mc") {
     
-    if (!is.numeric(nboot) || length(nboot) != 1 || nboot < 1) {
-      stop("nboot must be a positive integer.")
+    if (!is.numeric(n_sets) || length(n_sets) != 1 || n_sets < 1 || n_sets != round(n_sets)) {
+      stop("n_sets must be a positive integer.")
     }
     
-    param_list <- vector("list", nboot)
+    param_list <- vector("list", n_sets)
     
     # Case: default only
-    if (nboot == 1) {
+    if (n_sets == 1) {
       param_list[[1]] <- setNames(
         as.list(param_df$default_value),
         param_df$parameter
@@ -149,7 +148,7 @@ build_parameter <- function(param, method = c("boot", "cmaes", "stest"), nboot =
       
     } else {
       
-      for (k in seq_len(nboot)) {
+      for (k in seq_len(n_sets)) {
         
         random_para <- mapply(
           function(lb, ub, default_value, dtype, is_fixed) {
@@ -186,7 +185,7 @@ build_parameter <- function(param, method = c("boot", "cmaes", "stest"), nboot =
       }
     }
     
-    class(param_list) <- "bootstrap_par_input"
+    class(param_list) <- "mc_par_input"
     return(param_list)
   }
   
@@ -195,8 +194,8 @@ build_parameter <- function(param, method = c("boot", "cmaes", "stest"), nboot =
   ## =========================
   if (method == "stest") {
     
-    if (!is.numeric(s_points) || length(s_points) != 1 || s_points < 2) {
-      stop("s_points must be >= 2.")
+    if (!is.numeric(s_points) || length(s_points) != 1 || s_points < 2 || s_points != round(s_points)) {
+      stop("s_points must be an integer >= 2.")
     }
     
     if (is_vsm) {
@@ -216,7 +215,6 @@ build_parameter <- function(param, method = c("boot", "cmaes", "stest"), nboot =
       
       param_list_i <- list()
       for (k in 1:s_points) {
-        stest_par_is[k]
         param_k <- insert_cali_par(stest_par_is[k], stest_par_i, para_full)
         if (is_vsm) {
           param_list_i[[k]] <- reorder_para_vsm(param_k)

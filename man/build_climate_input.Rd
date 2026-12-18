@@ -26,9 +26,9 @@ The 366th row should be \code{NA} for non-leap years.}
 
 \item{phi}{Numeric. Latitude of the site (decimal degrees).}
 
-\item{syear}{Numeric. Start year of simulation.}
+\item{syear}{Integer. Start year of simulation.}
 
-\item{eyear}{Numeric. End year of simulation.}
+\item{eyear}{Integer. End year of simulation.}
 
 \item{filter_Temp}{Logical. Whether additional filtering is applied to Temp (optional).}
 

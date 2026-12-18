@@ -2,7 +2,7 @@
 #' 
 #' @param D Numeric matrix. Distance of each cell center from phloem on DOY=1 (um).
 #' @param L Numeric matrix. Radial length at birth (um).
-#' @param nfi Numeric. Number of radial files to simulate.
+#' @param nfi Integer (>= 1). Number of radial files to simulate.
 #' @param f_phloem Numeric. Probability of initial dividing to phloem mother.
 #' @param pz Numeric. Distance of proliferation (cambial) zone (um).
 #' @param ncells Numeric vector. Maximum number of cells for each radial file.

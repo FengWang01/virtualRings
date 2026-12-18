@@ -37,9 +37,9 @@ Data for day 366 must be provided for leap years.}
 
 \item{phi}{Numeric. Latitude of the site (decimal degrees).}
 
-\item{syear}{Numeric. Start year of simulation.}
+\item{syear}{Integer. Start year of simulation.}
 
-\item{eyear}{Numeric. End year of simulation.}
+\item{eyear}{Integer. End year of simulation.}
 
 \item{tr_obs}{Numeric vector, matrix or data frame. A vector, matrix or a data frame
 containing one or multiple columns of tree-ring parameter chronologies to be evaluated.}
@@ -70,7 +70,7 @@ See \code{\link{vsm2rings3_growth_rate}}.}
 
 \item{vsm_dormancy}{Logical. Whether or not using cambial dormancy status from VSM output (default: \code{"sday"})?}
 
-\item{nfi}{Numeric. The number of radial files for simulation (default: \code{1}).}
+\item{nfi}{Integer (>= 1). The number of radial files for simulation (default: \code{1}).}
 }
 \value{
 A list similar to the output of \code{\link[cmaes]{cma_es}}.

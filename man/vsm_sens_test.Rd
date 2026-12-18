@@ -14,7 +14,7 @@ vsm_sens_test(clim, parameters, tr_obs, tr_ind = "trw", test_model_par = NULL)
 \code{\link{build_parameter}} using \code{method = "stest"}.}
 
 \item{tr_obs}{Numeric vector, matrix, or data frame containing observed
-tree-ring chronologies.}
+tree-ring chronologies. NA values are not allowed.}
 
 \item{tr_ind}{Character. Tree-ring index used for the sensitivity test
 (default: \code{"trw"}). Must match the simulated tree-ring index
@@ -23,7 +23,7 @@ tree-ring chronologies.}
 \item{test_model_par}{Character vector or \code{NULL}. Parameters included
 in the sensitivity test. If \code{NULL} (default), all non-fixed
 parameters in \code{parameters} are tested. Otherwise, a subset of
-parameters can be specified.}
+parameters can be specified, e.g., \code{c("Tf1", "Tf2", "Tf3", "Tf4")}.}
 }
 \value{
 A list containing Pearson's r, root mean square error (RMSE), and

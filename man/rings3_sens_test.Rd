@@ -27,7 +27,7 @@ rings3_sens_test(
 \code{\link{build_parameter}} using \code{method = "stest"}.}
 
 \item{tr_obs}{Numeric vector, matrix, or data frame containing one or more
-observed tree-ring chronologies.}
+observed tree-ring chronologies. NA values are not allowed.}
 
 \item{tr_ind}{Character scalar or vector. Tree-ring indices used for
 sensitivity test (default: \code{"mxd"}). Must match the simulated tree-ring
@@ -40,7 +40,7 @@ normalized observed and simulated data (default: \code{TRUE}).}
 \item{test_model_par}{Character vector or \code{NULL}. Parameters included
 in the sensitivity test. If \code{NULL} (default), all non-fixed
 parameters in \code{parameters} are tested. Otherwise, a subset of
-parameters can be specified.}
+parameters can be specified, e.g., \code{c("Ea", "Eaw")}.}
 
 \item{gr_coupling}{Logical. Whether to couple RINGS3 growth rates with
 VSM output.}

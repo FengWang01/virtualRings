@@ -1,4 +1,4 @@
-#' Run RINGS3 Wood Formation Model with Bootstrap Parameters
+#' Run the RINGS3 Wood Formation Model with Multiple Parameter Sets
 #'
 #' Runs RINGS3 using multiple parameter sets.
 #'
@@ -6,11 +6,10 @@
 #'  Data for day 366 must be provided for leap years. The 366th row should be 
 #'  \code{NA} for non-leap years.
 #' @param phi Numeric. Latitude of the site (decimal degrees).
-#' @param syear Numeric. Start year of simulation.
-#' @param eyear Numeric. End year of simulation.
-#' @param parameters A list containing multiple sets of model parameters returned
-#'  from \code{\link{build_parameter}} using \code{method = "boot"} and 
-#'  \code{nboot} greater than 1.
+#' @param syear Integer. Start year of simulation.
+#' @param eyear Integer. End year of simulation.
+#' @param parameters A list of model parameter sets, e.g., returned from
+#'  \code{\link{build_parameter}} using \code{method = "mc"}.
 #' @param gr_coupling Logical. Whether to couple RINGS3 growth rates with
 #'  VSM output.
 #' @param full_rate Logical. Whether to fully couple VSM growth rates. If
@@ -41,28 +40,28 @@
 #' file_path <- system.file("extdata", "RINGS3_parameter_sheet.csv", package = "virtualRings")
 #' rings3_param <- read.csv(file_path)
 #' 
-#' # Build parameters for bootstrapping
-#' param_input_boot <- build_parameter(rings3_param, method = "boot", nboot = 200)
+#' # Build parameters by Monte Carlo sampling
+#' param_input_mc <- build_parameter(rings3_param, method = "mc", n_sets = 200)
 #' 
 #' # Load the Tornetrask daily climate data
 #' data(tornclim)
 #' 
 #' # Run original RINGS3
-#' rings3_multiple_out <- run_rings3_boot(Temp = tornclim$Temp, 
-#'                                        phi = tornclim$phi, 
-#'                                        syear = 1950, 
-#'                                        eyear = 2004, 
-#'                                        parameters = param_input_boot,
-#'                                        return_all = FALSE)
+#' rings3_multiple_out <- run_rings3_batch(Temp = tornclim$Temp, 
+#'                                         phi = tornclim$phi, 
+#'                                         syear = 1950, 
+#'                                         eyear = 2004, 
+#'                                         parameters = param_input_mc,
+#'                                         return_all = FALSE)
 #'
 #' # Coupled run with VSM growth rate (not dormancy)
 #' data(tornvsm)
 #' 
-#' rings3_coupled_out <- run_rings3_boot(Temp = tornclim$Temp, 
+#' rings3_coupled_out <- run_rings3_batch(Temp = tornclim$Temp, 
 #'                                        phi = tornclim$phi, 
 #'                                        syear = 1950, 
 #'                                        eyear = 2004, 
-#'                                        parameters = param_input_boot,
+#'                                        parameters = param_input_mc,
 #'                                        gr_coupling = TRUE,
 #'                                        vsm_out = tornvsm,
 #'                                        coupling_method = "nonlinear",
@@ -72,13 +71,13 @@
 #' }
 #' @export
 
-run_rings3_boot <- function(Temp, phi, syear, eyear, parameters, 
-                            gr_coupling = FALSE, vsm_out = NULL, coupling_method = NULL, 
-                            full_rate = TRUE, vsm_dormancy = FALSE, vsm_dormancy_use = "sday", 
-                            return_all = FALSE, 
-                            control = list(nfi = 1, lmax = 1e+05, TOL = 0.001, itermax = 100, 
-                                           density_diagnostic = FALSE)) {
-
+run_rings3_batch <- function(Temp, phi, syear, eyear, parameters, 
+                             gr_coupling = FALSE, vsm_out = NULL, coupling_method = NULL, 
+                             full_rate = TRUE, vsm_dormancy = FALSE, vsm_dormancy_use = "sday", 
+                             return_all = FALSE, 
+                             control = list(nfi = 1, lmax = 1e+05, TOL = 0.001, itermax = 100, 
+                                            density_diagnostic = FALSE)) {
+  
   # Error checks
   if (!requireNamespace("future", quietly = TRUE)) { 
     stop("Package 'future' is required but not installed.")}
@@ -118,7 +117,7 @@ run_rings3_boot <- function(Temp, phi, syear, eyear, parameters,
     }
   }
   
-  nboot <- length(parameters)
+  n_sets <- length(parameters)
   
   # Dormancy matrix
   if (vsm_dormancy) {
@@ -126,11 +125,14 @@ run_rings3_boot <- function(Temp, phi, syear, eyear, parameters,
   } else {
     dormancy_matrix <- NULL
   }
-
-  future::plan(future::multisession, workers = parallel::detectCores()-1)
-
+  
+  if (inherits(future::plan(), "sequential")) {
+    oplan <- future::plan(future::multisession, workers = future::availableCores(omit = 1))
+    on.exit(future::plan(oplan), add = TRUE)
+  }
+  
   res <- future.apply::future_lapply(parameters, FUN = function(par) {
- 
+    
     if (gr_coupling) {
       growth_rate <- vsm2rings3_growth_rate(Temp = Temp, vsm_out = vsm_out, 
                                             rings3_gr_param = par, 
@@ -142,19 +144,19 @@ run_rings3_boot <- function(Temp, phi, syear, eyear, parameters,
     
     # Remove some large matrices in the output which are less useful...
     rings3_out <- tryCatch(rings3R(Temp = Temp,
-                                phi = phi,
-                                syear = syear,
-                                eyear = eyear,
-                                parameters = par,
-                                growth_rate = growth_rate,
-                                full_rate = full_rate,
-                                dormancy_matrix = dormancy_matrix,
-                                control = control),
-                        error = function(e) rep(NA, 1))  # fallback if model crashes
+                                   phi = phi,
+                                   syear = syear,
+                                   eyear = eyear,
+                                   parameters = par,
+                                   growth_rate = growth_rate,
+                                   full_rate = full_rate,
+                                   dormancy_matrix = dormancy_matrix,
+                                   control = control),
+                           error = function(e) rep(NA, 1))  # fallback if model crashes
     class(rings3_out) <- "rings3_out"
     return(rings3_out)
   }, future.seed = TRUE)
-
-  names(res) <- paste0("rings3_out_iter_", 1:nboot)
+  
+  names(res) <- paste0("rings3_out_iter_", 1:n_sets)
   return(res)  
 }

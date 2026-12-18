@@ -11,7 +11,7 @@ rings3_dist(D, L, nfi, f_phloem, pz, ncells)
 
 \item{L}{Numeric matrix. Radial length at birth (um).}
 
-\item{nfi}{Numeric. Number of radial files to simulate.}
+\item{nfi}{Integer (>= 1). Number of radial files to simulate.}
 
 \item{f_phloem}{Numeric. Probability of initial dividing to phloem mother.}
 

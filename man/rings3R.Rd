@@ -24,12 +24,12 @@ Data for day 366 must be provided for leap years. The 366th row should be
 
 \item{phi}{Numeric. Latitude of the site (decimal degrees).}
 
-\item{syear}{Numeric. Start year of simulation.}
+\item{syear}{Integer. Start year of simulation.}
 
-\item{eyear}{Numeric. End year of simulation.}
+\item{eyear}{Integer. End year of simulation.}
 
 \item{parameters}{A list containing a single set of model parameters returned
-from \code{\link{build_parameter}} using \code{method = "boot"}.}
+from \code{\link{build_parameter}} using \code{method = "mc"}.}
 
 \item{growth_rate}{A list containing radial growth rates and cell wall
 thickening rates. The list can be returned from
@@ -82,7 +82,7 @@ file_path <- system.file("extdata", "RINGS3_parameter_sheet.csv", package = "vir
 rings3_param <- read.csv(file_path)
 
 # Build default parameter input for a single run
-param_input_single <- build_parameter(rings3_param, method = "boot", nboot = 1)
+param_input_single <- build_parameter(rings3_param, method = "mc", n_sets = 1)
 
 # Load the Tornetrask daily climate data
 data(tornclim)

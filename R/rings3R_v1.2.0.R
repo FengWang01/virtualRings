@@ -8,10 +8,10 @@
 #'  Data for day 366 must be provided for leap years. The 366th row should be 
 #'  \code{NA} for non-leap years.
 #' @param phi Numeric. Latitude of the site (decimal degrees).
-#' @param syear Numeric. Start year of simulation.
-#' @param eyear Numeric. End year of simulation.
+#' @param syear Integer. Start year of simulation.
+#' @param eyear Integer. End year of simulation.
 #' @param parameters A list containing a single set of model parameters returned
-#'  from \code{\link{build_parameter}} using \code{method = "boot"}.
+#'  from \code{\link{build_parameter}} using \code{method = "mc"}.
 #' @param growth_rate A list containing radial growth rates and cell wall 
 #'  thickening rates. The list can be returned from
 #'  \code{growth_rate_rings3}, following the temperature-dependent
@@ -57,7 +57,7 @@
 #' rings3_param <- read.csv(file_path)
 #' 
 #' # Build default parameter input for a single run
-#' param_input_single <- build_parameter(rings3_param, method = "boot", nboot = 1)
+#' param_input_single <- build_parameter(rings3_param, method = "mc", n_sets = 1)
 #' 
 #' # Load the Tornetrask daily climate data
 #' data(tornclim)

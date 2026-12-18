@@ -2,12 +2,12 @@
 % Please edit documentation in R/plot_functions.R
 \name{plot_sens_test}
 \alias{plot_sens_test}
-\title{Plot results from sensitivity tests}
+\title{Plot sensitivity test results}
 \usage{
 plot_sens_test(x, stat = "r")
 }
 \arguments{
-\item{x}{An object returned by either \code{\link[=vsm_sens_test]{vsm_sens_test()}} or \code{\link[=rings3_sens_test]{rings3_sens_test()}}..}
+\item{x}{An object returned by either \code{\link[=vsm_sens_test]{vsm_sens_test()}} or \code{\link[=rings3_sens_test]{rings3_sens_test()}}.}
 
 \item{stat}{Character. Statistic metrics used to assess the performance of simulated tree rings.
 Must be one of \code{"r"}, \code{"rmse"}, \code{"kge"} (default \code{"r"}).}
@@ -16,7 +16,7 @@ Must be one of \code{"r"}, \code{"rmse"}, \code{"kge"} (default \code{"r"}).}
 Visualization of the sensitivity test.
 }
 \description{
-Plot results from sensitivity tests
+Plot sensitivity test results
 }
 \examples{
 \dontrun{

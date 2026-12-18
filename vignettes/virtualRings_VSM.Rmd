@@ -3,13 +3,13 @@ title: "The virtualRings R package: VSM examples"
 author: "Feng Wang, Jeff Atkins, Kevin Anchukaitis, Matthew Dannenberg"
 date: "`r Sys.Date()`"
 abstract: "This vignette provides an overview of the virtualRings R package functions and workflow. We provide working examples to demonstrate the basic functionality of the package using example data."
-bibliography: references.bib
+bibliography: ../inst/REFERENCES.bib
 output: 
   rmarkdown::html_vignette:
     toc: true
     toc_depth: 3
 vignette: >
-  %\VignetteIndexEntry{Vignette for the virtualRings R package}
+  %\VignetteIndexEntry{The virtualRings R package: VSM examples}
   %\VignetteEngine{knitr::rmarkdown}
   \usepackage[utf8]{inputenc}
 ---
@@ -21,20 +21,22 @@ knitr::opts_chunk$set(echo = TRUE,
                       cache = F,
                       collapse = TRUE,
                       comment = "#>")
+
+set.seed(123)
 ```
 
 ## Overview
-
+  
 `virtualRings` provides implementation of two process-based wood formation models, the Vaganov-Shashkin Model (VSM; @vaganov2006) and the RINGS3 model (@friend2022). VSM simulates radial tree growth (i.e., normalized ring width) while RINGS3 simulates radial growth and wood density.
-
+  
 This vignette demonstrates the basic workflow of the VSM implementation in `virtualRings`, including: - perform simple or batch simulations of VSM; - demonstrate the model calibration; and - present sensitivity analyses.
-
+  
 In this example, we use a bristlecone pine ring-width chronology (spanning 1956 to 1977) from the White Mountains, California (@salzer2009) to demonstrate VSM implementation. The altitude of the White Mountain site is 37.45 ºN. Daily temperature and precipitation data used here are derived directly from (@anchukaitis2020).
-
+  
 ## Simple VSM implementation
-
+  
 First, load the example White Mountain daily climate data and ring-width chronology.
-
+  
 ```{r load data}
 library(virtualRings)
 
@@ -57,8 +59,8 @@ The output of the `vsmR()` function is a list object containing two types of sim
 file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
 vsm_param <- read.csv(file_path)
 
-## For the single model run, use nboot = 1 and default parameters will be used.
-param_input_single <- build_parameter(vsm_param, method = "boot", nboot = 1)
+## For the single model run, use n_sets = 1 and default parameters will be used.
+param_input_single <- build_parameter(vsm_param, method = "mc", n_sets = 1)
 
 ## Run VSM using a single set of parameters.
 vsm_single_out <- vsmR(Temp = wmclim$Temp, 
@@ -81,20 +83,20 @@ head(vsm_single_out)
 
 ### Simulations with multiple parameter sets (multiple runs)
 
-VSM simulations can be performed using multiple parameter sets for the same site. This can be implemented with the `run_vsm_boot()` function.
+VSM simulations can be performed using multiple parameter sets for the same site. This can be implemented with the `run_vsm_batch()` function.
 
 ```{r VSM multiple}
-## For the multiple model run, nboot must be greater than 1 and parameter sets will be randomly generated from the parameter bounds. We use nboot = 200 for a quicker demonstration.
-param_input_multiple <- build_parameter(vsm_param, method = "boot", nboot = 200)
+## For the multiple model run, n_sets must be greater than 1 and parameter sets will be randomly generated from the parameter bounds. We use n_sets = 200 for a quicker demonstration.
+param_input_multiple <- build_parameter(vsm_param, method = "mc", n_sets = 200)
 
 ## Run VSM using multiple set of parameters. Only key model outputs will be returned if return_all is set FALSE.
-vsm_multiple_out <- run_vsm_boot(Temp = wmclim$Temp, 
-                                 Prec = wmclim$Prec, 
-                                 phi = wmclim$phi, 
-                                 syear = 1956, 
-                                 eyear = 1977, 
-                                 parameters = param_input_multiple, 
-                                 return_all = TRUE)
+vsm_multiple_out <- run_vsm_batch(Temp = wmclim$Temp, 
+                                  Prec = wmclim$Prec, 
+                                  phi = wmclim$phi, 
+                                  syear = 1956, 
+                                  eyear = 1977, 
+                                  parameters = param_input_multiple, 
+                                  return_all = TRUE)
 
 ```
 
@@ -102,43 +104,43 @@ vsm_multiple_out <- run_vsm_boot(Temp = wmclim$Temp,
 
 In many cases, the VSM parameters for simulating tree-ring formation are not directly available and therefore need to be calibrated by comparing observed and simulated ring-width series to obtain optimal model performance.
 
-In this example, we demonstrate the calibration of VSM using the `vsm_calibration()` function with two different methods: bootstrapping and the Covariance Matrix Adaptation Evolution Strategy (CMA-ES; @hansen2001). Unlike `vsmR()` and `run_vsm_boot()`, the climate input used for `vsm_calibration()` must be an object generated by the `build_climate_input()` function.
+In this example, we demonstrate the calibration of VSM using the `vsm_calibration()` function with two different methods: Monte Carlo (MC) and the Covariance Matrix Adaptation Evolution Strategy (CMA-ES; @hansen2001). Unlike `vsmR()` and `run_vsm_batch()`, the climate input used for `vsm_calibration()` must be an object generated by the `build_climate_input()` function.
 
-### Calibration using the bootstrapping method
+### Calibration using the Monte Carlo (MC) method
 
-The bootstrapping-based VSM calibration is evaluated according to the Root-Mean-Square-Error metric between simulated ("trw" in this example) and observed ring width. Other metrics including Pearson's correlation coefficient and Kling–Gupta Efficiency (kge) can also be used. Note that the kge metric is identical to Pearson's correlation when calibrating VSM because the VSM output are dimensionless.
+The MC-based VSM calibration is evaluated according to the Root-Mean-Square-Error metric between simulated ("trw" in this example) and observed ring width. Other metrics including Pearson's correlation coefficient and Kling–Gupta Efficiency (kge) can also be used. Note that the kge metric is identical to Pearson's correlation when calibrating VSM because the VSM output are dimensionless.
 
-```{r VSM bootstrapping calibration}
+```{r VSM Monte Carlo calibration}
 
 ## Build climate input object
 # Temperature data can be smoothed to mimic the filtering effect close to cambium using the filter_temp argument. Here, we do not filter the temperature data in the climate input.
 wm_clim_input <- build_climate_input(Temp = wmclim$Temp, 
-                                  Prec = wmclim$Prec, 
-                                  phi = wmclim$phi,
-                                  syear = 1956, 
-                                  eyear = 1977, 
-                                  filter_Temp = FALSE, 
-                                  filter_type = NULL)
+                                     Prec = wmclim$Prec, 
+                                     phi = wmclim$phi,
+                                     syear = 1956, 
+                                     eyear = 1977, 
+                                     filter_Temp = FALSE, 
+                                     filter_type = NULL)
 
 ## Build parameter input object
-vsm_param_boot <- build_parameter(vsm_param, method = "boot", nboot = 200)
+vsm_param_mc <- build_parameter(vsm_param, method = "mc", n_sets = 200)
 
 ## Calibrate VSM and return 10 best calibration results
 wmcrn_input <- wmcrn[wmcrn$Year %in% c(1956: 1977), "trw", drop = FALSE]
 
-vsm_calibration_boot <- vsm_calibration(clim = wm_clim_input, 
-                                        parameters = vsm_param_boot, 
-                                        nbest = 10, 
-                                        method = "boot", 
-                                        tr_obs = wmcrn_input, 
-                                        tr_ind = "trw", 
-                                        stat = "rmse")
+vsm_calibration_mc <- vsm_calibration(clim = wm_clim_input, 
+                                      parameters = vsm_param_mc, 
+                                      nbest = 10, 
+                                      method = "mc", 
+                                      tr_obs = wmcrn_input, 
+                                      tr_ind = "trw", 
+                                      stat = "rmse")
 
 ## Visualize calibration results
-plot_calibration(vsm_calibration_boot, plot_par = TRUE)
+plot_calibration(vsm_calibration_mc, plot_par = TRUE)
 
 ## Get optimal parameters and their bounds from the nbest calibration results
-opt_parameters <- get_opt_parameter(vsm_calibration_boot)
+opt_parameters <- get_opt_parameter(vsm_calibration_mc)
 head(opt_parameters)
 
 ```
@@ -170,7 +172,7 @@ vsm_calibration_cmaes <- vsm_calibration(clim = wm_clim_input,
 
 
 ## Visualize calibration results
-## One may have noticed that the calibration statistics are much improved compared with bootstrapping method
+## One may have noticed that the calibration statistics are much improved compared with the Monte Carlo method
 
 plot_calibration(vsm_calibration_cmaes, plot_par = TRUE)
 

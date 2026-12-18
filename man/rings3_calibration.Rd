@@ -10,7 +10,7 @@ rings3_calibration(
   method = "cmaes",
   tr_obs,
   tr_ind = "mxd",
-  stat = "kge",
+  stat = "rmse",
   normalize = TRUE,
   gr_coupling = FALSE,
   full_rate = FALSE,
@@ -20,7 +20,7 @@ rings3_calibration(
   vsm_dormancy_use = "sday",
   nfi = 1,
   nbest = 100,
-  cmaes_controls = list(sigma = 2, mu = NULL, lambda = NULL, maxit = 100, scale_factor =
+  cmaes_controls = list(sigma = 2, mu = NULL, lambda = NULL, maxit = 500, scale_factor =
     10, stoptol = NULL)
 )
 }
@@ -29,14 +29,17 @@ rings3_calibration(
 \code{\link{build_climate_input}}.}
 
 \item{parameters}{A parameter list returned from
-\code{\link{build_parameter}} using either \code{method = "boot"} or
+\code{\link{build_parameter}} using either \code{method = "mc"} or
 \code{method = "cmaes"}.}
 
 \item{method}{Character. Calibration method:
-\code{"cmaes"} or \code{"boot"}.}
+\code{"cmaes"} or \code{"mc"}.}
 
 \item{tr_obs}{Numeric vector, matrix, or data frame containing one or more
-observed tree-ring chronologies.}
+observed tree-ring chronologies. With more than one column, column names
+must match \code{tr_ind}. NA values are allowed (e.g., years withheld for
+validation); metrics are computed only over years where both simulated and
+observed values are available.}
 
 \item{tr_ind}{Character scalar or vector. Tree-ring indices used for
 calibration (default: \code{"mxd"}). Must match the simulated tree-ring
@@ -75,10 +78,10 @@ VSM output (default: \code{FALSE}).}
 \item{vsm_dormancy_use}{Character. Start-day definition for VSM-simulated
 cambial dormancy. Must be either \code{"sday"} (default) or \code{"fday"}.}
 
-\item{nfi}{Numeric. The number of radial files to be simulated
+\item{nfi}{Integer (>= 1). The number of radial files to be simulated
 (default: \code{1}).}
 
-\item{nbest}{Numeric. Number of best simulations to return (default: \code{100}).}
+\item{nbest}{Integer (>= 1). Number of best simulations to return (default: \code{100}).}
 
 \item{cmaes_controls}{A list of CMA-ES control parameters:
 \itemize{
@@ -94,19 +97,23 @@ cambial dormancy. Must be either \code{"sday"} (default) or \code{"fday"}.}
 A list containing calibrated RINGS3 outputs:
 \itemize{
 \item \code{best_paras}: Best parameter sets.
-\item \code{best_stat}: Performance statistics.
+\item \code{best_stat}: Performance statistics (r, rmse, kge) for each
+tree-ring index in \code{tr_ind}, computed over years with non-NA observations.
 \item \code{best_inx}: Simulated tree-ring indices.
 \item \code{best_sim}: Simulation outputs.
 See details in \code{\link{rings3R}}.
 \item \code{tr_obs}: Observed tree-ring chronology.
-\item \code{start_year}: Start year.
-\item \code{end_year}: End year.
+\item \code{startYear}: Start year.
+\item \code{endYear}: End year.
 \item \code{cali_method}: Calibration method used.
 \item \code{runtime}: Execution time.
+\item \code{tr_ind}: Tree-ring indices used for calibration.
+\item \code{cali_stat}: Evaluation metric used for calibration.
+\item \code{message}, \code{convergence}: CMA-ES messages and convergence status (CMA-ES only).
 }
 }
 \description{
-Calibrates the RINGS3 model using CMA-ES or bootstrap methods.
+Calibrates the RINGS3 model using CMA-ES or Monte Carlo random sampling.
 CMA-ES is described by Hansen and Ostermeier (2001) and adapted from
 the implementation by Van der Meersch et al. (2023).
 }
@@ -129,23 +136,23 @@ data(torncrn)
 torncrn_mxd_input <- torncrn[torncrn$Year \%in\% 1950:2004, "mxd", drop = FALSE]
 
 \donttest{
-## Bootstrap calibration using rmse
-param_input_boot <- build_parameter(rings3_param, method = "boot", nboot = 200)
+## Monte Carlo calibration using rmse
+param_input_mc <- build_parameter(rings3_param, method = "mc", n_sets = 200)
 
 # Run calibration
-rings3_ori_cali_mxd_boot <- rings3_calibration(clim = torn_clim_input, 
-                                               parameters = param_input_boot,
-                                               method = "boot", 
-                                               tr_obs = torncrn_mxd_input,
-                                               tr_ind = "mxd", 
-                                               normalize = TRUE, 
-                                               gr_coupling = FALSE, 
-                                               vsm_dormancy = FALSE, 
-                                               nfi = 1, 
-                                               nbest = 10)
+rings3_ori_cali_mxd_mc <- rings3_calibration(clim = torn_clim_input, 
+                                             parameters = param_input_mc,
+                                             method = "mc", 
+                                             tr_obs = torncrn_mxd_input,
+                                             tr_ind = "mxd", 
+                                             normalize = TRUE, 
+                                             gr_coupling = FALSE, 
+                                             vsm_dormancy = FALSE, 
+                                             nfi = 1, 
+                                             nbest = 10)
 
 # Plot calibration results
-plot_calibration(rings3_ori_cali_mxd_boot)
+plot_calibration(rings3_ori_cali_mxd_mc)
 }
 
 \dontrun{

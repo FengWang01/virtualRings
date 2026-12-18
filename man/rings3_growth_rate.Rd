@@ -11,7 +11,7 @@ rings3_growth_rate(Temp, gr_parameters)
 Data for day 366 must be provided for leap years. The 366th row should be \code{NA} for non-leap years.}
 
 \item{gr_parameters}{A list containing parameters for calculating growth rate.
-Parameter list returned from \code{build_parameters(method = "boot")} can work.}
+Parameter list returned from \code{build_parameter(method = "mc")} can work.}
 }
 \description{
 Calculate relative rate of radial cell growth (r) and a component of maximum rate of cell-wall growth.

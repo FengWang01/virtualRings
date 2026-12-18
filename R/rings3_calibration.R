@@ -1,18 +1,21 @@
 #' Calibrate RINGS3 Wood Formation Model
 #' 
-#' Calibrates the RINGS3 model using CMA-ES or bootstrap methods.
+#' Calibrates the RINGS3 model using CMA-ES or Monte Carlo random sampling.
 #' CMA-ES is described by Hansen and Ostermeier (2001) and adapted from
 #' the implementation by Van der Meersch et al. (2023).
 #' 
 #' @param clim A list of climate inputs returned from 
 #'  \code{\link{build_climate_input}}.
 #' @param parameters A parameter list returned from
-#'  \code{\link{build_parameter}} using either \code{method = "boot"} or 
+#'  \code{\link{build_parameter}} using either \code{method = "mc"} or 
 #'  \code{method = "cmaes"}.
 #' @param method Character. Calibration method:
-#'  \code{"cmaes"} or \code{"boot"}.
+#'  \code{"cmaes"} or \code{"mc"}.
 #' @param tr_obs Numeric vector, matrix, or data frame containing one or more
-#'   observed tree-ring chronologies.
+#'   observed tree-ring chronologies. With more than one column, column names
+#'   must match \code{tr_ind}. NA values are allowed (e.g., years withheld for
+#'   validation); metrics are computed only over years where both simulated and
+#'   observed values are available.
 #' @param tr_ind Character scalar or vector. Tree-ring indices used for
 #'  calibration (default: \code{"mxd"}). Must match the simulated tree-ring
 #'  indices: \code{"trw"}, \code{"mxd"}, \code{"mnd"}, \code{"meanden"},
@@ -41,9 +44,9 @@
 #'  VSM output (default: \code{FALSE}).
 #' @param vsm_dormancy_use Character. Start-day definition for VSM-simulated 
 #'  cambial dormancy. Must be either \code{"sday"} (default) or \code{"fday"}.
-#' @param nfi Numeric. The number of radial files to be simulated 
+#' @param nfi Integer (>= 1). The number of radial files to be simulated 
 #'  (default: \code{1}).
-#' @param nbest Numeric. Number of best simulations to return (default: \code{100}).
+#' @param nbest Integer (>= 1). Number of best simulations to return (default: \code{100}).
 #' @param cmaes_controls A list of CMA-ES control parameters:
 #' \itemize{
 #'   \item \code{sigma} (default 2)
@@ -57,15 +60,19 @@
 #' @return A list containing calibrated RINGS3 outputs:
 #' \itemize{
 #'   \item \code{best_paras}: Best parameter sets.
-#'   \item \code{best_stat}: Performance statistics.
+#'   \item \code{best_stat}: Performance statistics (r, rmse, kge) for each
+#'   tree-ring index in \code{tr_ind}, computed over years with non-NA observations.
 #'   \item \code{best_inx}: Simulated tree-ring indices.
 #'   \item \code{best_sim}: Simulation outputs. 
 #'   See details in \code{\link{rings3R}}.
 #'   \item \code{tr_obs}: Observed tree-ring chronology.
-#'   \item \code{start_year}: Start year.
-#'   \item \code{end_year}: End year.
+#'   \item \code{startYear}: Start year.
+#'   \item \code{endYear}: End year.
 #'   \item \code{cali_method}: Calibration method used.
 #'   \item \code{runtime}: Execution time.
+#'   \item \code{tr_ind}: Tree-ring indices used for calibration.
+#'   \item \code{cali_stat}: Evaluation metric used for calibration.
+#'   \item \code{message}, \code{convergence}: CMA-ES messages and convergence status (CMA-ES only).
 #' }
 #' 
 #' @references
@@ -96,23 +103,23 @@
 #' torncrn_mxd_input <- torncrn[torncrn$Year %in% 1950:2004, "mxd", drop = FALSE]
 #' 
 #' \donttest{
-#' ## Bootstrap calibration using rmse
-#' param_input_boot <- build_parameter(rings3_param, method = "boot", nboot = 200)
+#' ## Monte Carlo calibration using rmse
+#' param_input_mc <- build_parameter(rings3_param, method = "mc", n_sets = 200)
 #' 
 #' # Run calibration
-#' rings3_ori_cali_mxd_boot <- rings3_calibration(clim = torn_clim_input, 
-#'                                                parameters = param_input_boot,
-#'                                                method = "boot", 
-#'                                                tr_obs = torncrn_mxd_input,
-#'                                                tr_ind = "mxd", 
-#'                                                normalize = TRUE, 
-#'                                                gr_coupling = FALSE, 
-#'                                                vsm_dormancy = FALSE, 
-#'                                                nfi = 1, 
-#'                                                nbest = 10)
+#' rings3_ori_cali_mxd_mc <- rings3_calibration(clim = torn_clim_input, 
+#'                                              parameters = param_input_mc,
+#'                                              method = "mc", 
+#'                                              tr_obs = torncrn_mxd_input,
+#'                                              tr_ind = "mxd", 
+#'                                              normalize = TRUE, 
+#'                                              gr_coupling = FALSE, 
+#'                                              vsm_dormancy = FALSE, 
+#'                                              nfi = 1, 
+#'                                              nbest = 10)
 #' 
 #' # Plot calibration results
-#' plot_calibration(rings3_ori_cali_mxd_boot)
+#' plot_calibration(rings3_ori_cali_mxd_mc)
 #' }
 #' 
 #' \dontrun{
@@ -164,46 +171,42 @@
 #' 
 #' @export
 rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_ind = "mxd", 
-                               stat = "kge", normalize = TRUE, 
+                               stat = "rmse", normalize = TRUE, 
                                gr_coupling = FALSE, full_rate = FALSE, 
                                vsm_out = NULL, coupling_method = NULL, 
                                vsm_dormancy = FALSE, vsm_dormancy_use = "sday", nfi = 1, nbest = 100, 
-                               cmaes_controls = list(sigma=2, mu=NULL, lambda=NULL, maxit=100, 
+                               cmaes_controls = list(sigma=2, mu=NULL, lambda=NULL, maxit=500, 
                                                      scale_factor=10, stoptol = NULL)) {
   
   # Error checks
   if (!inherits(clim, "clim_input")) {
     stop("Input 'clim' must be a 'clim_input' object.")
   }
-  if (!inherits(parameters, c("bootstrap_par_input", "cmaes_par_input"))) {
-    stop("Input 'parameters' must be a 'bootstrap_par_input' or 'cmaes_par_input' object.")
+  if (!inherits(parameters, c("mc_par_input", "cmaes_par_input"))) {
+    stop("Input 'parameters' must be a 'mc_par_input' or 'cmaes_par_input' object.")
   }
-  if (!method %in% c("cmaes", "boot")) {
-    stop("Method must be 'cmaes' or 'boot'.")
+  if (!method %in% c("cmaes", "mc")) {
+    stop("Method must be 'cmaes' or 'mc'.")
   }
-  if (!any(stat %in% c("r", "rmse", "kge"))) {
-    stop("'stat' must be a one of 'r', 'rmse', 'kge'.")
-  }
-  if (stat == "all") {
-    stop("'stat' cannot equal 'all' for calibration.")
-  }
+  
+  stat <- match.arg(stat, c("kge", "r", "rmse"))
   
   Temp <- clim$Temp
   phi <- clim$phi
   syear <- clim$syear
   eyear <- clim$eyear
   
-  # NA values in tr_obs?
-  if (length(which(is.na(tr_obs))) > 0 || length(which(is.null(tr_obs))) > 0 ) {
-    stop("Input 'tr_obs' must NOT contain NA or NULL.")
+  # NULL tr_obs?
+  if (is.null(tr_obs)) {
+    stop("Input 'tr_obs' must not be NULL.")
   }
   
   if (length(tr_ind) > 1) {
     message("The metric values for ", paste(tr_ind, collapse = " and "), " are averaged.")
   }
   
-  # Format a single numeric vector or a single column data frame / matrix
-  if (is.vector(tr_obs) || is.matrix(tr_obs)) { # A vector or a matrix will be converted to a data frame
+  # Format tr_obs as a data frame with columns named by tr_ind
+  if (is.vector(tr_obs) || (is.matrix(tr_obs) && ncol(tr_obs) == 1)) { # A vector or a single-column matrix
     if (length(tr_obs) != (eyear - syear + 1)) {
       stop("Length of tree-ring series in 'tr_obs' must equal the simulation period.")
     } 
@@ -218,13 +221,14 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
       message("Only one tree-ring chronology is used to calibrate ",
               paste(tr_ind, collapse = " and "), ".")
     }
-  }else if (is.data.frame(tr_obs)) {
+  } else if (is.data.frame(tr_obs) || (is.matrix(tr_obs) && ncol(tr_obs) > 1)) { # A data frame or a multi-column matrix
+    tr_obs <- as.data.frame(tr_obs)
     if (nrow(tr_obs) != (eyear - syear + 1)) {
-      stop("Length of tree-ring series in 'tr_obs' must equal the  simulation period.")
+      stop("Length of tree-ring series in 'tr_obs' must equal the simulation period.")
     }
     
     if (ncol(tr_obs) == 1 && length(tr_ind) > 1) {
-      # Replicate N columns of 
+      # Replicate the single chronology for each tr_ind
       tr_obs <- as.data.frame(matrix(rep(tr_obs[,1], each = length(tr_ind)), byrow = T, ncol = length(tr_ind)))
       colnames(tr_obs) <- tr_ind
       message(paste0("Only one tree-ring chronology is used to evaluate ", 
@@ -241,24 +245,28 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
     stop("'tr_obs' must be a numeric vector, matrix, or data frame.")
   }
   
-  # Re-order tr_obs data frame, but excludes first three years (excluding model spin-up)
+  # Re-order tr_obs data frame
   tr_obs <- tr_obs[, tr_ind, drop = FALSE]
+  
+  if (any(colSums(!is.na(tr_obs)) == 0)) {
+    stop("A column of 'tr_obs' contains only NA values.")
+  }
   
   # tr_ind
   if (!all(tr_ind %in% c("trw", "mxd", "mnd", "meanden", "wmass"))) {
     stop("'tr_ind' must be a subset of 'trw', 'mxd', 'mnd', 'meanden', and 'wmass' or all of them for RINGS3 output.")
   }
-
+  
   #
   if (gr_coupling | vsm_dormancy) {
     # Is there vsm_out?
     if (is.null(vsm_out)) {
-      stop("The input vsm_out must be defined if gr_coupling is TRUE.")
+      stop("The input 'vsm_out' must be defined if 'gr_coupling' or 'vsm_dormancy' is TRUE.")
     }
     
     # Is the vsm_out a "vsm_out" object?
     if (!inherits(vsm_out, "vsm_out")) {
-      stop("The input vsm_out must be a 'vsm_out' object.")
+      stop("The input 'vsm_out' must be a 'vsm_out' object.")
     }
     
     # Do the start and end years match RINGS3?
@@ -267,9 +275,15 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
     }
     
     if(is.null(coupling_method) & gr_coupling){
-      message("'coupling_method' is not provided if gr_coupling or vsm_dormancy is TRUE. So, the 'nonlinear' method is used.")
+      message("'coupling_method' is not provided, so the 'nonlinear' method is used.")
       coupling_method <- "nonlinear"
     }
+  }
+  
+  # Set up parallel workers once for the whole calibration
+  if (inherits(future::plan(), "sequential")) {
+    oplan <- future::plan(future::multisession, workers = future::availableCores(omit = 1))
+    on.exit(future::plan(oplan), add = TRUE)
   }
   
   if (method == "cmaes") {
@@ -310,38 +324,37 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
                                     stat = stat)
     
     out <- cali_output[c("model_out", "runtime", "convergence", "message")]
-    #out$cali_method <- method
-
+    
     message(paste0(length(out$model_out), " best simulations returned."))
-  } else if (method == "boot") {
-    # Must be parameter input for cmaes algorithm
-    if (!inherits(parameters, "bootstrap_par_input")) {
-      stop("Parameters must be of class 'bootstrap_par_input'.")
+  } else if (method == "mc") {
+    # Must be parameter input for Monte Carlo sampling
+    if (!inherits(parameters, "mc_par_input")) {
+      stop("Parameters must be of class 'mc_par_input'.")
     }
     
     start_time <- Sys.time()
-    nboot <- length(parameters)
-    boot_output <- run_rings3_boot(Temp = Temp,
-                                   phi = phi,
-                                   syear = syear,
-                                   eyear = eyear,
-                                   parameters = parameters, 
-                                   gr_coupling = gr_coupling,
-                                   full_rate = full_rate,
-                                   vsm_out = vsm_out, 
-                                   coupling_method = coupling_method, 
-                                   vsm_dormancy = vsm_dormancy,
-                                   vsm_dormancy_use = vsm_dormancy_use,
-                                   return_all = FALSE, 
-                                   control = list(nfi = nfi, lmax = 1e+05, TOL = 0.001, itermax = 100, 
-                                                  density_diagnostic = FALSE))
+    n_sets <- length(parameters)
+    mc_output <- run_rings3_batch(Temp = Temp,
+                                  phi = phi,
+                                  syear = syear,
+                                  eyear = eyear,
+                                  parameters = parameters, 
+                                  gr_coupling = gr_coupling,
+                                  full_rate = full_rate,
+                                  vsm_out = vsm_out, 
+                                  coupling_method = coupling_method, 
+                                  vsm_dormancy = vsm_dormancy,
+                                  vsm_dormancy_use = vsm_dormancy_use,
+                                  return_all = FALSE, 
+                                  control = list(nfi = nfi, lmax = 1e+05, TOL = 0.001, itermax = 100, 
+                                                 density_diagnostic = FALSE))
     
     end_time <- Sys.time()
-
-    # Keep nbest outputs
-    boot_output_clean <- boot_output[!sapply(boot_output, function(x) is.null(x) || all(is.na(x)))]
     
-    metric_out <- do.call("c", lapply(boot_output_clean, function(x) {
+    # Keep nbest outputs
+    mc_output_clean <- mc_output[!sapply(mc_output, function(x) is.null(x) || all(is.na(x)))]
+    
+    metric_out <- do.call("c", lapply(mc_output_clean, function(x) {
       tryCatch({
         sim_vs_obs(
           sim = x,
@@ -356,34 +369,33 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
         return(1e7)  # Penalty for failure or poor-quality output
       })
     }))
-
-    # metric_out < 1e5 is used to ensure that only simulations with fully valid parameters are retained, excluding partially valid or poor-quality outputs.
-    nonpenalty.idx <- as.numeric(which(metric_out != 1e7 | metric_out < 1e5))
+    
+    # Exclude penalized simulations
+    nonpenalty.idx <- which(metric_out < 1e7)
     
     if (length(nonpenalty.idx) > 0) {
       metric_valid <- metric_out[nonpenalty.idx]
-      boot_valid <- boot_output_clean[nonpenalty.idx]
-    
+      mc_valid <- mc_output_clean[nonpenalty.idx]
+      
       # Keep the top nbest of valid output
       nout <- min(length(metric_valid), nbest)
       best.fit.idx <- order(metric_valid)[1:nout]
       
       best.fit <- metric_valid[best.fit.idx]
-      best.out <- boot_valid[best.fit.idx]
+      best.out <- mc_valid[best.fit.idx]
       
     } else {
       best.fit <- c()
       best.out <- list()
     }
-
+    
     res <- list(value = best.fit, model_out = best.out)
     out <- (c(res, runtime=round(as.numeric(end_time - start_time, units="secs"),1)))
-    out$cali_method <- "bootstrap"
     
-    message(paste0(length(out$model_out), " best simulations returned from a total of ", nboot, " bootstrap runs."))
+    message(paste0(length(out$model_out), " best simulations returned from a total of ", n_sets, " Monte Carlo runs."))
     
   } else {
-    stop("Unsupported calibration method. Use 'boot' or 'cmaes'.")
+    stop("Unsupported calibration method. Use 'mc' or 'cmaes'.")
   }
   
   if (length(out$model_out) == 0) {
@@ -394,7 +406,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
     best_para <- do.call(cbind, lapply(out$model_out, function(x){
       unlist(x[names(x) == "parameters"])
     }))
-
+    
     # Best stat to be returned
     best_stat <- lapply(out$model_out, function(x) {
       out_list <- list()
@@ -413,7 +425,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
       
       return(out_list)
     })  
-
+    
     # Combine into two data frames
     best_stat_combined <- lapply(tr_ind, function(ind) {
       do.call(rbind, lapply(best_stat, function(x) {
@@ -425,7 +437,7 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
       }))
     })
     names(best_stat_combined) <- tr_ind
-
+    
     # Best tree-ring data
     best_tr_combined <- lapply(tr_ind, function(ind) {
       do.call(cbind, lapply(out$model_out, function(x) {
@@ -444,8 +456,9 @@ rings3_calibration <- function(clim, parameters, method = "cmaes", tr_obs, tr_in
                     endYear = eyear,
                     cali_method = method,
                     tr_ind = tr_ind,
+                    cali_stat = stat,
                     runtime = out$runtime
-                    )
+    )
     
     if (method == "cmaes") {
       sim_out$message <- out$message

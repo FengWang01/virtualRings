@@ -25,9 +25,9 @@ upper bounds for identifying outliers.}
 \item{missing_flag}{Value used to represent missing data.
 Can be numeric or character (default: \code{-999.99}).}
 
-\item{syear}{Numeric. Start year of climate data.}
+\item{syear}{Integer. Start year of climate data.}
 
-\item{eyear}{Numeric. End year of climate data.}
+\item{eyear}{Integer. End year of climate data.}
 
 \item{method}{Character. Gap-filling method.
 Choose one of \code{"approx"} (linear interpolation),

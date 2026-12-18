@@ -2,14 +2,14 @@
 title: "The virtualRings R package: RINGS3 examples"
 author: "Feng Wang, Jeff Atkins, Kevin Anchukaitis, Matthew Dannenberg"
 date: "`r Sys.Date()`"
-abstract: "This vignette provides an overview of the virtualRings R package fucntions and workflow. We provoide working examples to demontrate the basic functionality of the package using example data."
-bibliography: references.bib
+abstract: "This vignette provides an overview of the virtualRings R package functions and workflow. We provide working examples to demonstrate the basic functionality of the package using example data."
+bibliography: ../inst/REFERENCES.bib
 output: 
   rmarkdown::html_vignette:
     toc: true
     toc_depth: 3
 vignette: >
-  %\VignetteIndexEntry{Vignette for the virtualRings R package}
+  %\VignetteIndexEntry{The virtualRings R package: RINGS3 examples}
   %\VignetteEngine{knitr::rmarkdown}
   \usepackage[utf8]{inputenc}
 ---
@@ -21,6 +21,8 @@ knitr::opts_chunk$set(echo = TRUE,
                       cache = F,
                       collapse = TRUE,
                       comment = "#>")
+
+set.seed(123)
 ```
 
 ## Overview
@@ -68,32 +70,32 @@ The output of the `rings3R()` function is a list object containing several tree-
 file_path <- system.file("extdata", "RINGS3_parameter_sheet.csv", package = "virtualRings")
 rings3_param <- read.csv(file_path)
 
-## For the single model run, use nboot = 1 and default parameters will be used.
-param_input_single <- build_parameter(rings3_param, method = "boot", nboot = 1)
+## For the single model run, use n_sets = 1 and default parameters will be used.
+param_input_single <- build_parameter(rings3_param, method = "mc", n_sets = 1)
 
 ## Run the original RINGS3 using a single set of parameters. 
 # The original RINGS3 only requires temperature as climate input.
 # We found that setting `nfi = 1` (number of radial files of cell growth to be simulated) produced fairly good results, thus `nfi = 1` is always recommended to reduce computation time.
 rings3_ori_single_out <- rings3R(Temp = tornclim$Temp,
-                             phi = tornclim$phi,
-                             syear = 1950,
-                             eyear = 2004,
-                             parameters = param_input_single[[1]],
-                             control = list(nfi = 1))
+                                 phi = tornclim$phi,
+                                 syear = 1950,
+                                 eyear = 2004,
+                                 parameters = param_input_single[[1]],
+                                 control = list(nfi = 1))
 
 # Compare with observed MXD chronology.
 plot(1950:2004, scale(rings3_ori_single_out$mxd), type = "l", lwd = 2,
      ylab = "MXD (Z-scores)", xlab = "Year", ylim = c(-3.5,3.5))
 lines(1950:2004, scale(torncrn$mxd), col = 2, lwd = 2)
 legend("topright", legend = c("Simulated", "Observed"),
-  col = c("black", "red"), lwd = 2, bty = "n")
+       col = c("black", "red"), lwd = 2, bty = "n")
 
 # Compare with observed TRW chronology.
 plot(1950:2004, scale(rings3_ori_single_out$trw), type = "l", lwd = 2,
      ylab = "TRW (Z-scores)", xlab = "Year", ylim = c(-3.5,3.5))
 lines(1950:2004, scale(torncrn$trw), col = 2, lwd = 2)
 legend("topright", legend = c("Simulated", "Observed"),
-  col = c("black", "red"), lwd = 2, bty = "n")
+       col = c("black", "red"), lwd = 2, bty = "n")
 
 # Correlations.
 print(cor(rings3_ori_single_out$mxd, torncrn$mxd))
@@ -135,13 +137,13 @@ print(cor(rings3_vsm_full_single_out$trw, torncrn$trw))
 
 # Run the partially coupled RINGS3-VSM framework.
 rings3_vsm_partial_single_out <- rings3R(Temp = tornclim$Temp,
-                                      phi = tornclim$phi,
-                                      syear = 1950,
-                                      eyear = 2004,
-                                      parameters = param_input_single[[1]],
-                                      growth_rate = vsm_rate,
-                                      full_rate = FALSE,
-                                      control = list(nfi = 1))
+                                         phi = tornclim$phi,
+                                         syear = 1950,
+                                         eyear = 2004,
+                                         parameters = param_input_single[[1]],
+                                         growth_rate = vsm_rate,
+                                         full_rate = FALSE,
+                                         control = list(nfi = 1))
 
 print(cor(rings3_vsm_partial_single_out$mxd, torncrn$mxd))
 print(cor(rings3_vsm_partial_single_out$trw, torncrn$trw))
@@ -150,20 +152,20 @@ print(cor(rings3_vsm_partial_single_out$trw, torncrn$trw))
 
 ### Simulations with multiple parameter sets (multiple runs)
 
-RINGS3 simulations can be performed using multiple parameter sets for the same site. This can be implemented with the `run_rings3_boot()` function. Here, we only use the original RINGS3 as an example.
+RINGS3 simulations can be performed using multiple parameter sets for the same site. This can be implemented with the `run_rings3_batch()` function. Here, we only use the original RINGS3 as an example.
 
 ```{r rings3 original multiple}
-## For the multiple model run, nboot must be greater than 1 and parameter sets will be randomly generated from the parameter bounds. We use nboot = 200 for a quicker demonstration. But simulate results might be not reliable at all!
-param_input_multiple <- build_parameter(rings3_param, method = "boot", nboot = 200)
+## For the multiple model run, n_sets must be greater than 1 and parameter sets will be randomly generated from the parameter bounds. We use n_sets = 200 for a quicker demonstration. But simulate results might be not reliable at all!
+param_input_multiple <- build_parameter(rings3_param, method = "mc", n_sets = 200)
 
 ## Run RINGS3 using multiple set of parameters. Only key model outputs will be returned if return_all is set FALSE. 
-rings3_ori_multiple_out <- run_rings3_boot(Temp = tornclim$Temp,
-                                         phi = tornclim$phi,
-                                         syear = 1950,
-                                         eyear = 2004,
-                                         parameters = param_input_multiple,
-                                         control = list(nfi = 1),
-                                         return_all = FALSE)
+rings3_ori_multiple_out <- run_rings3_batch(Temp = tornclim$Temp,
+                                            phi = tornclim$phi,
+                                            syear = 1950,
+                                            eyear = 2004,
+                                            parameters = param_input_multiple,
+                                            control = list(nfi = 1),
+                                            return_all = FALSE)
 
 ```
 
@@ -171,7 +173,7 @@ rings3_ori_multiple_out <- run_rings3_boot(Temp = tornclim$Temp,
 
 Similar to the VSM model, in many cases the parameters of RINGS3 are not directly available and therefore need to be calibrated by comparing observed and simulated ring-width series to obtain optimal model performance.
 
-In this example, we demonstrate the calibration of the original RINGS3 and the RINGS3-VSM extension (fully coupled and partially coupled with VSM growth rates) using the `rings3_calibration()` function. The implementations are similar to those for VSM. Therefore, we focus on the the Covariance Matrix Adaptation Evolution Strategy (CMA-ES; @hansen2001), but using a ver small 'maxit' of 10 (should use higher 'maxit', e.g., 500, in practice). Users can refer to the VSM vignette for a similar calibration approach using the bootstrapping method. The climate input used for `rings3_calibration()` must be an object generated by the `build_climate_input()` function.
+In this example, we demonstrate the calibration of the original RINGS3 and the RINGS3-VSM extension (fully coupled and partially coupled with VSM growth rates) using the `rings3_calibration()` function. The implementations are similar to those for VSM. Therefore, we focus on the Covariance Matrix Adaptation Evolution Strategy (CMA-ES; @hansen2001), but using a very small 'maxit' of 10 (should use higher 'maxit', e.g., 500, in practice). Users can refer to the VSM vignette for a similar calibration approach using the Monte Carlo (MC) method. The climate input used for `rings3_calibration()` must be an object generated by the `build_climate_input()` function.
 
 Note that both the original RINGS3 model and the extended RINGS3-VSM coupling framework can be calibrated against either a single tree-ring metric (e.g., an MXD chronology) or multiple metrics simultaneously (e.g., both TRW and MXD chronologies). The model can also be calibrated against observations expressed in physical units (e.g., MXD in g cm^-3 and TRW in mm). However, because RINGS3 does not explicitly account for age-related growth trends, raw ring-width or density measurements should not be used directly for calibration. Instead, observed chronologies can be rescaled to match the range of the original measurements while preserving their interannual variability.
 
@@ -300,19 +302,19 @@ torncrn_input <- torncrn[torncrn$Year %in% c(1950: 2004), c("trw", "mxd"), drop 
 
 ## Calibrate original RINGS3 and return 10 best calibration results
 rings3_ori_cali_mxd_trw <- rings3_calibration(clim = torn_clim_input, 
-                                          parameters = rings3_param_cmaes,
-                                          method = "cmaes", 
-                                          tr_obs = torncrn_input,
-                                          tr_ind = c("mxd", "trw"), 
-                                          normalize = TRUE, 
-                                          gr_coupling = FALSE, 
-                                          vsm_dormancy = FALSE, 
-                                          nfi = 1, 
-                                          nbest = 10,
-                                          cmaes_controls = list(sigma=2, mu=NULL,
-                                                                lambda=20, maxit=50,
-                                                                scale_factor=10, stoptol
-                                                                = 0.1))
+                                              parameters = rings3_param_cmaes,
+                                              method = "cmaes", 
+                                              tr_obs = torncrn_input,
+                                              tr_ind = c("mxd", "trw"), 
+                                              normalize = TRUE, 
+                                              gr_coupling = FALSE, 
+                                              vsm_dormancy = FALSE, 
+                                              nfi = 1, 
+                                              nbest = 10,
+                                              cmaes_controls = list(sigma=2, mu=NULL,
+                                                                    lambda=20, maxit=50,
+                                                                    scale_factor=10, stoptol
+                                                                    = 0.1))
 
 ## Visualize calibration results
 plot_calibration(rings3_ori_cali_mxd_trw, plot_par = FALSE)
@@ -325,7 +327,7 @@ Sensitivity analysis is also available to test how sensitive RINGS3 is to the mo
 ```{r RINGS3 sensitivity}
 
 ## Build parameter input object. Use s_points = 10 to sample 10 data points with equal intervals for each parameter.
-rings3_param_stest <- build_parameter(rings_param, method = "stest", s_points = 10)
+rings3_param_stest <- build_parameter(rings3_param, method = "stest", s_points = 10)
 
 ## Run sensitivity analysis using the original RINGS3
 rings3_parameter_sensitivity <- rings3_sens_test(clim = torn_clim_input,
@@ -339,14 +341,14 @@ plot_sens_test(rings3_parameter_sensitivity)
 
 ## Run sensitivity analysis using the fully coupled RINGS3-VSM. This example may show very poor results because the default parameters are for the original RINGS3 model.
 rings3_vsm_full_parameter_sensitivity <- rings3_sens_test(clim = torn_clim_input,
-                                                 parameters = rings3_param_stest,
-                                                 tr_obs = torncrn_mxd_input,
-                                                 tr_ind = "mxd",
-                                                 gr_coupling = TRUE,
-                                                 vsm_out = tornvsm,
-                                                 coupling_method = "nonlinear",
-                                                 full_rate = TRUE,
-                                                 normalize = TRUE)
+                                                          parameters = rings3_param_stest,
+                                                          tr_obs = torncrn_mxd_input,
+                                                          tr_ind = "mxd",
+                                                          gr_coupling = TRUE,
+                                                          vsm_out = tornvsm,
+                                                          coupling_method = "nonlinear",
+                                                          full_rate = TRUE,
+                                                          normalize = TRUE)
 
 ## Visualize the output
 plot_sens_test(rings3_vsm_full_parameter_sensitivity)

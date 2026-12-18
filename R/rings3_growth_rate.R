@@ -6,7 +6,7 @@
 #' @param Temp A numeric matrix (366 x number of years) of daily temperature (°C).
 #'  Data for day 366 must be provided for leap years. The 366th row should be \code{NA} for non-leap years.
 #' @param gr_parameters A list containing parameters for calculating growth rate. 
-#'  Parameter list returned from \code{build_parameters(method = "boot")} can work.
+#'  Parameter list returned from \code{build_parameter(method = "mc")} can work.
 #' @keywords internal
 
 rings3_growth_rate <- function(Temp, gr_parameters){

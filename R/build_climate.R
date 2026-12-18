@@ -17,8 +17,8 @@
 #'  The 366th row should be \code{NA} for non-leap years.
 #'
 #' @param phi Numeric. Latitude of the site (decimal degrees).
-#' @param syear Numeric. Start year of simulation.
-#' @param eyear Numeric. End year of simulation.
+#' @param syear Integer. Start year of simulation.
+#' @param eyear Integer. End year of simulation.
 #' @param filter_Temp Logical. Whether additional filtering is applied to Temp (optional).
 #' @param filter_type Character. Type of temperature filter as in \code{\link{temp_filter}}. 
 #'  Must be one of \code{"V"} (lower low-pass half filter), 

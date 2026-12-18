@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_functions.R
 \name{plot_calibration}
 \alias{plot_calibration}
-\title{Plot Results for VSM Calibration}
+\title{Plot Calibration Results}
 \usage{
 plot_calibration(x, plot_par = TRUE, par = NULL)
 }
@@ -19,10 +19,10 @@ for a \code{vsm_calibration_result} object.
 plot all parameters if not defined for a \code{rings3_calibration_result} object.}
 }
 \value{
-Visualization of the VSM calibration results.
+Visualization of the calibration results.
 }
 \description{
-Plot Results for VSM Calibration
+Plot Calibration Results
 }
 \examples{
 \dontrun{

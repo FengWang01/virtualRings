@@ -21,20 +21,22 @@ vsm_calibration(
 \code{\link{build_climate_input}}.}
 
 \item{parameters}{A parameter list returned from
-\code{\link{build_parameter}} using either \code{method = "boot"} or
+\code{\link{build_parameter}} using either \code{method = "mc"} or
 \code{method = "cmaes"}.}
 
 \item{method}{Character. Calibration method:
-\code{"cmaes"} or \code{"boot"}.}
+\code{"cmaes"} or \code{"mc"}.}
 
-\item{tr_obs}{Numeric vector, matrix, or data frame containing observed
-tree-ring chronologies.}
+\item{tr_obs}{Numeric vector, matrix, or data frame containing one or more
+observed tree-ring chronologies. With more than one column, column names
+must match \code{tr_ind}. NA values are allowed (e.g., years withheld for
+validation); metrics are computed only over years where both simulated and
+observed values are available.}
 
-\item{tr_ind}{Character. Tree-ring index used for the sensitivity test
-(default: \code{"trw"}). Must match the simulated tree-ring index
-(\code{"trw"} or \code{"trws"}).}
+\item{tr_ind}{Character. Tree-ring index or indices used for calibration
+(default: \code{"trw"}). One or both of \code{"trw"} and \code{"trws"}.}
 
-\item{nbest}{Numeric. Number of best simulations to return (default: \code{100}).}
+\item{nbest}{Integer (>= 1). Number of best simulations to return (default: \code{100}).}
 
 \item{stat}{Character. Evaluation metric used to assess model performance.
 Must be one of \code{"r"} (Pearson correlation coefficient),
@@ -57,19 +59,23 @@ calibration mode.}
 A list containing calibrated VSM outputs:
 \itemize{
 \item \code{best_paras}: Best parameter sets.
-\item \code{best_stat}: Performance statistics.
+\item \code{best_stat}: Performance statistics (r, rmse, kge) for each
+tree-ring index in \code{tr_ind}, computed over years with non-NA observations.
 \item \code{best_inx}: Simulated tree-ring indices.
 \item \code{best_sim}: Simulation outputs.
 See details in \code{\link{vsmR}}.
 \item \code{tr_obs}: Observed tree-ring chronology.
-\item \code{start_year}: Start year.
-\item \code{end_year}: End year.
+\item \code{startYear}: Start year.
+\item \code{endYear}: End year.
 \item \code{cali_method}: Calibration method used.
 \item \code{runtime}: Execution time.
+\item \code{tr_ind}: Tree-ring indices used for calibration.
+\item \code{cali_stat}: Evaluation metric used for calibration.
+\item \code{message}, \code{convergence}: CMA-ES messages and convergence status (CMA-ES only).
 }
 }
 \description{
-Calibrates the VSM model using CMA-ES or bootstrap methods.
+Calibrates the VSM model using CMA-ES or Monte Carlo random sampling.
 CMA-ES is described by Hansen and Ostermeier (2001) and adapted from
 the implementation by Van der Meersch et al. (2023).
 }
@@ -93,19 +99,19 @@ data(wmcrn)
 wmcrn_input <- wmcrn[wmcrn$Year \%in\% 1956:1977, "trw", drop = FALSE]
 
 \donttest{
-## Bootstrap calibration using rmse
-param_input_boot <- build_parameter(vsm_param, method = "boot", nboot = 200)
+## Monte Carlo calibration using rmse
+param_input_mc <- build_parameter(vsm_param, method = "mc", n_sets = 200)
 
 # Run calibration
-vsm_calibration_boot <- vsm_calibration(clim = clim_input,
-                                        tr_obs = wmcrn_input,
-                                        tr_ind = "trw",
-                                        method = "boot",
-                                        parameters = param_input_boot,
-                                        nbest = 10)
+vsm_calibration_mc <- vsm_calibration(clim = clim_input,
+                                      tr_obs = wmcrn_input,
+                                      tr_ind = "trw",
+                                      method = "mc",
+                                      parameters = param_input_mc,
+                                      nbest = 10)
 
 # Plot calibration results
-plot_calibration(vsm_calibration_boot)
+plot_calibration(vsm_calibration_mc)
 }
 
 \dontrun{

@@ -36,3 +36,4 @@ rsconnect/
 .Rbuildignore
 *.Rproj
 inst/doc
+.DS_Store

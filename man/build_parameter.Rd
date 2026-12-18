@@ -6,8 +6,8 @@
 \usage{
 build_parameter(
   param,
-  method = c("boot", "cmaes", "stest"),
-  nboot = 1000,
+  method = c("cmaes", "mc", "stest"),
+  n_sets = 1000,
   s_points = 10
 )
 }
@@ -16,31 +16,30 @@ build_parameter(
 CSV file.}
 
 \item{method}{Character. Method to build parameter sets for calibration or sensitivity
-testing. Must be one of \code{"boot"}, \code{"cmaes"}, or \code{"stest"}
+testing. Must be one of \code{"cmaes"}, \code{"mc"}, or \code{"stest"}
 (default: \code{"cmaes"}).
 \itemize{
-\item{\code{"boot"}: Randomly samples parameter sets within user-defined bounds
-for use with \code{\link{vsm_calibration}} or \code{\link{rings3_calibration}}
-using \code{method = "boot"}.}
+\item{\code{"mc"}: Monte Carlo random sampling of parameter sets within
+user-defined bounds, for \code{method = "mc"} in
+\code{\link{vsm_calibration}} or \code{\link{rings3_calibration}}.}
 \item{\code{"cmaes"}: Generates a structured parameter input for use with
-\code{\link{vsm_calibration}} or \code{\link{rings3_calibration}}
-using method = \code{"cmaes"}.}
+\code{\link{vsm_calibration}} or \code{\link{rings3_calibration}}.}
 \item{\code{"stest"}: Construct parameter sets for sensitivity testing with
 \code{\link{vsm_sens_test}} or \code{\link{rings3_sens_test}}.}
 }}
 
-\item{nboot}{Numeric. Number of parameter sets for bootstrapping calibration (default: \code{1000}).
-Use \code{nboot = 1} to return default parameter settings.}
+\item{n_sets}{Integer (>= 1). Number of parameter sets for Monte Carlo calibration (default: \code{1000}).
+Use \code{n_sets = 1} to return default parameter settings.}
 
-\item{s_points}{Numeric. Number of uniformly spaced sampling points used for
+\item{s_points}{Integer (>= 2). Number of uniformly spaced sampling points used for
 sensitivity testing when \code{method = "stest"} (default: \code{10}).
 Values greater than \code{25} are not recommended.}
 }
 \value{
 A structured list of parameter sets:
 \describe{
-\item{\code{boot}}{Object of class \code{"boot_par_input"} for bootstrap calibration.}
 \item{\code{cmaes}}{Object of class \code{"cmaes_par_input"} for CMA-ES calibration.}
+\item{\code{mc}}{Object of class \code{"mc_par_input"} for Monte Carlo calibration.}
 \item{\code{stest}}{Object of class \code{"sensitivity_par_input"} for sensitivity analysis.}
 }
 }
@@ -53,8 +52,8 @@ use in the VSM and RINGS3 models.
 file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
 vsm_param <- read.csv(file_path)
 
-# For bootstrapping calibration
-param_input_boot <- build_parameter(vsm_param, method = "boot", nboot = 200)
+# For Monte Carlo calibration
+param_input_mc <- build_parameter(vsm_param, method = "mc", n_sets = 200)
 
 # For CMA-ES (covariance matrix adaptation evolution strategy) calibration
 param_input_cmaes <- build_parameter(vsm_param, method = "cmaes")

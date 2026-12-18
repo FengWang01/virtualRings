@@ -14,8 +14,8 @@
 #' @param missing_flag Value used to represent missing data.
 #' Can be numeric or character (default: \code{-999.99}).
 #'
-#' @param syear Numeric. Start year of climate data.
-#' @param eyear Numeric. End year of climate data.
+#' @param syear Integer. Start year of climate data.
+#' @param eyear Integer. End year of climate data.
 #'
 #' @param method Character. Gap-filling method.
 #' Choose one of \code{"approx"} (linear interpolation),

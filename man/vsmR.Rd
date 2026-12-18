@@ -17,12 +17,12 @@ Data for day 366 must be provided for leap years. The 366th row should be
 
 \item{phi}{Numeric. Latitude of the site (decimal degrees).}
 
-\item{syear}{Numeric. Start year of simulation.}
+\item{syear}{Integer. Start year of simulation.}
 
-\item{eyear}{Numeric. End year of simulation.}
+\item{eyear}{Integer. End year of simulation.}
 
 \item{parameters}{A list containing a single set of model parameters returned
-from \code{\link{build_parameter}} using \code{method = "boot"}.}
+from \code{\link{build_parameter}} using \code{method = "mc"}.}
 }
 \value{
 A 'vsm_out' object containing the VSM simulation output:
@@ -61,7 +61,7 @@ file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtua
 vsm_param <- read.csv(file_path)
 
 # Build default parameter input for a single run
-param_input_single <- build_parameter(vsm_param, method = "boot", nboot = 1)
+param_input_single <- build_parameter(vsm_param, method = "mc", n_sets = 1)
 
 # Load the White Mountains daily climate data
 data(wmclim)

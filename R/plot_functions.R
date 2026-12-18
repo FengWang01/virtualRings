@@ -1,4 +1,4 @@
-#' Plot Results for VSM Calibration
+#' Plot Calibration Results
 #'
 #' @param x A `vsm_calibration_result` or `rings3_calibration_result` object.
 #' @param plot_par Logical. Whether to plot distributions of calibrated 
@@ -8,7 +8,7 @@
 #'  plot c("Tf1", "Tf2", "Tf3", "Tf4", "Wf1", "Wf2", "Wf3", "Wf4") 
 #'  for a `vsm_calibration_result` object.
 #'  plot all parameters if not defined for a `rings3_calibration_result` object.
-#' @return Visualization of the VSM calibration results.
+#' @return Visualization of the calibration results.
 #' 
 #' @examples
 #' \dontrun{
@@ -53,7 +53,13 @@ plot_calibration <- function(x, plot_par = TRUE, par = NULL) {
   # Plot simulated tree-ring data
   for (i in 1:length(tr_ind)) {
     ind <- tr_ind[i]
-    tr_df <- data.frame(scale(x$best_inx[[ind]]))
+    
+    sim_mat <- as.matrix(x$best_inx[[ind]])
+    obs_ok <- !is.na(x$tr_obs[, ind])
+    sim_mu <- colMeans(sim_mat[obs_ok, , drop = FALSE])
+    sim_sd <- apply(sim_mat[obs_ok, , drop = FALSE], 2, sd)
+    tr_df <- data.frame(sweep(sweep(sim_mat, 2, sim_mu), 2, sim_sd, "/"))
+    
     tr_df$Year <- x$startYear:x$endYear
     tr_df_long <- reshape2::melt(tr_df, id = "Year")
     tr_df_long$type <- "Simulated"
@@ -80,9 +86,9 @@ plot_calibration <- function(x, plot_par = TRUE, par = NULL) {
     
     # Plot r, rmse, and kge
     stat_long <- reshape2::melt(data.frame(x$best_stat[[ind]]), id = 0)
-    r_range <- range(stat_long$value[stat_long$variable == "r"], na.rm = TRUE)
+
     p2 <- ggplot2::ggplot(stat_long, ggplot2::aes(x = value)) +
-      ggplot2::geom_histogram(fill = "#4573b4") +
+      ggplot2::geom_histogram(fill = "#4573b4", bins = 30) +
       ggplot2::facet_wrap(~variable, scales = "free", ncol = 3) +
       ggplot2::theme_bw()
     
@@ -112,8 +118,8 @@ plot_calibration <- function(x, plot_par = TRUE, par = NULL) {
       summarise(
         med = median(value, na.rm = TRUE),
         is_integer = {
-          x <- value[is.finite(value)]
-          length(x) > 0 && all(x == round(x))
+          v <- value[is.finite(value)]
+          length(v) > 0 && all(v == round(v))
         },
         .groups = "drop"
       )
@@ -132,9 +138,9 @@ plot_calibration <- function(x, plot_par = TRUE, par = NULL) {
     
     n_pages <- ceiling(length(par)/8)
     
-    for (i in 1:n_pages) {
+    for (i in seq_len(n_pages)) {
       p3 <- ggplot2::ggplot(par_df, ggplot2::aes(x = value)) +
-        ggplot2::geom_histogram(fill = "#4573b4") +
+        ggplot2::geom_histogram(fill = "#4573b4", bins = 30) +
         ggplot2::geom_vline(data = par_medians, ggplot2::aes(xintercept = med), 
                             color = "#d73221", linetype = "dashed", linewidth = 0.5) +
         ggplot2::geom_text(data = par_medians,
@@ -149,9 +155,9 @@ plot_calibration <- function(x, plot_par = TRUE, par = NULL) {
   }
 }
 
-#' Plot results from sensitivity tests
+#' Plot sensitivity test results
 #'
-#' @param x An object returned by either [vsm_sens_test()] or [rings3_sens_test()]..
+#' @param x An object returned by either [vsm_sens_test()] or [rings3_sens_test()].
 #' @param stat Character. Statistic metrics used to assess the performance of simulated tree rings.
 #' Must be one of \code{"r"}, \code{"rmse"}, \code{"kge"} (default \code{"r"}).
 #' @return Visualization of the sensitivity test.
@@ -164,7 +170,7 @@ plot_calibration <- function(x, plot_par = TRUE, par = NULL) {
 #' @export
 
 plot_sens_test <- function(x, stat = "r") {
-  # Eres# Error checks
+  # Error checks
   if (!inherits(x, c("vsm_sensitivity_test", "rings3_sensitivity_test"))) {
     stop("Object must be of inherits 'vsm_sensitivity_test' or 'rings3_sensitivity_test'. ")
   }
@@ -181,7 +187,7 @@ plot_sens_test <- function(x, stat = "r") {
   
   x_df <- x_df[, c("value", stat, "param")]
   x_df <- na.omit(x_df)
-  for (i in 1:n_pages) {
+  for (i in seq_len(n_pages)) {
     p <- ggplot2::ggplot(x_df, ggplot2::aes(x = value, y = !!sym(stat))) +
       ggplot2::geom_line(color = "#d73221") +
       ggplot2::geom_point(color = "#4573b4") +
@@ -190,7 +196,7 @@ plot_sens_test <- function(x, stat = "r") {
       ggplot2::ggtitle(paste0(model, ": Parameter sensitivity ", stat, ": (p.", i, "/", n_pages, ")"))
     
     if (stat == "r") {
-      p <- p + ggplot2::ylim(c(-0.2,1)) +
+      p <- p + ggplot2::coord_cartesian(ylim = c(-0.2, 1)) +
         ggforce::facet_wrap_paginate(~param, scales = "free_x", ncol = 4, nrow = 3, page = i)
     }
     

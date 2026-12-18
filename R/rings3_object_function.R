@@ -8,8 +8,8 @@
 #' @param Temp A numeric matrix (366 x number of years) of daily temperature (°C). 
 #' Data for day 366 must be provided for leap years.
 #' @param phi Numeric. Latitude of the site (decimal degrees).
-#' @param syear Numeric. Start year of simulation.
-#' @param eyear Numeric. End year of simulation.
+#' @param syear Integer. Start year of simulation.
+#' @param eyear Integer. End year of simulation.
 #' @param tr_obs Numeric vector, matrix or data frame. A vector, matrix or a data frame 
 #' containing one or multiple columns of tree-ring parameter chronologies to be evaluated.
 #' @param tr_ind Character scalar or vector. Type of tree-ring indices to be used for CMA-ES calibration (default: \code{"mxd"}). 
@@ -30,7 +30,7 @@
 #' @param coupling_method Character. Coupling method: \code{"nonlinear"} (default) or \code{"linear"}.
 #' See \code{\link{vsm2rings3_growth_rate}}.
 #' @param vsm_dormancy Logical. Whether or not using cambial dormancy status from VSM output (default: \code{"sday"})?
-#' @param nfi Numeric. The number of radial files for simulation (default: \code{1}).
+#' @param nfi Integer (>= 1). The number of radial files for simulation (default: \code{1}).
 #' 
 #' @return A list similar to the output of \code{\link[cmaes]{cma_es}}.
 #' 
@@ -71,21 +71,21 @@ rings3_obj_function <- function(cali_par, parameters, scale_factor,
     parameters_inv[[i]] <- params
   }
   
-  sim <- run_rings3_boot(Temp = Temp,
-                         phi = phi,
-                         syear = syear,
-                         eyear = eyear,
-                         parameters = parameters_inv, 
-                         gr_coupling = gr_coupling,
-                         full_rate = full_rate,
-                         vsm_out = vsm_out, 
-                         coupling_method = coupling_method, 
-                         vsm_dormancy = vsm_dormancy,
-                         vsm_dormancy_use = vsm_dormancy_use,
-                         return_all = FALSE, 
-                         control = list(nfi = nfi, lmax = 1e+05, TOL = 0.001, itermax = 100, 
-                                        density_diagnostic = FALSE))
-
+  sim <- run_rings3_batch(Temp = Temp,
+                          phi = phi,
+                          syear = syear,
+                          eyear = eyear,
+                          parameters = parameters_inv, 
+                          gr_coupling = gr_coupling,
+                          full_rate = full_rate,
+                          vsm_out = vsm_out, 
+                          coupling_method = coupling_method, 
+                          vsm_dormancy = vsm_dormancy,
+                          vsm_dormancy_use = vsm_dormancy_use,
+                          return_all = FALSE, 
+                          control = list(nfi = nfi, lmax = 1e+05, TOL = 0.001, itermax = 100, 
+                                         density_diagnostic = FALSE))
+  
   metric_out <- do.call("c", lapply(sim, function(x) {
     tryCatch({
       sim_vs_obs(
@@ -101,7 +101,7 @@ rings3_obj_function <- function(cali_par, parameters, scale_factor,
       return(1e7)  # Penalty for failure or poor-quality output
     })
   }))
-
+  
   return(list(metric_out = metric_out,
               sim = sim))
 }

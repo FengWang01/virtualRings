@@ -8,14 +8,14 @@
 #' @param parameters A parameter list returned from
 #'  \code{\link{build_parameter}} using \code{method = "stest"}.
 #' @param tr_obs Numeric vector, matrix, or data frame containing observed
-#'   tree-ring chronologies.
+#'   tree-ring chronologies. NA values are not allowed.
 #' @param tr_ind Character. Tree-ring index used for the sensitivity test
 #'   (default: \code{"trw"}). Must match the simulated tree-ring index
 #'   (\code{"trw"} or \code{"trws"}).
 #' @param test_model_par Character vector or \code{NULL}. Parameters included
 #'   in the sensitivity test. If \code{NULL} (default), all non-fixed
 #'   parameters in \code{parameters} are tested. Otherwise, a subset of
-#'   parameters can be specified.
+#'   parameters can be specified, e.g., \code{c("Tf1", "Tf2", "Tf3", "Tf4")}.
 #' 
 #' @return A list containing Pearson's r, root mean square error (RMSE), and
 #'   Kling-Gupta efficiency (KGE; Gupta et al. (2009) and Tang et al., (2021)) 
@@ -100,14 +100,12 @@ vsm_sens_test <- function(clim, parameters, tr_obs, tr_ind = "trw", test_model_p
       tr_obs <- data.frame(tr_obs)
       colnames(tr_obs) <- tr_ind
     } else {
-      # Replicate N columns of tr_obs
+      # Replicate the single chronology for each tr_ind
       tr_obs <- as.data.frame(matrix(rep(tr_obs, length(tr_ind)), 
                                      byrow = FALSE, ncol = length(tr_ind)))
       colnames(tr_obs) <- tr_ind
-      if (message) {
-        message("The only one tree-ring chronology is used to evaluate ",
-                paste(tr_ind, collapse = " and "), ".")
-      }
+      message("The only one tree-ring chronology is used to evaluate ",
+              paste(tr_ind, collapse = " and "), ".")
     }
   }else if (is.data.frame(tr_obs)) {
     if (nrow(tr_obs) != (eyear - syear + 1)) {
@@ -115,13 +113,12 @@ vsm_sens_test <- function(clim, parameters, tr_obs, tr_ind = "trw", test_model_p
     }
     
     if (ncol(tr_obs) == 1 && length(tr_ind) > 1) {
-      # Replicate N columns of 
+      # Replicate the single chronology for each tr_ind
       tr_obs <- as.data.frame(matrix(rep(tr_obs[,1], each = length(tr_ind)), byrow = T, ncol = length(tr_ind)))
       colnames(tr_obs) <- tr_ind
-      if (message) {
-        message(paste0("The only one tree-ring chronology is used to evaluate ", 
-                       paste(tr_ind, collapse = " and "), "."))
-      }
+      message("The only one tree-ring chronology is used to evaluate ",
+              paste(tr_ind, collapse = " and "), ".")
+      
     } else if (ncol(tr_obs) != length(tr_ind)) {
       stop("Number of columns in 'tr_obs' must match 'tr_ind'.")
     } else if (!all(colnames(tr_obs) %in% tr_ind)) {
@@ -133,14 +130,16 @@ vsm_sens_test <- function(clim, parameters, tr_obs, tr_ind = "trw", test_model_p
     stop("'tr_obs' must be a numeric vector, matrix, or data frame.")
   }
 
-  if (is.null(test_model_par)){
+  if (is.null(test_model_par)) {
     test_model_par <- names(parameters)
+  } else {
+    test_model_par <- paste0("test.", sub("^test\\.", "", test_model_par))
   }
   
   test_model_par_names <- sub("^[^.]*\\.", "", test_model_par)
   
   if (!all(test_model_par %in% names(parameters))) {
-    stop("test_model_par must be a subset of names in parameters.")
+    stop("test_model_par must be names of non-fixed parameters.")
   }
   
   # Run VSM
@@ -148,13 +147,18 @@ vsm_sens_test <- function(clim, parameters, tr_obs, tr_ind = "trw", test_model_p
   
   res <- lapply(parameters_sub, function(par) {
     # Remove some large matrices in the output which are less useful...
-    run_vsm_boot(Temp, Prec, phi, syear, eyear, parameters = par)
+    run_vsm_batch(Temp, Prec, phi, syear, eyear, parameters = par)
   })
   
   stat_res <- lapply(c(1:length(test_model_par)), function(k) {
     # remove invalid simulation
     vsm_k <- res[[k]][!sapply(res[[k]], function(x) is.null(x) || all(is.na(x)))]
 
+    if (length(vsm_k) == 0) {
+      warning("All VSM simulations failed for parameter: ", test_model_par_names[k])
+      return(NULL)
+    }
+    
     #test_model_par_names_k <- test_model_par[k]
     vsm_sim_k <- do.call("rbind", lapply(vsm_k, function(x) {
       metric_vals <- sim_vs_obs(

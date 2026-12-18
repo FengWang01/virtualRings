@@ -9,7 +9,7 @@ sim_vs_obs(
   tr_obs,
   tr_ind = "trw",
   normalize = TRUE,
-  stat = "r",
+  stat = c("r", "rmse", "kge", "all"),
   invert = TRUE,
   message = TRUE
 )
@@ -17,8 +17,11 @@ sim_vs_obs(
 \arguments{
 \item{sim}{A 'vsm_out' or 'rings3_out' object.}
 
-\item{tr_obs}{Numeric vector, matrix or data frame containing
-observed tree-ring chronologies.}
+\item{tr_obs}{Numeric vector, matrix, or data frame containing one or more
+observed tree-ring chronologies. With more than one column, column names
+must match \code{tr_ind}. NA values are allowed (e.g., years withheld for
+validation); metrics are computed only over years where both simulated and
+observed values are available.}
 
 \item{tr_ind}{Character scalar or vector specifying tree-ring indices.}
 
@@ -26,12 +29,17 @@ observed tree-ring chronologies.}
 
 \item{stat}{Character. One of \code{"r"}, \code{"rmse"}, \code{"kge"}, or \code{"all"}.}
 
-\item{invert}{Logical. If TRUE, returns 1 - metric (used in calibration).}
+\item{invert}{Logical. If TRUE (default), returns 1 - metric for \code{"r"}
+and \code{"kge"} so it can be minimized in calibration. Not applied when
+\code{stat} is \code{"rmse"} or \code{"all"}. Penalty values (\code{1e7})
+assume minimization, so \code{invert = FALSE} should not be used for optimization.}
 
 \item{message}{Logical. If TRUE, print full, verbose comments}
 }
 \value{
-A numeric vector of evaluation metric(s).
+A named numeric vector. With \code{invert = TRUE} and a single
+\code{stat}, \code{1 - r} or \code{1 - kge} (\code{rmse} unchanged).
+With \code{stat = "all"}, the raw values of r, rmse, and kge.
 }
 \description{
 This function evaluates agreement between simulated and observed
@@ -40,8 +48,9 @@ tree-ring data using standard performance metrics.
 If multiple tree-ring parameters are specified in \code{tr_ind},
 the function returns the average metric value across parameters.
 
-Statistics return \code{NA} if more than 10\% of the simulated
-values are identical.
+Returns a penalty value (\code{1e7}) if the simulation failed, if more than
+20\% of the simulated values in any tree-ring index are NA or zero
+(missing rings), or if any metric is NA.
 }
 \details{
 Computes statistical metrics (Pearson's r, RMSE, and KGE)
@@ -59,9 +68,13 @@ A modified formulation by Tang et al. (2021) is used to avoid
 extreme negative values when the mean is near zero.
 }
 
-If the observed input is a vector or single-column matrix and
+If the observed input has a single column (vector, matrix, or data frame) and
 multiple tree-ring indices are specified, the observation will be
 duplicated across all targets.
+
+Note: when \code{normalize = TRUE}, both series have mean 0 and SD 1,
+so the bias and variability terms of KGE are trivial and KGE is
+largely driven by r.
 }
 \references{
 \insertRef{gupta2009}{virtualRings}
