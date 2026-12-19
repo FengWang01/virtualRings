@@ -158,3 +158,64 @@ simple_KGE <- function(sim, obs, w = c(1, 1, 1), na.rm = TRUE) {
   
   return(kge)
 }
+
+#' Elementary Effects of Morris Screening
+#'
+#' Computes elementary effects from consecutive parameter sets within each
+#' Morris trajectory. Steps involving a failed simulation, or in which more or
+#' fewer than one parameter changes, are skipped.
+#'
+#' @param parameters A \code{"morris_par_input"} object returned by
+#'   \code{\link{build_parameter}}.
+#' @param stat_df A data frame with a \code{traj} column and one column per
+#'   output statistic, with one row per simulation in the order of
+#'   \code{parameters}.
+#' @return A data frame of elementary effects with columns \code{traj},
+#'   \code{param}, and one column per output statistic, or \code{NULL} if no
+#'   effect can be computed.
+#' @keywords internal
+#' @noRd
+morris_ee <- function(parameters, stat_df) {
+  lower_bnd <- attr(parameters, "lower_bnd")
+  upper_bnd <- attr(parameters, "upper_bnd")
+  free <- names(lower_bnd)
+  stats <- setdiff(names(stat_df), "traj")
+  
+  do.call(rbind, lapply(seq_along(parameters), function(t) {
+    sets <- parameters[[t]]
+    y <- stat_df[stat_df$traj == t, stats, drop = FALSE]
+    do.call(rbind, lapply(seq_len(length(sets) - 1), function(i) {
+      # Change of each parameter as a fraction of its range
+      d <- linearscaling(unlist(sets[[i + 1]][free]), lower_bnd, upper_bnd, scale_factor = 1) -
+        linearscaling(unlist(sets[[i]][free]), lower_bnd, upper_bnd, scale_factor = 1)
+      j <- which(d != 0)
+      if (length(j) != 1) return(NULL)
+      ee <- (unlist(y[i + 1, ]) - unlist(y[i, ])) / d[j]
+      data.frame(traj = t, param = free[j], as.list(ee))
+    }))
+  }))
+}
+
+#' Summary Statistics of Morris Screening
+#'
+#' @param ee A data frame returned by \code{morris_ee}.
+#' @param free Character vector of parameter names, in the order to report.
+#' @return A data frame with the number of valid elementary effects
+#'   (\code{n_ee}), their mean (\code{mu}), mean absolute value
+#'   (\code{mu_star}), and standard deviation (\code{sigma}) for each
+#'   parameter and output statistic.
+#' @keywords internal
+#' @noRd
+morris_summary <- function(ee, free) {
+  stats <- setdiff(names(ee), c("traj", "param"))
+  do.call(rbind, lapply(stats, function(s) {
+    do.call(rbind, lapply(free, function(p) {
+      e <- ee[[s]][ee$param == p]
+      e <- e[!is.na(e)]
+      data.frame(param = p, stat = s, n_ee = length(e),
+                 mu = if (length(e) > 0) mean(e) else NA,
+                 mu_star = if (length(e) > 0) mean(abs(e)) else NA,
+                 sigma = if (length(e) > 1) stats::sd(e) else NA)
+    }))
+  }))
+}

@@ -36,7 +36,8 @@ Imports:
     cowplot
 Suggests:
     knitr,
-    rmarkdown
+    rmarkdown,
+    sensitivity
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0
 LazyData: true

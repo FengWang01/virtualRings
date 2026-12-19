@@ -6,28 +6,42 @@
 #' @param param A data frame containing parameter settings read from a standard 
 #'  CSV file.
 #' @param method Character. Method to build parameter sets for calibration or sensitivity 
-#'  testing. Must be one of \code{"cmaes"}, \code{"mc"}, or \code{"stest"}
-#'  (default: \code{"cmaes"}).
+#'  testing. Must be one of \code{"cmaes"}, \code{"mc"}, \code{"oat"}, or
+#'  \code{"morris"} (default: \code{"cmaes"}).
 #' \itemize{
 #'   \item{\code{"mc"}: Monte Carlo random sampling of parameter sets within
 #'   user-defined bounds, for \code{method = "mc"} in
 #'   \code{\link{vsm_calibration}} or \code{\link{rings3_calibration}}.}
 #'   \item{\code{"cmaes"}: Generates a structured parameter input for use with 
 #'   \code{\link{vsm_calibration}} or \code{\link{rings3_calibration}}.}
-#'   \item{\code{"stest"}: Construct parameter sets for sensitivity testing with
+#'   \item{\code{"oat"}: Construct parameter sets for a local one-at-a-time
+#'   sensitivity test, in which each non-fixed parameter is varied across its
+#'   bounds while all other parameters are held at their default values, with
 #'   \code{\link{vsm_sens_test}} or \code{\link{rings3_sens_test}}.}
+#'   \item{\code{"morris"}: Construct one-at-a-time trajectories for the Morris
+#'   global screening method (Morris, 1991), in which elementary effects of each
+#'   non-fixed parameter are evaluated at multiple randomly selected points
+#'   across the parameter space, with \code{\link{vsm_sens_test}} or
+#'   \code{\link{rings3_sens_test}}.}
 #' }
 #' @param s_points Integer (>= 2). Number of uniformly spaced sampling points used for
-#'   sensitivity testing when \code{method = "stest"} (default: \code{10}).
+#'   sensitivity testing when \code{method = "oat"} (default: \code{10}).
 #'   Values greater than \code{25} are not recommended.
 #' @param n_sets Integer (>= 1). Number of parameter sets for Monte Carlo calibration (default: \code{1000}).
 #' Use \code{n_sets = 1} to return default parameter settings.
-#'
+#' 
+#' @param n_traj Integer (>= 2). Number of Morris trajectories when
+#'   \code{method = "morris"} (default: \code{10}). Each trajectory requires
+#'   (number of non-fixed parameters + 1) model runs.
+#' @param n_levels Even integer (>= 2). Number of levels of the Morris grid
+#'   when \code{method = "morris"} (default: \code{6}).
+#'   
 #' @return A structured list of parameter sets:
 #' \describe{
 #'   \item{\code{cmaes}}{Object of class \code{"cmaes_par_input"} for CMA-ES calibration.}
 #'   \item{\code{mc}}{Object of class \code{"mc_par_input"} for Monte Carlo calibration.}
-#'   \item{\code{stest}}{Object of class \code{"sensitivity_par_input"} for sensitivity analysis.}
+#'   \item{\code{oat}}{Object of class \code{"oat_par_input"} for the local one-at-a-time sensitivity test.}
+#'   \item{\code{morris}}{Object of class \code{"morris_par_input"} for Morris screening.}
 #' }
 #'
 #' @examples
@@ -41,13 +55,17 @@
 #' # For CMA-ES (covariance matrix adaptation evolution strategy) calibration
 #' param_input_cmaes <- build_parameter(vsm_param, method = "cmaes")
 #' 
-#' # For sensitivity test with a uniform sampling space
-#' param_input_stest <- build_parameter(vsm_param, method = "stest", s_points = 10)
+#' # For a local one-at-a-time sensitivity test
+#' param_input_oat <- build_parameter(vsm_param, method = "oat", s_points = 10)
+#' 
+#' # For Morris global screening (requires the 'sensitivity' package)
+#' param_input_morris <- build_parameter(vsm_param, method = "morris", n_traj = 10)
 #' 
 #' @export
 #' @importFrom magrittr %>%
 
-build_parameter <- function(param, method = c("cmaes", "mc", "stest"), n_sets = 1000, s_points = 10) {
+build_parameter <- function(param, method = c("cmaes", "mc", "oat", "morris"), n_sets = 1000,
+                            s_points = 10, n_traj = 10, n_levels = 6) {
 
   ## =========================
   ## INPUT VALIDATION
@@ -190,9 +208,11 @@ build_parameter <- function(param, method = c("cmaes", "mc", "stest"), n_sets = 
   }
   
   ## =========================
-  ## SENSITIVITY TEST METHOD
+  ## SENSITIVITY TEST METHODS
   ## =========================
-  if (method == "stest") {
+  
+  ## Local one-at-a-time (OAT) sensitivity test
+  if (method == "oat") {
     
     if (!is.numeric(s_points) || length(s_points) != 1 || s_points < 2 || s_points != round(s_points)) {
       stop("s_points must be an integer >= 2.")
@@ -227,7 +247,50 @@ build_parameter <- function(param, method = c("cmaes", "mc", "stest"), n_sets = 
     }
     
     names(param_list) <- paste0("test.", stest_par_names)
-    class(param_list) <- "sensitivity_par_input"
+    class(param_list) <- "oat_par_input"
+    return(param_list)
+  }
+  
+  ## Morris global one-at-a-time sensitivity test
+  if (method == "morris") {
+    
+    if (!requireNamespace("sensitivity", quietly = TRUE)) {
+      stop("Package 'sensitivity' is required for method = 'morris'.")
+    }
+    if (!is.numeric(n_traj) || length(n_traj) != 1 || n_traj < 2 || n_traj != round(n_traj)) {
+      stop("n_traj must be an integer >= 2.")
+    }
+    if (!is.numeric(n_levels) || length(n_levels) != 1 || n_levels < 2 || n_levels %% 2 != 0) {
+      stop("n_levels must be an even integer >= 2.")
+    }
+    
+    free_df <- param_df[!param_df$is_fixed, ]
+    
+    # One-at-a-time trajectories (Morris 1991)
+    design <- sensitivity::morris(model = NULL, factors = free_df$parameter, r = n_traj,
+                                  design = list(type = "oat", levels = n_levels,
+                                                grid.jump = n_levels / 2),
+                                  binf = free_df$lower_bnd, bsup = free_df$upper_bnd,
+                                  scale = TRUE)$X
+    int_par <- free_df$parameter[free_df$data_type == "integer"]
+    design[, int_par] <- round(design[, int_par])
+    
+    para_full <- setNames(as.list(param_df$default_value), param_df$parameter)
+    param_sets <- lapply(seq_len(nrow(design)), function(i) {
+      param_i <- insert_cali_par(design[i, ], free_df$parameter, para_full)
+      if (is_vsm) reorder_para_vsm(param_i) else param_i
+    })
+    
+    # Group parameter sets by trajectory, as in the OAT structure
+    traj <- rep(seq_len(n_traj), each = nrow(free_df) + 1)
+    param_list <- split(param_sets, traj)
+    names(param_list) <- paste0("traj.", seq_len(n_traj))
+    
+    # Bounds are needed to scale elementary effects
+    attr(param_list, "lower_bnd") <- setNames(free_df$lower_bnd, free_df$parameter)
+    attr(param_list, "upper_bnd") <- setNames(free_df$upper_bnd, free_df$parameter)
+    class(param_list) <- "morris_par_input"
+    
     return(param_list)
   }
   
