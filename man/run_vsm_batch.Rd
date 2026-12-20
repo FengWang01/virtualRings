@@ -36,7 +36,8 @@ of model outputs is included in each VSM output object.
 Runs VSM using multiple parameter sets.
 }
 \examples{
-\dontrun{
+\donttest{
+set.seed(123)
 # Read the standard VSM parameter file in CSV format
 file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
 vsm_param <- read.csv(file_path)

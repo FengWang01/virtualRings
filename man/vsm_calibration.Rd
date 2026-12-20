@@ -47,12 +47,25 @@ calibration mode.}
 
 \item{cmaes_controls}{A list of CMA-ES control parameters:
 \itemize{
-\item \code{sigma} (default 2)
-\item \code{mu} (default NULL)
-\item \code{lambda} (default NULL)
-\item \code{maxit} (default 500)
-\item \code{scale_factor} (default 10)
-\item \code{stoptol} (default NULL)
+\item \code{sigma} (default 2): Initial step size on the scaled parameter
+space (0 to \code{scale_factor}).
+\item \code{mu} (default NULL): Number of best candidates used to update
+the search distribution in each generation (default: \code{lambda / 2}).
+\item \code{lambda} (default NULL): Population size, i.e., the number of
+parameter sets evaluated in each generation (default:
+\code{4 + floor(3 * log(N))}, with N the number of calibrated parameters).
+Setting it to a multiple of the number of parallel workers uses them
+efficiently.
+\item \code{maxit} (default 500): Maximum number of generations.
+\item \code{scale_factor} (default 10): Upper bound of the scaled
+parameter space.
+\item \code{stoptol} (default NULL): Convergence tolerance as a fraction of
+each parameter range. The calibration stops when, for all calibrated
+parameters, the range of values within a generation is smaller than
+\code{stoptol}. If \code{NULL}, the calibration runs until \code{maxit}.
+Parameters with little influence on model performance may not converge,
+so fixing them beforehand (e.g., based on Morris screening) helps this
+criterion to be reached.
 }}
 }
 \value{
@@ -99,6 +112,10 @@ data(wmcrn)
 wmcrn_input <- wmcrn[wmcrn$Year \%in\% 1956:1977, "trw", drop = FALSE]
 
 \donttest{
+set.seed(123)
+# Small values of n_sets, lambda, and maxit are used for a quick example.
+# Use larger values in practice (e.g., n_sets = 1000 for Monte Carlo
+# sampling, maxit = 500 for CMA-ES).
 ## Monte Carlo calibration using rmse
 param_input_mc <- build_parameter(vsm_param, method = "mc", n_sets = 200)
 
@@ -114,7 +131,8 @@ vsm_calibration_mc <- vsm_calibration(clim = clim_input,
 plot_calibration(vsm_calibration_mc)
 }
 
-\dontrun{
+\donttest{
+set.seed(123)
 ## CMA-ES calibration using Pearson's r (no convergence criterion applied, stoptol not defined)
 param_input_cmaes <- build_parameter(vsm_param, method = "cmaes")
 

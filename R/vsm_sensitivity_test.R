@@ -87,8 +87,12 @@
 #' wmcrn_input <- wmcrn[wmcrn$Year %in% c(1956: 1977), "trw", drop = FALSE]
 #' colnames(wmcrn_input) <- "trws"
 #'
+#' \donttest{
+#' set.seed(123)
+#' # Small values of s_points and n_traj are used for a quick example.
+#' # Use larger values in practice (e.g., s_points = 10, n_traj = 50).
 #' # Local one-at-a-time sensitivity test on all non-fixed parameters
-#' param_input_oat <- build_parameter(vsm_param, method = "oat", s_points = 10)
+#' param_input_oat <- build_parameter(vsm_param, method = "oat", s_points = 5)
 #' vsm_oat <- vsm_sens_test(clim = clim_input,
 #'                          parameters = param_input_oat,
 #'                          tr_obs = wmcrn_input,
@@ -102,7 +106,8 @@
 #'                             tr_obs = wmcrn_input,
 #'                             tr_ind = "trws")
 #' plot_sens_test(vsm_morris)
-#'  
+#' }
+#'
 #' @export
 
 vsm_sens_test <- function(clim, parameters, tr_obs, tr_ind = "trw", test_model_par = NULL) {

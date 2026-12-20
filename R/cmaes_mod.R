@@ -15,11 +15,6 @@
 #' 
 #' @return A list similar to the output of \code{\link[cmaes]{cma_es}}.
 #' 
-#' @examples
-#' \dontrun{
-#' result <- cmaes_mod(par, fn, ..., lower, upper, control = list())
-#' }
-#' 
 #' @keywords internal
 
 cmaes_mod <- function (par, fn, ..., lower, upper, control = list()) {

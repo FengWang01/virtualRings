@@ -32,6 +32,7 @@
 #' wmcrn_input <- wmcrn[wmcrn$Year %in% 1956:1977, "trw", drop = FALSE]
 #'
 #' \donttest{
+#' set.seed(123)
 #' # For Monte Carlo calibration
 #' param_input_mc <- build_parameter(vsm_param, method = "mc", n_sets = 200)
 #'

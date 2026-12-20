@@ -141,8 +141,12 @@ torn_clim_input <- build_climate_input(Temp = tornclim$Temp,
 data(torncrn)
 torncrn_mxd_input <- torncrn[torncrn$Year \%in\% 1950:2004, "mxd", drop = FALSE]
 
+\donttest{
+set.seed(123)
+# Small values of s_points and n_traj are used for a quick example.
+# Use larger values in practice (e.g., s_points = 10, n_traj = 50).
 # Local one-at-a-time sensitivity test of the original RINGS3
-param_input_oat <- build_parameter(rings3_param, method = "oat", s_points = 10)
+param_input_oat <- build_parameter(rings3_param, method = "oat", s_points = 3)
 rings3_oat <- rings3_sens_test(clim = torn_clim_input,
                                parameters = param_input_oat,
                                tr_obs = torncrn_mxd_input,
@@ -150,11 +154,9 @@ rings3_oat <- rings3_sens_test(clim = torn_clim_input,
                                normalize = TRUE)
 plot_sens_test(rings3_oat)
 
-\dontrun{
-# Morris global screening of the original RINGS3 (requires the
-# 'sensitivity' package): performance against observed MXD and
-# sensitivity of the simulated median MXD
-param_input_morris <- build_parameter(rings3_param, method = "morris", n_traj = 10)
+# Morris global screening of the original RINGS3: performance against
+# observed MXD and sensitivity of the simulated median MXD
+param_input_morris <- build_parameter(rings3_param, method = "morris", n_traj = 4)
 rings3_morris <- rings3_sens_test(clim = torn_clim_input,
                                   parameters = param_input_morris,
                                   tr_obs = torncrn_mxd_input,

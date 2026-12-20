@@ -1,7 +1,7 @@
 ---
 title: "The virtualRings R package: RINGS3 examples"
 author: "Feng Wang, Jeff Atkins, Kevin Anchukaitis, Matthew Dannenberg"
-date: "`r Sys.Date()`"
+date: "2026-12-19"
 abstract: "This vignette provides an overview of the virtualRings R package functions and workflow. We provide working examples to demonstrate the basic functionality of the package using example data."
 bibliography: ../inst/REFERENCES.bib
 output: 
@@ -14,27 +14,23 @@ vignette: >
   \usepackage[utf8]{inputenc}
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE,
-                      message = FALSE,
-                      warning = FALSE,
-                      cache = F,
-                      collapse = TRUE,
-                      comment = "#>")
+<!-- This vignette is precomputed because the model runs take too long for CRAN.
+     Edit virtualRings_RINGS3.Rmd.orig (not virtualRings_RINGS3.Rmd), then run
+     vignettes/precompile.R to regenerate virtualRings_RINGS3.Rmd and its figures. -->
 
-set.seed(123)
-```
+
 
 ## Overview
 
 `virtualRings` provides implementation of two process-based wood formation models, the Vaganov-Shashkin Model (VSM; @vaganov2006) and the RINGS3 model (@friend2022). VSM simulates radial tree growth (i.e., normalized ring width) while RINGS3 simulates radial growth and wood density.
 
 This vignette demonstrates the basic workflow of the RINGS3 implementation in `virtualRings`, including:
-- perform simple or batch simulations of RINGS3;
-- demonstrate the model calibration; and
-- present sensitivity analyses.
 
-In this example, we use ring-width (TRW) and maximum latewood density (MXD) chronologies (spanning 1950 to 2004) of Scots pine from Torneträsk, Sweden (@grudd2008) to demonstrate RINGS3 implementation. The altitude of the Torneträsk site is 68.26 ºN. Daily temperature and precipitation data used here are extracted from the nearest Era5-land grid cell (@amunoz-sabater2021). Temperature was further adjusted for the elevation difference between the site and cell using a lapse rate of -0.6 ºC per 100 m. Consequently, the climate inputs differ slightly from those used in the original RINGS3 study (@friend2022). 
+- performing single or batch simulations of RINGS3;
+- calibrating the model; and
+- running local (one-at-a-time) and global (Morris) sensitivity analyses.
+
+In this example, we use ring-width (TRW) and maximum latewood density (MXD) chronologies (spanning 1950 to 2004) of Scots pine from Torneträsk, Sweden (@grudd2008) to demonstrate RINGS3 implementation. The latitude of the Torneträsk site is 68.26 ºN. Daily temperature and precipitation data used here are extracted from the nearest Era5-land grid cell (@munoz-sabater2021). Temperature was further adjusted for the elevation difference between the site and cell using a lapse rate of -0.6 ºC per 100 m. Consequently, the climate inputs differ slightly from those used in the original RINGS3 study (@friend2022). 
 
 This vignette introduces three RINGS3 implementations: the original RINGS3 model, the fully coupled RINGS3-VSM coupling framework, and a partial RINGS3-VSM coupling. 
 
@@ -42,13 +38,14 @@ The extended framework couples RINGS3 with outputs from a calibrated VSM simulat
 
 The vignette also demonstrates a partial coupling approach, in which VSM-simulated growth rate affects radial growth only, while cell wall thickening remains controlled solely by temperature. This option has been found to improve simulations of both TRW and MXD at boreal sites. However, because the environmental controls on radial growth and cell wall thickening remain incompletely understood, this option should be applied and interpreted with caution.
 
-Because the RINGS3 parameters are not calibrated and the coupling framwork works best for drought-prone sites, so DON'T be surprised if the following coupling examples do not improve the model performance for Torneträsk at all! 
+Because the RINGS3 parameters are not calibrated and the coupling framework works best for drought-prone sites, so DON'T be surprised if the following coupling examples do not improve the model performance for Torneträsk at all! 
 
 ## Simple RINGS3 implementation
 
 First, load the example Torneträsk daily climate data and tree-ring chronologies.
 
-```{r load data}
+
+``` r
 library(virtualRings)
 
 ## Load daily climate data.
@@ -61,16 +58,17 @@ data(torncrn)
 
 Then, prepare parameter inputs. Users need to load the RINGS3 parameters in the `RINGS3_parameter_sheet.csv` file. In this file, users can modify the default parameter values and their bounds. 
 
-### Single model run
+### Single run
 
 The output of the `rings3R()` function is a list object containing several tree-ring metrics, including total tree-ring width (`trw`), mean tree-ring density (`meanden`), maximum density (`mxd`), minimum density (`mnd`), wood mass (`wmass`, i.e., the mass of cell wall), and number of xylem cells in each ring (`nXylem`). `trw` is in the unit of millimeter. Density parameters are in the unit of gram per cubic centimeter. Wood mass is for simulated radial files and has a unit of gram.
 
-```{r rings3 original single}
+
+``` r
 ## Build parameter inputs
 file_path <- system.file("extdata", "RINGS3_parameter_sheet.csv", package = "virtualRings")
 rings3_param <- read.csv(file_path)
 
-## For the single model run, use n_sets = 1 and default parameters will be used.
+## For the single run, use n_sets = 1 and default parameters will be used.
 param_input_single <- build_parameter(rings3_param, method = "mc", n_sets = 1)
 
 ## Run the original RINGS3 using a single set of parameters. 
@@ -83,24 +81,34 @@ rings3_ori_single_out <- rings3R(Temp = tornclim$Temp,
                                  parameters = param_input_single[[1]],
                                  control = list(nfi = 1))
 
-# Compare with observed MXD chronology.
+# Compare with observed MXD (top) and TRW (bottom) chronologies.
+op <- par(mfrow = c(2, 1), mar = c(4, 4, 1, 1))
 plot(1950:2004, scale(rings3_ori_single_out$mxd), type = "l", lwd = 2,
      ylab = "MXD (Z-scores)", xlab = "Year", ylim = c(-3.5,3.5))
 lines(1950:2004, scale(torncrn$mxd), col = 2, lwd = 2)
 legend("topright", legend = c("Simulated", "Observed"),
        col = c("black", "red"), lwd = 2, bty = "n")
 
-# Compare with observed TRW chronology.
 plot(1950:2004, scale(rings3_ori_single_out$trw), type = "l", lwd = 2,
      ylab = "TRW (Z-scores)", xlab = "Year", ylim = c(-3.5,3.5))
 lines(1950:2004, scale(torncrn$trw), col = 2, lwd = 2)
 legend("topright", legend = c("Simulated", "Observed"),
        col = c("black", "red"), lwd = 2, bty = "n")
+```
+
+<div class="figure">
+<img src="rings3-rings3-original-single-1.png" alt="plot of chunk rings3-original-single" width="100%" />
+<p class="caption">plot of chunk rings3-original-single</p>
+</div>
+
+``` r
+par(op)
 
 # Correlations.
 print(cor(rings3_ori_single_out$mxd, torncrn$mxd))
+#> [1] 0.538384
 print(cor(rings3_ori_single_out$trw, torncrn$trw))
-
+#> [1] 0.4542591
 ```
 
 The extended RINGS3 framework also requires outputs from a calibrated VSM simulation, which are provided in the example dataset `tornvsm`. 
@@ -110,7 +118,8 @@ The `tornvsm` dataset was generated using following workflow:
 (3) rerun VSM using the mean parameter values and the resulting outputs are stored as 'tornvsm'.
 Detailed calibration of VSM is described in the vignette for VSM.
 
-```{r rings3 extended single}
+
+``` r
 # Load the VSM simulation.
 data(tornvsm)
 
@@ -121,6 +130,20 @@ vsm_rate <- vsm2rings3_growth_rate(Temp = tornclim$Temp,
                                    rings3_gr_param = param_input_single[[1]],
                                    method = "nonlinear",
                                    make_plot = TRUE)
+```
+
+<div class="figure">
+<img src="rings3-rings3-extended-single-1.png" alt="plot of chunk rings3-extended-single" width="100%" />
+<p class="caption">plot of chunk rings3-extended-single</p>
+</div><div class="figure">
+<img src="rings3-rings3-extended-single-2.png" alt="plot of chunk rings3-extended-single" width="100%" />
+<p class="caption">plot of chunk rings3-extended-single</p>
+</div><div class="figure">
+<img src="rings3-rings3-extended-single-3.png" alt="plot of chunk rings3-extended-single" width="100%" />
+<p class="caption">plot of chunk rings3-extended-single</p>
+</div>
+
+``` r
 
 # Run the fully coupled RINGS3-VSM framework.
 rings3_vsm_full_single_out <- rings3R(Temp = tornclim$Temp,
@@ -133,7 +156,9 @@ rings3_vsm_full_single_out <- rings3R(Temp = tornclim$Temp,
                                       control = list(nfi = 1))
 
 print(cor(rings3_vsm_full_single_out$mxd, torncrn$mxd))
+#> [1] -0.2845807
 print(cor(rings3_vsm_full_single_out$trw, torncrn$trw))
+#> [1] 0.417143
 
 # Run the partially coupled RINGS3-VSM framework.
 rings3_vsm_partial_single_out <- rings3R(Temp = tornclim$Temp,
@@ -146,16 +171,18 @@ rings3_vsm_partial_single_out <- rings3R(Temp = tornclim$Temp,
                                          control = list(nfi = 1))
 
 print(cor(rings3_vsm_partial_single_out$mxd, torncrn$mxd))
+#> [1] 0.554977
 print(cor(rings3_vsm_partial_single_out$trw, torncrn$trw))
-
+#> [1] 0.4648708
 ```
 
-### Simulations with multiple parameter sets (multiple runs)
+### Simulations with multiple parameter sets (batch runs)
 
 RINGS3 simulations can be performed using multiple parameter sets for the same site. This can be implemented with the `run_rings3_batch()` function. Here, we only use the original RINGS3 as an example.
 
-```{r rings3 original multiple}
-## For the multiple model run, n_sets must be greater than 1 and parameter sets will be randomly generated from the parameter bounds. We use n_sets = 200 for a quicker demonstration. But simulate results might be not reliable at all!
+
+``` r
+## For the batch runs, n_sets must be greater than 1 and parameter sets will be randomly generated from the parameter bounds. We use n_sets = 200 for a quicker demonstration. Note that the simulated results might not be reliable at all!
 param_input_multiple <- build_parameter(rings3_param, method = "mc", n_sets = 200)
 
 ## Run RINGS3 using multiple set of parameters. Only key model outputs will be returned if return_all is set FALSE. 
@@ -179,7 +206,8 @@ Note that both the original RINGS3 model and the extended RINGS3-VSM coupling fr
 
 ### CMA-ES calibration of the original RINGS3
 
-```{r rings3 calibration MXD}
+
+``` r
 ## In this section, we demonstrate the calibration of the original RINGS3 and the RINGS-VSM extension (full coupling and partial coupling with VSM growth rates) against a single, dimensionless MXD chronology.
 
 ## Build climate input object
@@ -214,7 +242,18 @@ rings3_ori_cali_mxd <- rings3_calibration(clim = torn_clim_input,
                                                                 = 0.1))
 
 ## Visualize calibration results
-plot_calibration(rings3_ori_cali_mxd, plot_par = TRUE)
+plot_calibration(rings3_ori_cali_mxd, plot_par = TRUE,  par = c("r0", "ez_a", "ez_b", "tz_a", "tz_b", "m0"))
+```
+
+<div class="figure">
+<img src="rings3-rings3-calibration-MXD-1.png" alt="plot of chunk rings3-calibration-MXD" width="100%" />
+<p class="caption">plot of chunk rings3-calibration-MXD</p>
+</div><div class="figure">
+<img src="rings3-rings3-calibration-MXD-2.png" alt="plot of chunk rings3-calibration-MXD" width="100%" />
+<p class="caption">plot of chunk rings3-calibration-MXD</p>
+</div>
+
+``` r
 
 ## Calibrate fully coupled RINGS3 and return 10 best calibration results
 # In this example, RINGS3 also uses the cambial phenology simulated by VSM
@@ -239,6 +278,14 @@ rings3_vsm_full_cali_mxd <- rings3_calibration(clim = torn_clim_input,
 
 ## Visualize calibration results
 plot_calibration(rings3_vsm_full_cali_mxd, plot_par = FALSE)
+```
+
+<div class="figure">
+<img src="rings3-rings3-calibration-MXD-3.png" alt="plot of chunk rings3-calibration-MXD" width="100%" />
+<p class="caption">plot of chunk rings3-calibration-MXD</p>
+</div>
+
+``` r
 
 ## Calibrate partially coupled RINGS3 and return 10 best calibration results
 # In this example, RINGS3 does not use the cambial phenology simulated by VSM
@@ -261,11 +308,12 @@ rings3_vsm_partial_cali_mxd <- rings3_calibration(clim = torn_clim_input,
                                                                         = 0.1))
 
 ## Visualize calibration results
-plot_calibration(rings3_vsm_partial_cali_mxd, plot_par = FALSE)
+# plot_calibration(rings3_vsm_partial_cali_mxd, plot_par = FALSE)
 
 ```
 
-```{r rings3 calibration MXD unit}
+
+``` r
 ## In this section, we demonstrate the calibration of the original RINGS3 model against an MXD chronology rescaled to physical units.
 
 ## Prepare tree-ring data frame containing MXD and rescale it to the mean of 0.615 g cm-3 as used in @friend2022. But it should be noted that all these MXD estimates with physical units cannot represent the actual density measured from tree rings. 
@@ -289,11 +337,12 @@ rings3_ori_cali_mxd_unit <- rings3_calibration(clim = torn_clim_input,
                                                                      = 0.1))
 
 ## Visualize calibration results
-plot_calibration(rings3_ori_cali_mxd_unit, plot_par = FALSE)
+# plot_calibration(rings3_ori_cali_mxd_unit, plot_par = FALSE)
 
 ```
 
-```{r rings3 calibration TRW MXD}
+
+``` r
 ## In this section, we demonstrate the calibration of the original RINGS3 against both TRW and MXD chronologies.
 ## We have not thoroughly tested anything using this approach yet, so how much it can improve the overall model performance simulating both TRW and MXD is still little investigated. A greater 'maxit' value is recommended.
 
@@ -320,37 +369,133 @@ rings3_ori_cali_mxd_trw <- rings3_calibration(clim = torn_clim_input,
 plot_calibration(rings3_ori_cali_mxd_trw, plot_par = FALSE)
 ```
 
-## RIGNS3 sensitivity analysis
+<div class="figure">
+<img src="rings3-rings3-calibration-TRW-MXD-1.png" alt="plot of chunk rings3-calibration-TRW-MXD" width="100%" />
+<p class="caption">plot of chunk rings3-calibration-TRW-MXD</p>
+</div><div class="figure">
+<img src="rings3-rings3-calibration-TRW-MXD-2.png" alt="plot of chunk rings3-calibration-TRW-MXD" width="100%" />
+<p class="caption">plot of chunk rings3-calibration-TRW-MXD</p>
+</div>
 
-Sensitivity analysis is also available to test how sensitive RINGS3 is to the model parameters, using the function `rings3_sens_test()`. The analysis runs iteratively by varying one parameter according to user-defined range while keeping other parameters fixed (one-at-a-time sensitivity test).
+## RINGS3 sensitivity analysis
 
-```{r RINGS3 sensitivity}
+Sensitivity analysis is available to test how sensitive RINGS3 is to the model parameters, using the function `rings3_sens_test()`. Similar to VSM, two methods are provided: a local one-at-a-time (OAT) test and the Morris global screening method (@morris1991; @campolongo2007).
+
+### One-at-a-time (OAT) sensitivity test
+
+The OAT test varies one parameter across its bounds while keeping all other parameters at their default values. Model performance is evaluated with Pearson's r, RMSE, and KGE between the simulated and observed chronologies.
+
+
+``` r
 
 ## Build parameter input object. Use s_points = 10 to sample 10 data points with equal intervals for each parameter.
-rings3_param_stest <- build_parameter(rings3_param, method = "stest", s_points = 10)
+rings3_param_oat <- build_parameter(rings3_param, method = "oat", s_points = 10)
 
-## Run sensitivity analysis using the original RINGS3
-rings3_parameter_sensitivity <- rings3_sens_test(clim = torn_clim_input,
-                                                 parameters = rings3_param_stest,
-                                                 tr_obs = torncrn_mxd_input,
-                                                 tr_ind = "mxd",
-                                                 normalize = TRUE)
-
-## Visualize the output
-plot_sens_test(rings3_parameter_sensitivity)
-
-## Run sensitivity analysis using the fully coupled RINGS3-VSM. This example may show very poor results because the default parameters are for the original RINGS3 model.
-rings3_vsm_full_parameter_sensitivity <- rings3_sens_test(clim = torn_clim_input,
-                                                          parameters = rings3_param_stest,
-                                                          tr_obs = torncrn_mxd_input,
-                                                          tr_ind = "mxd",
-                                                          gr_coupling = TRUE,
-                                                          vsm_out = tornvsm,
-                                                          coupling_method = "nonlinear",
-                                                          full_rate = TRUE,
-                                                          normalize = TRUE)
+## Run the OAT sensitivity test using the original RINGS3
+rings3_oat <- rings3_sens_test(clim = torn_clim_input,
+                               parameters = rings3_param_oat,
+                               tr_obs = torncrn_mxd_input,
+                               tr_ind = "mxd",
+                               normalize = TRUE)
 
 ## Visualize the output
-plot_sens_test(rings3_vsm_full_parameter_sensitivity)
+plot_sens_test(rings3_oat)
+```
+
+<div class="figure">
+<img src="rings3-RINGS3-OAT-sensitivity-1.png" alt="plot of chunk RINGS3-OAT-sensitivity" width="100%" />
+<p class="caption">plot of chunk RINGS3-OAT-sensitivity</p>
+</div><div class="figure">
+<img src="rings3-RINGS3-OAT-sensitivity-2.png" alt="plot of chunk RINGS3-OAT-sensitivity" width="100%" />
+<p class="caption">plot of chunk RINGS3-OAT-sensitivity</p>
+</div>
+
+``` r
+
+## Run the OAT sensitivity test using the fully coupled RINGS3-VSM. This example may show very poor results because the default parameters are for the original RINGS3 model.
+# rings3_vsm_full_oat <- rings3_sens_test(clim = torn_clim_input,
+#                                         parameters = rings3_param_oat,
+#                                         tr_obs = torncrn_mxd_input,
+#                                         tr_ind = "mxd",
+#                                         gr_coupling = TRUE,
+#                                         vsm_out = tornvsm,
+#                                         coupling_method = "nonlinear",
+#                                         full_rate = TRUE,
+#                                         normalize = TRUE)
+
+## Visualize the output
+# plot_sens_test(rings3_vsm_full_oat)
 
 ```
+
+### Morris global screening
+
+The Morris method explores the whole parameter space. Each trajectory starts from a random point and changes one parameter at a time; the resulting elementary effects are summarized by `mu_star` (the mean absolute elementary effect, measuring the overall influence of a parameter) and `sigma` (the standard deviation of elementary effects, indicating nonlinear effects or interactions with other parameters). Each trajectory requires one more simulation than the number of non-fixed parameters. We use 10 trajectories here for a quick demonstration; more trajectories (e.g., 50) are recommended in practice.
+
+For RINGS3, the sensitivity can be evaluated in two ways, which can be combined. With `tr_obs`, model performance (r, RMSE, and KGE) against the observed chronologies is evaluated. With `check_median = TRUE`, the median of each simulated tree-ring index over the simulation period (e.g., `median_mxd`, in the units of the RINGS3 output) is evaluated, which does not require observations. The median is used instead of the mean to be robust to occasional numerical outliers in single years.
+
+Some parameter combinations may cause RINGS3 simulations to fail (e.g., when the chilling requirement for dormancy release is not met). Steps with a failed simulation are skipped, and the number of valid elementary effects is reported as `n_ee` in the summary. Parameter bounds in the parameter sheet should therefore be checked for the study site.
+
+
+``` r
+
+## Build parameter input object with 10 Morris trajectories
+rings3_param_morris <- build_parameter(rings3_param, method = "morris", n_traj = 10)
+
+## Run Morris screening of the original RINGS3 for the simulated TRW, MXD, and
+## mean density, without observations
+rings3_morris <- rings3_sens_test(clim = torn_clim_input,
+                                  parameters = rings3_param_morris,
+                                  tr_ind = c("trw", "mxd", "meanden"),
+                                  check_median = TRUE)
+
+## Summary statistics of the elementary effects for the simulated median MXD
+head(rings3_morris$summary[rings3_morris$summary$stat == "median_mxd", ])
+#>    param       stat n_ee           mu    mu_star mu_star_lo mu_star_hi
+#> 19    r0 median_mxd    4 -0.081477588 0.08147759 0.05817180 0.10478338
+#> 20    Ea median_mxd    4 -0.020278225 0.02028038 0.01419686 0.02729851
+#> 21   Eaw median_mxd    7 -0.199322118 0.24302348 0.14857471 0.31802551
+#> 22   res median_mxd    5 -0.227598693 0.22899799 0.05516893 0.40031110
+#> 23    m0 median_mxd    4  0.117220960 0.11722096 0.11045521 0.12398671
+#> 24    Km median_mxd    4 -0.005710067 0.01776783 0.01304744 0.02248821
+#>         sigma
+#> 19 0.05369932
+#> 20 0.01724279
+#> 21 0.31087704
+#> 22 0.40750515
+#> 23 0.01799536
+#> 24 0.02300352
+
+## Visualize the output: parameters ranked by mu_star (error bars show the
+## 20th to 80th percentiles of bootstrap resamples) and mu_star versus sigma
+# plot_sens_test(rings3_morris, stat = "median_trw")
+plot_sens_test(rings3_morris, stat = "median_mxd")
+```
+
+<div class="figure">
+<img src="rings3-RINGS3-Morris-screening-1.png" alt="plot of chunk RINGS3-Morris-screening" width="100%" />
+<p class="caption">plot of chunk RINGS3-Morris-screening</p>
+</div><div class="figure">
+<img src="rings3-RINGS3-Morris-screening-2.png" alt="plot of chunk RINGS3-Morris-screening" width="100%" />
+<p class="caption">plot of chunk RINGS3-Morris-screening</p>
+</div>
+
+``` r
+
+## Morris screening against the observed MXD chronology
+rings3_morris_obs <- rings3_sens_test(clim = torn_clim_input,
+                                      parameters = rings3_param_morris,
+                                      tr_obs = torncrn_mxd_input,
+                                      tr_ind = "mxd",
+                                      normalize = TRUE)
+
+plot_sens_test(rings3_morris_obs, stat = "r")
+```
+
+<div class="figure">
+<img src="rings3-RINGS3-Morris-screening-3.png" alt="plot of chunk RINGS3-Morris-screening" width="100%" />
+<p class="caption">plot of chunk RINGS3-Morris-screening</p>
+</div><div class="figure">
+<img src="rings3-RINGS3-Morris-screening-4.png" alt="plot of chunk RINGS3-Morris-screening" width="100%" />
+<p class="caption">plot of chunk RINGS3-Morris-screening</p>
+</div>

@@ -62,6 +62,8 @@
 #' # Load the Tornetrask daily climate data
 #' data(tornclim)
 #' 
+#' \donttest{
+#' set.seed(123)
 #' ## Run the original RINGS3 model using a single set of parameters
 #' rings3_single_out <- rings3R(Temp = tornclim$Temp,
 #'                       phi = tornclim$phi,
@@ -72,11 +74,11 @@
 #'                       
 #' # Visualization
 #' data(torncrn)
-#' \dontrun{
+#' plot(1950:2004, scale(rings3_single_out$mxd),
 #'      type = "l", lwd = 2, ylab = "MXD (Z-scores)", xlab = "Year", ylim = c(-3.5,3.5))
-#'      lines(1950:2004, scale(torncrn$mxd), col = 2, lwd = 2)
-#'      legend("topright", legend = c("Simulated", "Observed"),
-#'      col = c("black", "red"), lwd = 2, bty = "n")
+#' lines(1950:2004, scale(torncrn$mxd), col = 2, lwd = 2)
+#' legend("topright", legend = c("Simulated", "Observed"),
+#'        col = c("black", "red"), lwd = 2, bty = "n")
 #' 
 #' ## Run the RINGS3 model coupled with VSM output using a single set of parameters
 #' # Load VSM output
@@ -89,13 +91,7 @@
 #'                                    method = "nonlinear",
 #'                                    make_plot = FALSE)
 #'
-#' # Calculate dormancy matrix from the VSM output
-#' vsm_dormancy <- vsm_calc_dormancy(tornvsm, use = "sday")
-#' 
-#' # Run the coupled framework
-#' # This configuration may fail to reach carbon equilibrium; setting 
-#' # dormancy_matrix = NULL can avoid this issue.
-#' 
+#' # Run the coupled framework with VSM growth rates
 #' rings3_coupled_out <- rings3R(Temp = tornclim$Temp,
 #'                       phi = tornclim$phi,
 #'                       syear = 1950,
@@ -103,8 +99,20 @@
 #'                       parameters = param_input_single[[1]],
 #'                       growth_rate = vsm_rate,
 #'                       full_rate = TRUE,
-#'                       dormancy_matrix = vsm_dormancy,
 #'                       control = list(nfi = 1))
+#'
+#' # Cambial dormancy simulated by VSM can also be used, although with the
+#' # default parameters this configuration may fail to reach carbon equilibrium:
+#' # vsm_dormancy <- vsm_calc_dormancy(tornvsm, use = "sday")
+#' # rings3_coupled_out <- rings3R(Temp = tornclim$Temp,
+#' #                       phi = tornclim$phi,
+#' #                       syear = 1950,
+#' #                       eyear = 2004,
+#' #                       parameters = param_input_single[[1]],
+#' #                       growth_rate = vsm_rate,
+#' #                       full_rate = TRUE,
+#' #                       dormancy_matrix = vsm_dormancy,
+#' #                       control = list(nfi = 1))
 #' }
 #' 
 #' @export

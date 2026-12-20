@@ -26,8 +26,34 @@ two plots: the parameters ranked by \code{mu_star} with its bootstrap
 interval (20th to 80th percentiles), and the \code{mu_star} versus \code{sigma} diagram.
 }
 \examples{
-\dontrun{
+\donttest{
+set.seed(123)
+# Read the VSM parameter sheet and the White Mountains example data
+file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
+vsm_param <- read.csv(file_path)
+data(wmclim)
+data(wmcrn)
+clim_input <- build_climate_input(Temp = wmclim$Temp,
+                                  Prec = wmclim$Prec,
+                                  phi = wmclim$phi,
+                                  syear = 1956,
+                                  eyear = 1977)
+wmcrn_input <- wmcrn[wmcrn$Year \%in\% 1956:1977, "trw", drop = FALSE]
+
+# OAT test with 3 values per parameter
+vsm_oat <- vsm_sens_test(clim = clim_input,
+                         parameters = build_parameter(vsm_param, method = "oat",
+                                                      s_points = 3),
+                         tr_obs = wmcrn_input,
+                         tr_ind = "trw")
 plot_sens_test(vsm_oat)
+
+# Morris screening with 4 trajectories
+vsm_morris <- vsm_sens_test(clim = clim_input,
+                            parameters = build_parameter(vsm_param, method = "morris",
+                                                         n_traj = 4),
+                            tr_obs = wmcrn_input,
+                            tr_ind = "trw")
 plot_sens_test(vsm_morris, stat = "r")
 }
 

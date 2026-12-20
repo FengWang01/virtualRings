@@ -2,3 +2,7 @@
 ^\.Rproj\.user$
 ^data-raw$
 ^\.DS_Store$
+^vignettes/.*\.Rmd\.orig$
+^vignettes/precompile\.R$
+^test\.R$
+^test_vignette\.R$

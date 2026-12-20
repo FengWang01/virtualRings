@@ -20,6 +20,9 @@ percentiles across years (and across the best simulations for a
 calibration result). If \code{TRUE}, each selected year is plotted in a
 separate panel, with shading across the best simulations for a calibration result.}
 }
+\value{
+No return value, called for side effects (plots of the growth rates).
+}
 \description{
 Plots the daily growth rates simulated by VSM: the temperature-related
 (\code{GrT}), moisture-related (\code{GrW}), and day-length-related
@@ -28,9 +31,41 @@ Plots the daily growth rates simulated by VSM: the temperature-related
 modifier.
 }
 \examples{
-\dontrun{
+\donttest{
+set.seed(123)
+# Read the VSM parameter sheet and the White Mountains example data
+file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
+vsm_param <- read.csv(file_path)
+data(wmclim)
+data(wmcrn)
+clim_input <- build_climate_input(Temp = wmclim$Temp,
+                                  Prec = wmclim$Prec,
+                                  phi = wmclim$phi,
+                                  syear = 1956,
+                                  eyear = 1977)
+wmcrn_input <- wmcrn[wmcrn$Year \%in\% 1956:1977, "trw", drop = FALSE]
+
+# Growth rates of a single VSM run with the default parameters
+vsm_single_out <- vsmR(Temp = wmclim$Temp,
+                       Prec = wmclim$Prec,
+                       phi = wmclim$phi,
+                       syear = 1956,
+                       eyear = 1977,
+                       parameters = build_parameter(vsm_param, method = "mc",
+                                                    n_sets = 1)[[1]])
 plot_vsm_growth(vsm_single_out)
-plot_vsm_growth(vsm_calibration_mc, year = c(1959, 1967), by_year = FALSE)
+plot_vsm_growth(vsm_single_out, year = c(1959, 1967), by_year = TRUE)
+
+# Growth rates of the best simulations of a Monte Carlo calibration
+vsm_cali <- vsm_calibration(clim = clim_input,
+                            parameters = build_parameter(vsm_param, method = "mc",
+                                                         n_sets = 50),
+                            method = "mc",
+                            tr_obs = wmcrn_input,
+                            tr_ind = "trw",
+                            stat = "rmse",
+                            nbest = 10)
+plot_vsm_growth(vsm_cali, year = c(1959, 1967), by_year = TRUE)
 }
 
 }

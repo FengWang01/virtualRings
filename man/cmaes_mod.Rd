@@ -30,10 +30,4 @@ The original CMA-ES function from the R package 'cmaes' by Olaf Mersmann was mod
 \details{
 FW added another convergence check criteria based on the range of search space
 }
-\examples{
-\dontrun{
-result <- cmaes_mod(par, fn, ..., lower, upper, control = list())
-}
-
-}
 \keyword{internal}

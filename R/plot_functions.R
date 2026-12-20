@@ -13,7 +13,29 @@
 #' @return No return value, called for side effects (plots of the calibration results).
 #' 
 #' @examples
-#' \dontrun{
+#' \donttest{
+#' set.seed(123)
+#' # Read the VSM parameter sheet and the White Mountains example data
+#' file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
+#' vsm_param <- read.csv(file_path)
+#' data(wmclim)
+#' data(wmcrn)
+#' clim_input <- build_climate_input(Temp = wmclim$Temp,
+#'                                   Prec = wmclim$Prec,
+#'                                   phi = wmclim$phi,
+#'                                   syear = 1956,
+#'                                   eyear = 1977)
+#' wmcrn_input <- wmcrn[wmcrn$Year %in% 1956:1977, "trw", drop = FALSE]
+#'
+#' # Monte Carlo calibration of VSM with a small number of parameter sets
+#' vsm_cali <- vsm_calibration(clim = clim_input,
+#'                             parameters = build_parameter(vsm_param, method = "mc",
+#'                                                          n_sets = 50),
+#'                             method = "mc",
+#'                             tr_obs = wmcrn_input,
+#'                             tr_ind = "trw",
+#'                             stat = "rmse",
+#'                             nbest = 10)
 #' plot_calibration(vsm_cali)
 #' }
 #' 
@@ -166,8 +188,34 @@ plot_calibration <- function(x, plot_par = TRUE, par = NULL) {
 #' @return No return value, called for side effects (plots of the sensitivity test).
 #'
 #' @examples
-#' \dontrun{
+#' \donttest{
+#' set.seed(123)
+#' # Read the VSM parameter sheet and the White Mountains example data
+#' file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
+#' vsm_param <- read.csv(file_path)
+#' data(wmclim)
+#' data(wmcrn)
+#' clim_input <- build_climate_input(Temp = wmclim$Temp,
+#'                                   Prec = wmclim$Prec,
+#'                                   phi = wmclim$phi,
+#'                                   syear = 1956,
+#'                                   eyear = 1977)
+#' wmcrn_input <- wmcrn[wmcrn$Year %in% 1956:1977, "trw", drop = FALSE]
+#'
+#' # OAT test with 3 values per parameter
+#' vsm_oat <- vsm_sens_test(clim = clim_input,
+#'                          parameters = build_parameter(vsm_param, method = "oat",
+#'                                                       s_points = 3),
+#'                          tr_obs = wmcrn_input,
+#'                          tr_ind = "trw")
 #' plot_sens_test(vsm_oat)
+#'
+#' # Morris screening with 4 trajectories
+#' vsm_morris <- vsm_sens_test(clim = clim_input,
+#'                             parameters = build_parameter(vsm_param, method = "morris",
+#'                                                          n_traj = 4),
+#'                             tr_obs = wmcrn_input,
+#'                             tr_ind = "trw")
 #' plot_sens_test(vsm_morris, stat = "r")
 #' }
 #'
@@ -274,11 +322,44 @@ plot_sens_test <- function(x, stat = "r") {
 #'   percentiles across years (and across the best simulations for a
 #'   calibration result). If \code{TRUE}, each selected year is plotted in a
 #'   separate panel, with shading across the best simulations for a calibration result.
+#' @return No return value, called for side effects (plots of the growth rates).
 #'
 #' @examples
-#' \dontrun{
+#' \donttest{
+#' set.seed(123)
+#' # Read the VSM parameter sheet and the White Mountains example data
+#' file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
+#' vsm_param <- read.csv(file_path)
+#' data(wmclim)
+#' data(wmcrn)
+#' clim_input <- build_climate_input(Temp = wmclim$Temp,
+#'                                   Prec = wmclim$Prec,
+#'                                   phi = wmclim$phi,
+#'                                   syear = 1956,
+#'                                   eyear = 1977)
+#' wmcrn_input <- wmcrn[wmcrn$Year %in% 1956:1977, "trw", drop = FALSE]
+#'
+#' # Growth rates of a single VSM run with the default parameters
+#' vsm_single_out <- vsmR(Temp = wmclim$Temp,
+#'                        Prec = wmclim$Prec,
+#'                        phi = wmclim$phi,
+#'                        syear = 1956,
+#'                        eyear = 1977,
+#'                        parameters = build_parameter(vsm_param, method = "mc",
+#'                                                     n_sets = 1)[[1]])
 #' plot_vsm_growth(vsm_single_out)
-#' plot_vsm_growth(vsm_calibration_mc, year = c(1959, 1967), by_year = FALSE)
+#' plot_vsm_growth(vsm_single_out, year = c(1959, 1967), by_year = TRUE)
+#'
+#' # Growth rates of the best simulations of a Monte Carlo calibration
+#' vsm_cali <- vsm_calibration(clim = clim_input,
+#'                             parameters = build_parameter(vsm_param, method = "mc",
+#'                                                          n_sets = 50),
+#'                             method = "mc",
+#'                             tr_obs = wmcrn_input,
+#'                             tr_ind = "trw",
+#'                             stat = "rmse",
+#'                             nbest = 10)
+#' plot_vsm_growth(vsm_cali, year = c(1959, 1967), by_year = TRUE)
 #' }
 #'
 #' @export

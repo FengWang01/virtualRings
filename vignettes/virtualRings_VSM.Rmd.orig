@@ -1,0 +1,258 @@
+---
+title: "The virtualRings R package: VSM examples"
+author: "Feng Wang, Jeff Atkins, Kevin Anchukaitis, Matthew Dannenberg"
+date: "`r Sys.Date()`"
+abstract: "This vignette provides an overview of the virtualRings R package functions and workflow. We provide working examples to demonstrate the basic functionality of the package using example data."
+bibliography: ../inst/REFERENCES.bib
+output: 
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 3
+vignette: >
+  %\VignetteIndexEntry{The virtualRings R package: VSM examples}
+  %\VignetteEngine{knitr::rmarkdown}
+  \usepackage[utf8]{inputenc}
+---
+
+<!-- This vignette is precomputed because the model runs take too long for CRAN.
+     Edit virtualRings_VSM.Rmd.orig (not virtualRings_VSM.Rmd), then run
+     vignettes/precompile.R to regenerate virtualRings_VSM.Rmd and its figures. -->
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE,
+                      message = FALSE,
+                      warning = FALSE,
+                      cache = F,
+                      collapse = TRUE,
+                      comment = "#>",
+                      fig.path = "vsm-",
+                      fig.width = 6,
+                      fig.height = 5,
+                      dpi = 110,
+                      out.width = "100%")
+
+set.seed(123)
+```
+
+## Overview
+  
+`virtualRings` provides implementation of two process-based wood formation models, the Vaganov-Shashkin Model (VSM; @vaganov2006) and the RINGS3 model (@friend2022). VSM simulates radial tree growth (i.e., normalized ring width) while RINGS3 simulates radial growth and wood density.
+  
+This vignette demonstrates the basic workflow of the VSM implementation in `virtualRings`, including:
+
+- performing single or batch simulations of VSM and visualizing simulated growth rates;
+- calibrating the model; and
+- running local (one-at-a-time) and global (Morris) sensitivity analyses.
+
+In this example, we use a bristlecone pine ring-width chronology (spanning 1956 to 1977) from the White Mountains, California (@salzer2009) to demonstrate VSM implementation. The latitude of the White Mountain site is 37.45 ºN. Daily temperature and precipitation data used here are derived directly from (@anchukaitis2020).
+  
+## Simple VSM implementation
+  
+First, load the example White Mountain daily climate data and ring-width chronology.
+  
+```{r load-data}
+library(virtualRings)
+
+## Load daily climate data.
+data(wmclim)
+
+## Load tree-ring chronology.
+data(wmcrn)
+```
+
+Then, prepare parameter inputs. Users need to load the VSM parameters in the `VSM_parameter_sheet.csv` file. In this file, users can modify the default parameter values and their bounds.
+
+### Single run
+
+The output of the `vsmR()` function is a list object containing two types of simulated ring width. `trw` is an index normalized using the number of simulated xylem cells in each year divided by the average number of xylem cells across the full simulation periods. `trws` is an index based on simulated cell dimensions. However, the cell dimensions are not calibrated, thus, additional uncertainties may be introduced. Simulated daily growth rates due to temperature, moisture, and sunlight change are also provided in the `vsmR` output.
+
+```{r VSM-single}
+
+## Build parameter inputs
+file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
+vsm_param <- read.csv(file_path)
+
+## For the single run, use n_sets = 1 and default parameters will be used.
+param_input_single <- build_parameter(vsm_param, method = "mc", n_sets = 1)
+
+## Run VSM using a single set of parameters.
+vsm_single_out <- vsmR(Temp = wmclim$Temp, 
+                       Prec = wmclim$Prec, 
+                       phi = wmclim$phi, 
+                       syear = 1956, 
+                       eyear = 1977, 
+                       parameters = param_input_single[[1]])
+
+## Visualization
+data(wmcrn)
+plot(1956:1977, vsm_single_out$trw, type = "l", ylim = c(0, 1.5),
+     xlab = "Year",  ylab = "Normalized TRW")
+lines(1956:1977, wmcrn$trw, col = 2, lwd = 2)
+legend("topright", legend = c("Simulated", "Observed"),
+       col = c("black", "red"), lwd = 2, bty = "n")
+
+head(vsm_single_out)
+```
+
+The simulated daily growth rates can be visualized with `plot_vsm_growth()`: the temperature-related (`GrT`), moisture-related (`GrW`), and day-length-related (`GrE`) growth rates, and the overall growth rate (`Gr`). By default, the selected years are pooled, with lines showing the median and shading showing the 20th to 80th percentiles across years. Use `by_year = TRUE` to plot each year in a separate panel.
+
+```{r VSM-growth-rates}
+## Growth rates pooled over all simulated years
+plot_vsm_growth(vsm_single_out)
+
+## Growth rates of selected years, one panel per year
+plot_vsm_growth(vsm_single_out, year = c(1959, 1967), by_year = TRUE)
+```
+
+### Simulations with multiple parameter sets (batch runs)
+
+VSM simulations can be performed using multiple parameter sets for the same site. This can be implemented with the `run_vsm_batch()` function.
+
+```{r VSM-multiple}
+## For the batch runs, n_sets must be greater than 1 and parameter sets will be randomly generated from the parameter bounds. We use n_sets = 200 for a quicker demonstration.
+param_input_multiple <- build_parameter(vsm_param, method = "mc", n_sets = 200)
+
+## Run VSM using multiple set of parameters. Only key model outputs will be returned if return_all is set FALSE.
+vsm_multiple_out <- run_vsm_batch(Temp = wmclim$Temp, 
+                                  Prec = wmclim$Prec, 
+                                  phi = wmclim$phi, 
+                                  syear = 1956, 
+                                  eyear = 1977, 
+                                  parameters = param_input_multiple, 
+                                  return_all = TRUE)
+
+```
+
+## VSM calibration
+
+In many cases, the VSM parameters for simulating tree-ring formation are not directly available and therefore need to be calibrated by comparing observed and simulated ring-width series to obtain optimal model performance.
+
+In this example, we demonstrate the calibration of VSM using the `vsm_calibration()` function with two different methods: Monte Carlo (MC) and the Covariance Matrix Adaptation Evolution Strategy (CMA-ES; @hansen2001). Unlike `vsmR()` and `run_vsm_batch()`, the climate input used for `vsm_calibration()` must be an object generated by the `build_climate_input()` function.
+
+### Calibration using the Monte Carlo (MC) method
+
+The MC-based VSM calibration is evaluated according to the Root-Mean-Square-Error metric between simulated ("trw" in this example) and observed ring width. Other metrics including Pearson's correlation coefficient and Kling–Gupta Efficiency (kge) can also be used. Note that the kge metric is identical to Pearson's correlation when calibrating VSM because the VSM simulated ring widths are dimensionless.
+
+```{r VSM-Monte-Carlo-calibration}
+
+## Build climate input object
+# Temperature data can be smoothed to mimic the filtering effect close to cambium using the filter_temp argument. Here, we do not filter the temperature data in the climate input.
+wm_clim_input <- build_climate_input(Temp = wmclim$Temp, 
+                                     Prec = wmclim$Prec, 
+                                     phi = wmclim$phi,
+                                     syear = 1956, 
+                                     eyear = 1977, 
+                                     filter_Temp = FALSE, 
+                                     filter_type = NULL)
+
+## Build parameter input object
+vsm_param_mc <- build_parameter(vsm_param, method = "mc", n_sets = 200)
+
+## Calibrate VSM and return 10 best calibration results
+wmcrn_input <- wmcrn[wmcrn$Year %in% c(1956: 1977), "trw", drop = FALSE]
+
+vsm_calibration_mc <- vsm_calibration(clim = wm_clim_input, 
+                                      parameters = vsm_param_mc, 
+                                      nbest = 10, 
+                                      method = "mc", 
+                                      tr_obs = wmcrn_input, 
+                                      tr_ind = "trw", 
+                                      stat = "rmse")
+
+## Visualize calibration results
+plot_calibration(vsm_calibration_mc, plot_par = TRUE)
+
+## Get optimal parameters and their bounds from the nbest calibration results
+opt_parameters <- get_opt_parameter(vsm_calibration_mc)
+# head(opt_parameters)
+
+## Growth rates of the 10 best simulations: lines show the median and shading
+## shows the 20th to 80th percentiles across simulations and years
+plot_vsm_growth(vsm_calibration_mc)
+
+```
+
+### Calibration using the CMA-ES method
+
+The CMA-ES VSM calibration is evaluated according to the Pearson's correlation coefficient between simulated ("trws" in this example) and observed ring width. Note that CMA-ES calibration may take several hours to implement if the maximum number of iteration (generation) is over 1000. While we use 'maxit' = 50 here, one should consider increasing 'maxit' (e.g., to 500-1000) in practice.
+
+```{r VSM-CMA-ES-calibration}
+
+## Rename the input wmcrn chronology to be consistent with the simulated "trws"
+colnames(wmcrn_input) <- "trws"
+
+## Build parameter input object
+vsm_param_cmaes <- build_parameter(vsm_param, method = "cmaes")
+
+## Calibrate VSM and return 10 best calibration results
+vsm_calibration_cmaes <- vsm_calibration(clim = wm_clim_input, 
+                                         parameters = vsm_param_cmaes, 
+                                         nbest = 10, 
+                                         method = "cmaes", 
+                                         tr_obs = wmcrn_input, 
+                                         tr_ind = "trws", 
+                                         stat = "r",
+                                         cmaes_controls = list(sigma=2, mu=NULL,
+                                                               lambda=20, maxit=50,
+                                                               scale_factor=10, stoptol
+                                                               = 0.1))
+
+
+## Visualize calibration results
+## One may have noticed that the calibration statistics are much improved compared with the Monte Carlo method
+
+plot_calibration(vsm_calibration_cmaes, plot_par = TRUE)
+
+```
+
+## VSM sensitivity analysis
+
+Sensitivity analysis is available to test how sensitive VSM performance is to the model parameters, using the function `vsm_sens_test()`. Two methods are provided: a local one-at-a-time (OAT) test and the Morris global screening method (@morris1991; @campolongo2007). Model performance is evaluated with Pearson's r, RMSE, and KGE between the normalized simulated and observed chronologies.
+
+### One-at-a-time (OAT) sensitivity test
+
+The OAT test varies one parameter across its bounds while keeping all other parameters at their default values. The results are therefore conditional on the default parameter values.
+
+```{r VSM-OAT-sensitivity}
+
+## Build parameter input object. Use s_points = 10 to sample 10 data points with equal intervals for each parameter.
+vsm_param_oat <- build_parameter(vsm_param, method = "oat", s_points = 10)
+
+## Run the OAT sensitivity test
+names(wmcrn_input) <- "trw"
+vsm_oat <- vsm_sens_test(clim = wm_clim_input,
+                         parameters = vsm_param_oat,
+                         tr_obs = wmcrn_input,
+                         tr_ind = "trw")
+
+## Visualize the output
+plot_sens_test(vsm_oat)
+
+```
+
+### Morris global screening
+
+The Morris method explores the whole parameter space. Each trajectory starts from a random point and changes one parameter at a time; the resulting elementary effects are summarized by `mu_star` (the mean absolute elementary effect, measuring the overall influence of a parameter) and `sigma` (the standard deviation of elementary effects, indicating nonlinear effects or interactions with other parameters). Each trajectory requires one more simulation than the number of non-fixed parameters. We use 10 trajectories here for a quick demonstration; more trajectories (e.g., 50) are recommended in practice. Parameters can be excluded from screening by fixing them in the parameter sheet.
+
+```{r VSM-Morris-screening}
+
+## Build parameter input object with 10 Morris trajectories
+vsm_param_morris <- build_parameter(vsm_param, method = "morris", n_traj = 10)
+
+## Run Morris screening
+vsm_morris <- vsm_sens_test(clim = wm_clim_input,
+                            parameters = vsm_param_morris,
+                            tr_obs = wmcrn_input,
+                            tr_ind = "trw")
+
+## Summary statistics of the elementary effects
+head(vsm_morris$summary[vsm_morris$summary$stat == "r", ])
+
+## Visualize the output: parameters ranked by mu_star (error bars show the
+## 20th to 80th percentiles of bootstrap resamples) and mu_star versus sigma
+## This plot is generally consistent with the OAT sensivity analysis, showing 
+## that VSM performance is strongly affected by Tf1 and Tf2 using this example
+## chronology from the White Mountains.
+plot_sens_test(vsm_morris, stat = "r")
+
+```

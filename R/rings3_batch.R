@@ -35,13 +35,14 @@
 #'   or \code{NA} if a RINGS3 run fails.
 #'
 #' @examples
-#' \dontrun{
+#' \donttest{
+#' set.seed(123)
 #' # Read the standard RINGS3 parameter file in CSV format
 #' file_path <- system.file("extdata", "RINGS3_parameter_sheet.csv", package = "virtualRings")
 #' rings3_param <- read.csv(file_path)
 #' 
 #' # Build parameters by Monte Carlo sampling
-#' param_input_mc <- build_parameter(rings3_param, method = "mc", n_sets = 200)
+#' param_input_mc <- build_parameter(rings3_param, method = "mc", n_sets = 20)
 #' 
 #' # Load the Tornetrask daily climate data
 #' data(tornclim)
