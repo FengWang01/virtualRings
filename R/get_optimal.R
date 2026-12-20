@@ -1,4 +1,4 @@
-#' Get Optimal Parameters.
+#' Get Optimal Parameters
 #'
 #' Gets optimal simulation parameters from the best-performing calibrated
 #' outputs. 

@@ -2,7 +2,7 @@
 % Please edit documentation in R/helpers.R
 \name{inv_linearscaling}
 \alias{inv_linearscaling}
-\title{Inverse Scaling of Parameters for CMA-ES Calibration.}
+\title{Inverse Scaling of Parameters for CMA-ES Calibration}
 \usage{
 inv_linearscaling(x, min, max, scale_factor = 10)
 }
@@ -19,6 +19,6 @@ inv_linearscaling(x, min, max, scale_factor = 10)
 A vector of inverse-scaled parameters.
 }
 \description{
-Inverse Scaling of Parameters for CMA-ES Calibration.
+Inverse Scaling of Parameters for CMA-ES Calibration
 }
 \keyword{internal}

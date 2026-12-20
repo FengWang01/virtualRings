@@ -2,7 +2,7 @@
 % Please edit documentation in R/helpers.R
 \name{insert_cali_par}
 \alias{insert_cali_par}
-\title{Reinsert Parameters to be Calibrated into the List.}
+\title{Reinsert Parameters to be Calibrated into the List}
 \usage{
 insert_cali_par(cali_par, cali_names, full_par_list)
 }
@@ -17,6 +17,6 @@ insert_cali_par(cali_par, cali_names, full_par_list)
 A list of parameters with new calibration parameters inserted.
 }
 \description{
-Reinsert Parameters to be Calibrated into the List.
+Reinsert Parameters to be Calibrated into the List
 }
 \keyword{internal}

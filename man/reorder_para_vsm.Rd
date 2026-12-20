@@ -2,7 +2,7 @@
 % Please edit documentation in R/helpers.R
 \name{reorder_para_vsm}
 \alias{reorder_para_vsm}
-\title{Reorder Parameters for VSM Model (Internal).}
+\title{Reorder Parameters for VSM Model (Internal)}
 \usage{
 reorder_para_vsm(parameter_list)
 }

@@ -1,4 +1,4 @@
-#' Calculate dormancy matrix from VSM output.
+#' Calculate dormancy matrix from VSM output
 #' 
 #' Calculates a logical dormancy matrix from the output of a single VSM run.
 #' 
@@ -10,7 +10,7 @@
 #' @return A logical matrix (366 x number of years) indicating cambial dormancy.
 #' 
 #' @examples
-#' # Load calibrated VSM output for the Tornestrask site
+#' # Load calibrated VSM output for the Tornetrask site
 #' data(tornvsm)
 #' 
 #' # Calculate cambial dormancy using the temperature-controlled start day

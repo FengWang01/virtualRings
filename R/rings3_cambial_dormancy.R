@@ -1,4 +1,4 @@
-#' Calculate Dormancy Matrix Based on the Thermal Time Model.
+#' Calculate Dormancy Matrix Based on the Thermal Time Model
 #'
 #' @param Temp A 366 × n matrix of daily mean temperatures in degree C.
 #' @param dd_a Asymptote for calculation of heat sum on the day of cambial release.

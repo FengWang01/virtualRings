@@ -2,7 +2,7 @@
 % Please edit documentation in R/rings3_cambial_dormancy.R
 \name{rings3_calc_dormancy}
 \alias{rings3_calc_dormancy}
-\title{Calculate Dormancy Matrix Based on the Thermal Time Model.}
+\title{Calculate Dormancy Matrix Based on the Thermal Time Model}
 \usage{
 rings3_calc_dormancy(Temp, tfc, dd_a, dd_b, dd_k, eday = 231, syear)
 }
@@ -23,7 +23,7 @@ rings3_calc_dormancy(Temp, tfc, dd_a, dd_b, dd_k, eday = 231, syear)
 A numeric matrix (366 x number of years) of dormancy status.
 }
 \description{
-Calculate Dormancy Matrix Based on the Thermal Time Model.
+Calculate Dormancy Matrix Based on the Thermal Time Model
 }
 \details{
 Dormancy is assumed to resume at DOY 231 and follows the empirical function:

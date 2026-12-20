@@ -2,7 +2,7 @@
 % Please edit documentation in R/calc_dormancy.R
 \name{vsm_calc_dormancy}
 \alias{vsm_calc_dormancy}
-\title{Calculate dormancy matrix from VSM output.}
+\title{Calculate dormancy matrix from VSM output}
 \usage{
 vsm_calc_dormancy(x, use = "sday")
 }
@@ -20,7 +20,7 @@ A logical matrix (366 x number of years) indicating cambial dormancy.
 Calculates a logical dormancy matrix from the output of a single VSM run.
 }
 \examples{
-# Load calibrated VSM output for the Tornestrask site
+# Load calibrated VSM output for the Tornetrask site
 data(tornvsm)
 
 # Calculate cambial dormancy using the temperature-controlled start day

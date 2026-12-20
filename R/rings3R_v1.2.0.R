@@ -30,22 +30,22 @@
 #'
 #' @return A list containing the RINGS3 simulation output:
 #' \itemize{
-#'   \item{\code{startYear}: Start year of simulation.}
-#'   \item{\code{endYear}: End year of simulation.}
-#'   \item{\code{simulationLength}: Length of simulation. }
-#'   \item{\code{latitude}: Latitude of the site. }
-#'   \item{\code{trw}: Simulated total ring width in mm.}
-#'   \item{\code{mxd}: Simulated maximum density in g cm-3.}
-#'   \item{\code{mnd}: Simulated minimum density in g cm-3.}
-#'   \item{\code{meanden}: Simulated mean tree-ring density in g cm-3.}
-#'   \item{\code{wmass}: Simulated mean wood mass in g cm-3.}
-#'   \item{\code{nXylem}: Simulated number of xylem cells.}
-#'   \item{\code{den_profile}: Simulated density profile in each year with 
+#'   \item \code{startYear}: Start year of simulation.
+#'   \item \code{endYear}: End year of simulation.
+#'   \item \code{simulationLength}: Length of simulation. 
+#'   \item \code{latitude}: Latitude of the site. 
+#'   \item \code{trw}: Simulated total ring width in mm.
+#'   \item \code{mxd}: Simulated maximum density in g cm-3.
+#'   \item \code{mnd}: Simulated minimum density in g cm-3.
+#'   \item \code{meanden}: Simulated mean tree-ring density in g cm-3.
+#'   \item \code{wmass}: Simulated mean wood mass in g cm-3.
+#'   \item \code{nXylem}: Simulated number of xylem cells.
+#'   \item \code{den_profile}: Simulated density profile in each year with 
 #'   a spatial resolution of 1 mm. 
-#'   Returned when density diagnostics are enabled in \code{control}.}
-#'   \item{\code{startDay}: The first day of differentiation. }
-#'   \item{\code{endDay}: The last day of the differentiation. }
-#'   \item{\code{parameters}: A list of parameters used for RINGS3.}
+#'   Returned when density diagnostics are enabled in \code{control}.
+#'   \item \code{startDay}: The first day of differentiation. 
+#'   \item \code{endDay}: The last day of the differentiation. 
+#'   \item \code{parameters}: A list of parameters used for RINGS3.
 #' }
 #'
 #' @references 

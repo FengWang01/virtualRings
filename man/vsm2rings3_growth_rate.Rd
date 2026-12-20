@@ -25,18 +25,18 @@ rates in RINGS3.}
 \item{method}{Character. Method used to convert/scale VSM growth rates to RINGS3
 growth rates. Must be one of:
 \itemize{
-\item{\code{"linear"}: Dimensionless VSM growth rates are linearly scaled
+\item \code{"linear"}: Dimensionless VSM growth rates are linearly scaled
 according to RINGS3 growth rates within the \code{Tf1}-\code{Tf2} range.
 This scaling may reduce the peak growth rate relative to the original
 RINGS3 rate based on the Boltzmann-Arrhenius approach. Scaled growth rates
-are set to zero on days when the overall VSM growth rate is zero.}
-\item{\code{"nonlinear"}: Dimensionless VSM growth rates are nonlinearly
+are set to zero on days when the overall VSM growth rate is zero.
+\item \code{"nonlinear"}: Dimensionless VSM growth rates are nonlinearly
 scaled using a conversion equation derived from growth-rate calculations
 in VSM and RINGS3 within the \code{Tf1}-\code{Tf2} range. This method
 forces the scaled rates to match the RINGS3 rates within this range.
 As with the \code{"linear"} method, the maximum scaled growth rate may be
 lower than the original RINGS3 rate, and rates are set to zero on days
-when the overall VSM growth rate is zero.}
+when the overall VSM growth rate is zero.
 }}
 
 \item{make_plot}{Logical. Whether to plot a comparison of the VSM and RINGS3
@@ -58,7 +58,7 @@ rings3_param <- read.csv(file_path)
 # Build default parameter input for a single run
 param_input_single <- build_parameter(rings3_param, method = "mc", n_sets = 1)
 
-# Load the Tornestrask daily climate data
+# Load the Tornetrask daily climate data
 data(tornclim)
 data(tornvsm)
 

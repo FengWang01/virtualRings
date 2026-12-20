@@ -3,7 +3,7 @@
 \docType{data}
 \name{tornvsm}
 \alias{tornvsm}
-\title{Tornestrask VSM Output}
+\title{Tornetrask VSM Output}
 \format{
 A list with N rows and M variables:
 \describe{
@@ -27,6 +27,6 @@ A list with N rows and M variables:
 tornvsm
 }
 \description{
-Optimal VSM output for Tornestrask based on optimal calibrated data.
+Optimal VSM output for Tornetrask based on optimal calibrated data.
 }
 \keyword{datasets}

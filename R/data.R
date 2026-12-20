@@ -1,6 +1,6 @@
-#' Climate Data for Tornestrask
+#' Climate Data for Tornetrask
 #'
-#' Daily climate records (temperature, precipitation) and latitude for Tornestrask
+#' Daily climate records (temperature, precipitation) and latitude for Tornetrask
 #' used in calibrating/validating the RINGS3 model.
 #'
 #' @format A listing with three elements:
@@ -12,9 +12,9 @@
 #' @source Climate were extracted from Era5-land dataset by Munoz-Sabater et al. 2021.
 "tornclim"
 
-#' Tornestrask Tree-Ring Chronology for RINGS3 Calibration
+#' Tornetrask Tree-Ring Chronology for RINGS3 Calibration
 #'
-#' Standardized tree-ring data for Tornestrask.
+#' Standardized tree-ring data for Tornetrask.
 #'
 #' @format A data frame with N rows and M variables:
 #' \describe{
@@ -25,9 +25,9 @@
 #' @source This data came from Grudd (2008).
 "torncrn"
 
-#' Tornestrask VSM Output
+#' Tornetrask VSM Output
 #'
-#' Optimal VSM output for Tornestrask based on optimal calibrated data.
+#' Optimal VSM output for Tornetrask based on optimal calibrated data.
 #'
 #' @format A list with N rows and M variables:
 #' \describe{
@@ -75,7 +75,6 @@
 #'
 #' @source Climate were extracted from Era5-land dataset by Munoz-Sabater et al. 2021.
 "wmclim"
-
 
 #' Parameter set for the Vaganov-Shashkin model 
 #'

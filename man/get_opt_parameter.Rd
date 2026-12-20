@@ -2,7 +2,7 @@
 % Please edit documentation in R/get_optimal.R
 \name{get_opt_parameter}
 \alias{get_opt_parameter}
-\title{Get Optimal Parameters.}
+\title{Get Optimal Parameters}
 \usage{
 get_opt_parameter(x, nbest = NULL, para_ci = 0.05)
 }

@@ -1,4 +1,4 @@
-#' Calculate Input Temperature-Dependent Growth Rate for the RINGS3 Model.
+#' Calculate Input Temperature-Dependent Growth Rate for the RINGS3 Model
 #' 
 #' Calculate relative rate of radial cell growth (r) and a component of maximum rate of cell-wall growth.
 #' This function strictly follows the model design of Friend et al., (2022), https://doi.org/10.1038/s41467-022-35451-7.

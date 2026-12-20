@@ -1,4 +1,4 @@
-#' Computes Distance of Each Cell Center from Phloem in um (Internal).
+#' Computes Distance of Each Cell Center from Phloem in um (Internal)
 #' 
 #' @param D Numeric matrix. Distance of each cell center from phloem on DOY=1 (um).
 #' @param L Numeric matrix. Radial length at birth (um).

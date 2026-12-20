@@ -2,7 +2,7 @@
 % Please edit documentation in R/rings3_dist.R
 \name{rings3_dist}
 \alias{rings3_dist}
-\title{Computes Distance of Each Cell Center from Phloem in um (Internal).}
+\title{Computes Distance of Each Cell Center from Phloem in um (Internal)}
 \usage{
 rings3_dist(D, L, nfi, f_phloem, pz, ncells)
 }
@@ -23,6 +23,6 @@ rings3_dist(D, L, nfi, f_phloem, pz, ncells)
 A matrix of cell center from phloem.
 }
 \description{
-Computes Distance of Each Cell Center from Phloem in um (Internal).
+Computes Distance of Each Cell Center from Phloem in um (Internal)
 }
 \keyword{internal}

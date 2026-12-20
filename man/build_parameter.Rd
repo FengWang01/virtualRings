@@ -21,20 +21,20 @@ CSV file.}
 testing. Must be one of \code{"cmaes"}, \code{"mc"}, \code{"oat"}, or
 \code{"morris"} (default: \code{"cmaes"}).
 \itemize{
-\item{\code{"mc"}: Monte Carlo random sampling of parameter sets within
+\item \code{"mc"}: Monte Carlo random sampling of parameter sets within
 user-defined bounds, for \code{method = "mc"} in
-\code{\link{vsm_calibration}} or \code{\link{rings3_calibration}}.}
-\item{\code{"cmaes"}: Generates a structured parameter input for use with
-\code{\link{vsm_calibration}} or \code{\link{rings3_calibration}}.}
-\item{\code{"oat"}: Construct parameter sets for a local one-at-a-time
+\code{\link{vsm_calibration}} or \code{\link{rings3_calibration}}.
+\item \code{"cmaes"}: Generates a structured parameter input for use with
+\code{\link{vsm_calibration}} or \code{\link{rings3_calibration}}.
+\item \code{"oat"}: Construct parameter sets for a local one-at-a-time
 sensitivity test, in which each non-fixed parameter is varied across its
 bounds while all other parameters are held at their default values, with
-\code{\link{vsm_sens_test}} or \code{\link{rings3_sens_test}}.}
-\item{\code{"morris"}: Construct one-at-a-time trajectories for the Morris
+\code{\link{vsm_sens_test}} or \code{\link{rings3_sens_test}}.
+\item \code{"morris"}: Construct one-at-a-time trajectories for the Morris
 global screening method (Morris, 1991), in which elementary effects of each
 non-fixed parameter are evaluated at multiple randomly selected points
 across the parameter space, with \code{\link{vsm_sens_test}} or
-\code{\link{rings3_sens_test}}.}
+\code{\link{rings3_sens_test}}.
 }}
 
 \item{n_sets}{Integer (>= 1). Number of parameter sets for Monte Carlo calibration (default: \code{1000}).
@@ -64,6 +64,22 @@ A structured list of parameter sets:
 Converts parameters saved in CSV format into structured parameter sets for
 use in the VSM and RINGS3 models.
 }
+\details{
+Template parameter files are shipped in the package's \code{extdata} folder:
+\code{VSM_parameter_sheet.csv} and \code{RINGS3_parameter_sheet.csv}.
+Locate them with
+\code{system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")},
+and copy and edit them for your own sites.
+The same default parameter sets are also provided as package datasets
+\code{\link{vsm_param}} and \code{\link{rings3_param}}, which can be loaded
+directly with \code{data(vsm_param)} and \code{data(rings3_param)}.
+The default values in \code{VSM_parameter_sheet.csv} are the White Mountains
+bristlecone pine (\emph{Pinus longaeva}) parameters of Anchukaitis et al.
+(2020).
+
+The default values in \code{RINGS3_parameter_sheet.csv} are the Tornetrask
+Scots pine (\emph{Pinus sylvestris}) parameters of Friend et al. (2022).
+}
 \examples{
 # Read the standard VSM parameter file in CSV format
 file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
@@ -81,4 +97,11 @@ param_input_oat <- build_parameter(vsm_param, method = "oat", s_points = 10)
 # For Morris global screening (requires the 'sensitivity' package)
 param_input_morris <- build_parameter(vsm_param, method = "morris", n_traj = 10)
 
+}
+\references{
+\insertRef{anchukaitis2020}{virtualRings}
+
+\insertRef{friend2022}{virtualRings}
+
+\insertRef{morris1991}{virtualRings}
 }

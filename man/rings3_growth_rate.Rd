@@ -2,7 +2,7 @@
 % Please edit documentation in R/rings3_growth_rate.R
 \name{rings3_growth_rate}
 \alias{rings3_growth_rate}
-\title{Calculate Input Temperature-Dependent Growth Rate for the RINGS3 Model.}
+\title{Calculate Input Temperature-Dependent Growth Rate for the RINGS3 Model}
 \usage{
 rings3_growth_rate(Temp, gr_parameters)
 }

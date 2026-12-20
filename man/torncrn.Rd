@@ -3,7 +3,7 @@
 \docType{data}
 \name{torncrn}
 \alias{torncrn}
-\title{Tornestrask Tree-Ring Chronology for RINGS3 Calibration}
+\title{Tornetrask Tree-Ring Chronology for RINGS3 Calibration}
 \format{
 A data frame with N rows and M variables:
 \describe{
@@ -19,6 +19,6 @@ This data came from Grudd (2008).
 torncrn
 }
 \description{
-Standardized tree-ring data for Tornestrask.
+Standardized tree-ring data for Tornetrask.
 }
 \keyword{datasets}

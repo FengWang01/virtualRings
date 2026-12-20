@@ -2,7 +2,7 @@
 % Please edit documentation in R/helpers.R
 \name{linearscaling}
 \alias{linearscaling}
-\title{Linear Scaling of Parameters for CMA-ES Calibration.}
+\title{Linear Scaling of Parameters for CMA-ES Calibration}
 \usage{
 linearscaling(x, min, max, scale_factor = 10)
 }
@@ -19,6 +19,6 @@ linearscaling(x, min, max, scale_factor = 10)
 A vector of scaled parameters.
 }
 \description{
-Linear Scaling of Parameters for CMA-ES Calibration.
+Linear Scaling of Parameters for CMA-ES Calibration
 }
 \keyword{internal}

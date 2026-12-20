@@ -3,7 +3,7 @@
 \docType{data}
 \name{tornclim}
 \alias{tornclim}
-\title{Climate Data for Tornestrask}
+\title{Climate Data for Tornetrask}
 \format{
 A listing with three elements:
 \describe{
@@ -19,7 +19,7 @@ Climate were extracted from Era5-land dataset by Munoz-Sabater et al. 2021.
 tornclim
 }
 \description{
-Daily climate records (temperature, precipitation) and latitude for Tornestrask
+Daily climate records (temperature, precipitation) and latitude for Tornetrask
 used in calibrating/validating the RINGS3 model.
 }
 \keyword{datasets}
