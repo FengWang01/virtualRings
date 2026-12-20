@@ -7,7 +7,7 @@ virtualRings is an R package that implements two process-based wood formation mo
 ## Installation
 
 
-To install the development version (v1.2.0):
+To install the development version (v2.0.0):
 
 ``` 
 devtools::install_github("FengWang01/virtualRings")

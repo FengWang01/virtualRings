@@ -38,7 +38,7 @@
 #'                                   Prec = wmclim$Prec, 
 #'                                   phi = wmclim$phi, 
 #'                                   syear = 1956, 
-#'                                   eyear = 1975, 
+#'                                   eyear = 1977, 
 #'                                   parameters = param_input_mc, 
 #'                                   return_all = FALSE)
 #' }
@@ -55,10 +55,7 @@ run_vsm_batch <- function(Temp, Prec, phi, syear, eyear, parameters, return_all 
     stop("Package 'future.apply' is required but not installed.")}
   
   if (return_all) {
-    res_out <- c("startYear", "endYear", "simulationLength", "latitude", 
-                 "trw", "trws", "nXylem", "ncambium", "cellCount", "Gr", "GrT", "GrW",
-                 "GrE", "transpiration", "sm", "soilDepth", "fday", "startDay",
-                 "endDay", "parameters")
+    res_out <- NULL  # keep every element returned by vsmR()
   } else {
     res_out <- c("startYear", "endYear", "trw", "trws", "nXylem", "cellCount", "Gr", "GrT", 
                  "GrW", "GrE", "fday", "startDay", "endDay", "parameters")
@@ -73,13 +70,16 @@ run_vsm_batch <- function(Temp, Prec, phi, syear, eyear, parameters, return_all 
   res <- future.apply::future_lapply(parameters, function(par) {
 
     # Remove some large matrices in the output which are less useful...
-    vsm_out <- tryCatch(vsmR(Temp = Temp,
-                             Prec = Prec,
-                             phi = phi,
-                             syear = syear,
-                             eyear = eyear,
-                             parameters = par)[res_out],
-                        error = function(e) rep(NA, 1))  # fallback if model crashes
+    vsm_out <- tryCatch({
+      out <- vsmR(Temp = Temp,
+                  Prec = Prec,
+                  phi = phi,
+                  syear = syear,
+                  eyear = eyear,
+                  parameters = par)
+      if (!is.null(res_out)) out <- out[res_out]
+      out
+    }, error = function(e) rep(NA, 1))  # fallback if model crashes
     class(vsm_out) <- "vsm_out"
     return(vsm_out)
   }, future.seed = TRUE)

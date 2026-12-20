@@ -1,6 +1,6 @@
 Package: virtualRings
 Title: Process-Based Tree Growth Modeling and Parameter Calibration
-Version: 1.1.1
+Version: 2.0.0
 Authors@R: 
     c(person("Feng", "Wang",
              email = "feng.wang@iowa.edu",

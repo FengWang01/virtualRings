@@ -33,6 +33,8 @@
 #'   \item{\code{GrE}: Energy-related growth rate (unitless, 366 days).}
 #'   \item{\code{transpiration}: Transpiration (366 x number of years).}
 #'   \item{\code{sm}: Soil moisture (366 x number of years).}
+#'   \item{\code{snowdepth}: Snow depth (366 x number of years).}
+#'   \item{\code{snowmelt}: Snowmelt (366 x number of years).}
 #'   \item{\code{soilDepth}: Soil depth (366 x number of years).}
 #'   \item{\code{fday}: First day of tree growth.}
 #'   \item{\code{startDay}: Day of the first differentiation.}

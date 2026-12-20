@@ -53,7 +53,7 @@ vsm_multiple_out <- run_vsm_batch(Temp = wmclim$Temp,
                                   Prec = wmclim$Prec, 
                                   phi = wmclim$phi, 
                                   syear = 1956, 
-                                  eyear = 1975, 
+                                  eyear = 1977, 
                                   parameters = param_input_mc, 
                                   return_all = FALSE)
 }
