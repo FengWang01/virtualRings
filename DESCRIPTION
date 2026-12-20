@@ -33,11 +33,11 @@ Imports:
     magrittr,
     dplyr,
     Rdpack,
-    cowplot
+    cowplot,
+    sensitivity
 Suggests:
     knitr,
-    rmarkdown,
-    sensitivity
+    rmarkdown
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0
 LazyData: true

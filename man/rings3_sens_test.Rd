@@ -7,7 +7,7 @@
 rings3_sens_test(
   clim,
   parameters,
-  tr_obs,
+  tr_obs = NULL,
   tr_ind = "mxd",
   normalize = TRUE,
   test_model_par = NULL,
@@ -16,7 +16,8 @@ rings3_sens_test(
   coupling_method = NULL,
   full_rate = TRUE,
   vsm_dormancy = FALSE,
-  vsm_dormancy_use = "sday"
+  vsm_dormancy_use = "sday",
+  check_median = FALSE
 )
 }
 \arguments{
@@ -24,10 +25,13 @@ rings3_sens_test(
 \code{\link{build_climate_input}}.}
 
 \item{parameters}{A parameter list returned from
-\code{\link{build_parameter}} using \code{method = "stest"}.}
+\code{\link{build_parameter}} using \code{method = "oat"} or
+\code{method = "morris"}.}
 
-\item{tr_obs}{Numeric vector, matrix, or data frame containing one or more
-observed tree-ring chronologies. NA values are not allowed.}
+\item{tr_obs}{Numeric vector, matrix, data frame, or \code{NULL} (default)
+containing one or more observed tree-ring chronologies. NA values are not
+allowed. Required for the OAT test. For Morris screening, it can be
+\code{NULL} if \code{check_median = TRUE}.}
 
 \item{tr_ind}{Character scalar or vector. Tree-ring indices used for
 sensitivity test (default: \code{"mxd"}). Must match the simulated tree-ring
@@ -38,9 +42,10 @@ or \code{"wmass"}.}
 normalized observed and simulated data (default: \code{TRUE}).}
 
 \item{test_model_par}{Character vector or \code{NULL}. Parameters included
-in the sensitivity test. If \code{NULL} (default), all non-fixed
-parameters in \code{parameters} are tested. Otherwise, a subset of
-parameters can be specified, e.g., \code{c("Ea", "Eaw")}.}
+in the OAT test. If \code{NULL} (default), all non-fixed parameters in
+\code{parameters} are tested. Otherwise, a subset of parameters can be
+specified, e.g., \code{c("Ea", "Eaw")}. Ignored for Morris screening,
+for which parameters are fixed in the parameter sheet instead.}
 
 \item{gr_coupling}{Logical. Whether to couple RINGS3 growth rates with
 VSM output.}
@@ -63,64 +68,122 @@ VSM output (default: \code{FALSE}).}
 
 \item{vsm_dormancy_use}{Character. Start-day definition for VSM-simulated
 cambial dormancy. Must be either \code{"sday"} (default) or \code{"fday"}.}
+
+\item{check_median}{Logical. Whether to also evaluate the sensitivity of
+the median of each simulated tree-ring index in \code{tr_ind} over the
+simulation period, which does not use \code{tr_obs} (default:
+\code{FALSE}). The median is used instead of the mean to be robust to
+occasional numerical outliers in single years. Only used for Morris
+screening.}
 }
 \value{
-A list containing Pearson's r, root mean square error (RMSE), and
-Kling-Gupta efficiency (KGE; Gupta et al. (2009) and Tang et al., (2021))
-from sensitivity tests of different parameters.
+For the OAT test, an object of class \code{"rings3_oat"}: a list
+with one data frame per tested parameter, containing the parameter values
+and the corresponding r, RMSE, and KGE.
+
+For Morris screening, an object of class \code{"rings3_morris"}: a list
+containing
+\describe{
+\item{\code{summary}}{A data frame with \code{n_ee}, \code{mu},
+\code{mu_star} with its bootstrap interval (20th to 80th percentiles;
+\code{mu_star_lo}, \code{mu_star_hi}), and \code{sigma} for each
+parameter and metric.}
+\item{\code{ee}}{A data frame of all elementary effects.}
+\item{\code{sim}}{A data frame of the metrics for each simulation, with
+the trajectory it belongs to.}
+}
 }
 \description{
 Runs a sensitivity test to identify RINGS3 parameters to which model
-performance is sensitive.
+performance or simulated tree-ring indices are sensitive, using either a
+local one-at-a-time (OAT) test or the Morris global screening method.
+}
+\details{
+With \code{tr_obs}, model performance is evaluated with Pearson's r, root
+mean square error (RMSE), and Kling-Gupta efficiency (KGE; Gupta et al.,
+2009; Tang et al., 2021) between the simulated and observed chronologies.
+With \code{check_median = TRUE}, the median of each simulated tree-ring
+index (e.g., \code{median_mxd}, in the units of the RINGS3 output) is also
+evaluated.
+
+In the OAT test (\code{method = "oat"}), each non-fixed parameter is varied
+across its bounds while all other parameters are held at their default
+values. The results thus depend on the default parameter values.
+
+In Morris screening (\code{method = "morris"}; Morris, 1991), each
+trajectory starts from a random point in the parameter space and changes one
+parameter at a time. The elementary effect of a parameter is the change in
+the metric divided by the change in the parameter, expressed as a fraction
+of its range. For each parameter, \code{mu_star} (the mean absolute
+elementary effect; Campolongo et al., 2007) measures its overall influence,
+and \code{sigma} (the standard deviation of elementary effects) indicates
+nonlinear effects or interactions with other parameters. Steps with a failed
+simulation are skipped, and the number of valid elementary effects is
+reported as \code{n_ee}. The uncertainty of \code{mu_star} is given by the
+20th to 80th percentiles of 1000 bootstrap resamples of the elementary
+effects.
 }
 \examples{
 # Read the standard RINGS3 parameter file in CSV format
 file_path <- system.file("extdata", "RINGS3_parameter_sheet.csv", package = "virtualRings")
 rings3_param <- read.csv(file_path)
 
-# Build parameters for sensitivity test
-param_input_stest <- build_parameter(rings3_param, method = "stest", s_points = 10)
-
 # Load the Tornetrask daily climate data
 data(tornclim)
 
 # Build climate input
-torn_clim_input <- build_climate_input(Temp = tornclim$Temp, 
-                                      phi = tornclim$phi, 
-                                      syear = 1950, 
+torn_clim_input <- build_climate_input(Temp = tornclim$Temp,
+                                      phi = tornclim$phi,
+                                      syear = 1950,
                                       eyear = 2004)
 
 # Load the Tornetrask tree-ring chronologies
 data(torncrn)
 torncrn_mxd_input <- torncrn[torncrn$Year \%in\% 1950:2004, "mxd", drop = FALSE]
 
-# Run sensitivity test of the original RINGS3 all non-fixed parameters
-rings3_ori_sens_test <- rings3_sens_test(clim = torn_clim_input, 
-                                        parameters = param_input_stest, 
-                                        tr_obs = torncrn_mxd_input, 
-                                        tr_ind = "mxd", 
-                                        normalize = TRUE)
-                                        
-# Visualize results
-plot_sens_test(rings3_ori_sens_test)
+# Local one-at-a-time sensitivity test of the original RINGS3
+param_input_oat <- build_parameter(rings3_param, method = "oat", s_points = 10)
+rings3_oat <- rings3_sens_test(clim = torn_clim_input,
+                               parameters = param_input_oat,
+                               tr_obs = torncrn_mxd_input,
+                               tr_ind = "mxd",
+                               normalize = TRUE)
+plot_sens_test(rings3_oat)
 
 \dontrun{
+# Morris global screening of the original RINGS3 (requires the
+# 'sensitivity' package): performance against observed MXD and
+# sensitivity of the simulated median MXD
+param_input_morris <- build_parameter(rings3_param, method = "morris", n_traj = 10)
+rings3_morris <- rings3_sens_test(clim = torn_clim_input,
+                                  parameters = param_input_morris,
+                                  tr_obs = torncrn_mxd_input,
+                                  tr_ind = "mxd",
+                                  check_median = TRUE)
+plot_sens_test(rings3_morris, stat = "r")
+plot_sens_test(rings3_morris, stat = "median_mxd")
+
+# Sensitivity of the simulated medians only, without observations
+rings3_morris_median <- rings3_sens_test(clim = torn_clim_input,
+                                         parameters = param_input_morris,
+                                         tr_ind = c("trw", "mxd", "meanden"),
+                                         check_median = TRUE)
+plot_sens_test(rings3_morris_median, stat = "median_trw")
+
 # Sensitivity test of RINGS3 fully coupled with VSM all non-fixed parameters
 data(tornvsm)
-rings3_vsm_full_sens_test <- rings3_sens_test(clim = torn_clim_input, 
-                                              parameters = param_input_stest, 
-                                              tr_obs = torncrn_mxd_input,  
-                                              tr_ind = "mxd", 
-                                              gr_coupling = TRUE,
-                                              full_rate = TRUE,
-                                              vsm_out = tornvsm,
-                                              normalize = TRUE,
-                                              coupling_method = "nonlinear",
-                                              vsm_dormancy = TRUE,
-                                              vsm_dormancy_use = "sday")
-                                             
-# Visualize results
-plot_sens_test(rings3_vsm_full_sens_test)
+rings3_vsm_full_oat <- rings3_sens_test(clim = torn_clim_input,
+                                        parameters = param_input_oat,
+                                        tr_obs = torncrn_mxd_input,
+                                        tr_ind = "mxd",
+                                        gr_coupling = TRUE,
+                                        full_rate = TRUE,
+                                        vsm_out = tornvsm,
+                                        normalize = TRUE,
+                                        coupling_method = "nonlinear",
+                                        vsm_dormancy = TRUE,
+                                        vsm_dormancy_use = "sday")
+plot_sens_test(rings3_vsm_full_oat)
 }
 
 }
@@ -128,4 +191,8 @@ plot_sens_test(rings3_vsm_full_sens_test)
 \insertRef{gupta2009}{virtualRings}
 
 \insertRef{tang2021}{virtualRings}
+
+\insertRef{morris1991}{virtualRings}
+
+\insertRef{campolongo2007}{virtualRings}
 }

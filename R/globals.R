@@ -53,7 +53,7 @@ utils::globalVariables(c(
   "year", "n_days", "doy", "clim", "DOY",  "rate", "lo", "hi",
   "ID", "Var2", "value", "med", "med_label", "Year", "variable", "type",
   "VSM", "RINGS3", "VSM_phase2", "RINGS3_wall",
-  "P5", "P50", "P95",
+  "P5", "P50", "P95", "param", "mu_star", "mu_star_lo", "mu_star_hi",
   
   # Variables from climate data
   "Temp",

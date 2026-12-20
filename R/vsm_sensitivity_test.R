@@ -38,17 +38,21 @@
 #' influence, and \code{sigma} (the standard deviation of elementary effects)
 #' indicates nonlinear effects or interactions with other parameters. Steps
 #' with a failed simulation are skipped, and the number of valid
-#' elementary effects is reported as \code{n_ee}.
-#' 
-#' @return For the OAT test, an object of class \code{"vsm_oat_test"}:
+#' elementary effects is reported as \code{n_ee}. The uncertainty of
+#' \code{mu_star} is given by the 20th to 80th percentiles of 1000 bootstrap
+#' resamples of the elementary effects.
+#'
+#' @return For the OAT test, an object of class \code{"vsm_oat"}:
 #'   a list with one data frame per tested parameter, containing the parameter
 #'   values and the corresponding r, RMSE, and KGE.
 #'
-#'   For Morris screening, an object of class \code{"vsm_morris_test"}: a list
+#'   For Morris screening, an object of class \code{"vsm_morris"}: a list
 #'   containing
 #'   \describe{
 #'     \item{\code{summary}}{A data frame with \code{n_ee}, \code{mu},
-#'     \code{mu_star}, and \code{sigma} for each parameter and metric.}
+#'     \code{mu_star} with its bootstrap interval (20th to 80th percentiles;
+#'     \code{mu_star_lo}, \code{mu_star_hi}), and \code{sigma} for each
+#'     parameter and metric.}
 #'     \item{\code{ee}}{A data frame of all elementary effects.}
 #'     \item{\code{sim}}{A data frame of r, RMSE, and KGE for each simulation,
 #'     with the trajectory it belongs to.}
@@ -85,20 +89,20 @@
 #'
 #' # Local one-at-a-time sensitivity test on all non-fixed parameters
 #' param_input_oat <- build_parameter(vsm_param, method = "oat", s_points = 10)
-#' vsm_oat_test <- vsm_sens_test(clim = clim_input,
-#'                               parameters = param_input_oat,
-#'                               tr_obs = wmcrn_input,
-#'                               tr_ind = "trws")
+#' vsm_oat <- vsm_sens_test(clim = clim_input,
+#'                          parameters = param_input_oat,
+#'                          tr_obs = wmcrn_input,
+#'                          tr_ind = "trws")
 #' plot_sens_test(vsm_oat)
 #'
-#' # Morris global screening
-#'  param_input_morris <- build_parameter(vsm_param, method = "morris", n_traj = 4)
-#'  vsm_morris_test <- vsm_sens_test(clim = clim_input,
-#'                                   parameters = param_input_morris,
-#'                                   tr_obs = wmcrn_input,
-#'                                   tr_ind = "trws")
+#' # Morris global screening 
+#' param_input_morris <- build_parameter(vsm_param, method = "morris", n_traj = 4)
+#' vsm_morris <- vsm_sens_test(clim = clim_input,
+#'                             parameters = param_input_morris,
+#'                             tr_obs = wmcrn_input,
+#'                             tr_ind = "trws")
 #' plot_sens_test(vsm_morris)
-#' 
+#'  
 #' @export
 
 vsm_sens_test <- function(clim, parameters, tr_obs, tr_ind = "trw", test_model_par = NULL) {
@@ -209,7 +213,7 @@ vsm_sens_test <- function(clim, parameters, tr_obs, tr_ind = "trw", test_model_p
     stat_res <- list(summary = morris_summary(ee, names(attr(parameters, "lower_bnd"))),
                      ee = ee,
                      sim = stat_df)
-    class(stat_res) <- "vsm_morris_test"
+    class(stat_res) <- "vsm_morris"
     return(stat_res)
   }
   
@@ -274,7 +278,7 @@ vsm_sens_test <- function(clim, parameters, tr_obs, tr_ind = "trw", test_model_p
   })
 
   names(stat_res) <- test_model_par
-  class(stat_res) <- "vsm_sensitivity_test"
+  class(stat_res) <- "vsm_oat"
   
   return(stat_res)
 }

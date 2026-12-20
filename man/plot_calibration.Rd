@@ -7,22 +7,22 @@
 plot_calibration(x, plot_par = TRUE, par = NULL)
 }
 \arguments{
-\item{x}{A \code{vsm_calibration_result} or \code{rings3_calibration_result} object.}
+\item{x}{A \code{"vsm_calibration_result"} or \code{"rings3_calibration_result"} object.}
 
 \item{plot_par}{Logical. Whether to plot distributions of calibrated
 parameters (default: \code{TRUE}).}
 
-\item{par}{Character vector. Names of parameters to plot.
-If not defined:
-plot c("Tf1", "Tf2", "Tf3", "Tf4", "Wf1", "Wf2", "Wf3", "Wf4")
-for a \code{vsm_calibration_result} object.
-plot all parameters if not defined for a \code{rings3_calibration_result} object.}
+\item{par}{Character vector or \code{NULL}. Names of parameters to plot. If
+\code{NULL} (default), \code{Tf1}-\code{Tf4} and \code{Wf1}-\code{Wf4} are
+plotted for VSM, and all non-fixed parameters for RINGS3.}
 }
 \value{
 No return value, called for side effects (plots of the calibration results).
 }
 \description{
-Plot Calibration Results
+Plots the simulated and observed chronologies with the distributions of
+\code{r}, \code{rmse}, and \code{kge}, and the distributions of the
+calibrated parameters.
 }
 \examples{
 \dontrun{

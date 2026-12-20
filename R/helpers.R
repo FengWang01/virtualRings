@@ -190,7 +190,7 @@ morris_ee <- function(parameters, stat_df) {
         linearscaling(unlist(sets[[i]][free]), lower_bnd, upper_bnd, scale_factor = 1)
       j <- which(d != 0)
       if (length(j) != 1) return(NULL)
-      ee <- (unlist(y[i + 1, ]) - unlist(y[i, ])) / d[j]
+      ee <- (unlist(y[i + 1, , drop = FALSE]) - unlist(y[i, , drop = FALSE])) / d[j]
       data.frame(traj = t, param = free[j], as.list(ee))
     }))
   }))
@@ -200,21 +200,32 @@ morris_ee <- function(parameters, stat_df) {
 #'
 #' @param ee A data frame returned by \code{morris_ee}.
 #' @param free Character vector of parameter names, in the order to report.
+#' @param n_boot Integer. Number of bootstrap resamples for the confidence
+#'   interval of \code{mu_star} (default: 1000).
 #' @return A data frame with the number of valid elementary effects
 #'   (\code{n_ee}), their mean (\code{mu}), mean absolute value
-#'   (\code{mu_star}), and standard deviation (\code{sigma}) for each
-#'   parameter and output statistic.
+#'   (\code{mu_star}) with its bootstrap interval (20th to 80th percentiles;
+#'   \code{mu_star_lo}, \code{mu_star_hi}), and standard deviation
+#'   (\code{sigma}) for each parameter and output statistic.
 #' @keywords internal
 #' @noRd
-morris_summary <- function(ee, free) {
+morris_summary <- function(ee, free, n_boot = 1000) {
   stats <- setdiff(names(ee), c("traj", "param"))
   do.call(rbind, lapply(stats, function(s) {
     do.call(rbind, lapply(free, function(p) {
       e <- ee[[s]][ee$param == p]
       e <- e[!is.na(e)]
+      # Bootstrap interval (20th to 80th percentiles) of mu_star
+      if (length(e) > 1) {
+        ci <- stats::quantile(replicate(n_boot, mean(abs(sample(e, replace = TRUE)))),
+                              c(0.2, 0.8), names = FALSE)
+      } else {
+        ci <- c(NA, NA)
+      }
       data.frame(param = p, stat = s, n_ee = length(e),
                  mu = if (length(e) > 0) mean(e) else NA,
                  mu_star = if (length(e) > 0) mean(abs(e)) else NA,
+                 mu_star_lo = ci[1], mu_star_hi = ci[2],
                  sigma = if (length(e) > 1) stats::sd(e) else NA)
     }))
   }))

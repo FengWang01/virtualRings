@@ -254,9 +254,6 @@ build_parameter <- function(param, method = c("cmaes", "mc", "oat", "morris"), n
   ## Morris global one-at-a-time sensitivity test
   if (method == "morris") {
     
-    if (!requireNamespace("sensitivity", quietly = TRUE)) {
-      stop("Package 'sensitivity' is required for method = 'morris'.")
-    }
     if (!is.numeric(n_traj) || length(n_traj) != 1 || n_traj < 2 || n_traj != round(n_traj)) {
       stop("n_traj must be an integer >= 2.")
     }

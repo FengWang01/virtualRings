@@ -6,9 +6,11 @@
 \usage{
 build_parameter(
   param,
-  method = c("cmaes", "mc", "stest"),
+  method = c("cmaes", "mc", "oat", "morris"),
   n_sets = 1000,
-  s_points = 10
+  s_points = 10,
+  n_traj = 10,
+  n_levels = 6
 )
 }
 \arguments{
@@ -16,31 +18,46 @@ build_parameter(
 CSV file.}
 
 \item{method}{Character. Method to build parameter sets for calibration or sensitivity
-testing. Must be one of \code{"cmaes"}, \code{"mc"}, or \code{"stest"}
-(default: \code{"cmaes"}).
+testing. Must be one of \code{"cmaes"}, \code{"mc"}, \code{"oat"}, or
+\code{"morris"} (default: \code{"cmaes"}).
 \itemize{
 \item{\code{"mc"}: Monte Carlo random sampling of parameter sets within
 user-defined bounds, for \code{method = "mc"} in
 \code{\link{vsm_calibration}} or \code{\link{rings3_calibration}}.}
 \item{\code{"cmaes"}: Generates a structured parameter input for use with
 \code{\link{vsm_calibration}} or \code{\link{rings3_calibration}}.}
-\item{\code{"stest"}: Construct parameter sets for sensitivity testing with
+\item{\code{"oat"}: Construct parameter sets for a local one-at-a-time
+sensitivity test, in which each non-fixed parameter is varied across its
+bounds while all other parameters are held at their default values, with
 \code{\link{vsm_sens_test}} or \code{\link{rings3_sens_test}}.}
+\item{\code{"morris"}: Construct one-at-a-time trajectories for the Morris
+global screening method (Morris, 1991), in which elementary effects of each
+non-fixed parameter are evaluated at multiple randomly selected points
+across the parameter space, with \code{\link{vsm_sens_test}} or
+\code{\link{rings3_sens_test}}.}
 }}
 
 \item{n_sets}{Integer (>= 1). Number of parameter sets for Monte Carlo calibration (default: \code{1000}).
 Use \code{n_sets = 1} to return default parameter settings.}
 
 \item{s_points}{Integer (>= 2). Number of uniformly spaced sampling points used for
-sensitivity testing when \code{method = "stest"} (default: \code{10}).
+sensitivity testing when \code{method = "oat"} (default: \code{10}).
 Values greater than \code{25} are not recommended.}
+
+\item{n_traj}{Integer (>= 2). Number of Morris trajectories when
+\code{method = "morris"} (default: \code{10}). Each trajectory requires
+(number of non-fixed parameters + 1) model runs.}
+
+\item{n_levels}{Even integer (>= 2). Number of levels of the Morris grid
+when \code{method = "morris"} (default: \code{6}).}
 }
 \value{
 A structured list of parameter sets:
 \describe{
 \item{\code{cmaes}}{Object of class \code{"cmaes_par_input"} for CMA-ES calibration.}
 \item{\code{mc}}{Object of class \code{"mc_par_input"} for Monte Carlo calibration.}
-\item{\code{stest}}{Object of class \code{"sensitivity_par_input"} for sensitivity analysis.}
+\item{\code{oat}}{Object of class \code{"oat_par_input"} for the local one-at-a-time sensitivity test.}
+\item{\code{morris}}{Object of class \code{"morris_par_input"} for Morris screening.}
 }
 }
 \description{
@@ -58,7 +75,10 @@ param_input_mc <- build_parameter(vsm_param, method = "mc", n_sets = 200)
 # For CMA-ES (covariance matrix adaptation evolution strategy) calibration
 param_input_cmaes <- build_parameter(vsm_param, method = "cmaes")
 
-# For sensitivity test with a uniform sampling space
-param_input_stest <- build_parameter(vsm_param, method = "stest", s_points = 10)
+# For a local one-at-a-time sensitivity test
+param_input_oat <- build_parameter(vsm_param, method = "oat", s_points = 10)
+
+# For Morris global screening (requires the 'sensitivity' package)
+param_input_morris <- build_parameter(vsm_param, method = "morris", n_traj = 10)
 
 }

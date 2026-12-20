@@ -2,25 +2,33 @@
 % Please edit documentation in R/plot_functions.R
 \name{plot_sens_test}
 \alias{plot_sens_test}
-\title{Plot sensitivity test results}
+\title{Plot Sensitivity Test Results}
 \usage{
 plot_sens_test(x, stat = "r")
 }
 \arguments{
 \item{x}{An object returned by either \code{\link[=vsm_sens_test]{vsm_sens_test()}} or \code{\link[=rings3_sens_test]{rings3_sens_test()}}.}
 
-\item{stat}{Character. Statistic metrics used to assess the performance of simulated tree rings.
-Must be one of \code{"r"}, \code{"rmse"}, \code{"kge"} (default \code{"r"}).}
+\item{stat}{Character. Metric to plot (default: \code{"r"}). Must be one of
+\code{"r"}, \code{"rmse"}, or \code{"kge"}, which evaluate simulated against
+observed chronologies. For Morris screening of RINGS3 with
+\code{check_median = TRUE}, \code{"median_<index>"} (e.g.,
+\code{"median_mxd"}; the median of the simulated tree-ring index) is also
+available.}
 }
 \value{
 No return value, called for side effects (plots of the sensitivity test).
 }
 \description{
-Plot sensitivity test results
+For the local one-at-a-time (OAT) test, plots the performance metric
+against the value of each tested parameter. For Morris screening, produces
+two plots: the parameters ranked by \code{mu_star} with its bootstrap
+interval (20th to 80th percentiles), and the \code{mu_star} versus \code{sigma} diagram.
 }
 \examples{
 \dontrun{
-plot_sens_test(rings3_sens)
+plot_sens_test(vsm_oat)
+plot_sens_test(vsm_morris, stat = "r")
 }
 
 }

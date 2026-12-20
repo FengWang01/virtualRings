@@ -9,30 +9,28 @@ plot_vsm_growth(x, year = NULL, by_year = FALSE)
 \arguments{
 \item{x}{A \code{"vsm_out"} object returned by \code{\link{vsmR}}, or a
 \code{"vsm_calibration_result"} object returned by
-\code{\link{vsm_calibration}}. For a calibration result, lines show the
-median across the best simulations and shading shows the 20th to 80th
-percentiles.}
+\code{\link{vsm_calibration}}.}
 
 \item{year}{Integer vector or \code{NULL}. Years to plot. If \code{NULL}
 (default), all simulated years are used.}
 
-\item{by_year}{Logical. If \code{FALSE} (default), growth rates are averaged
-over the selected years. If \code{TRUE}, each selected year is plotted in
-a separate panel (12 panels per page).}
-}
-\value{
-No return value, called for side effects (plots of the growth rates).
+\item{by_year}{Logical. If \code{FALSE} (default), the selected years are
+pooled: lines show the median and shading shows the 20th to 80th
+percentiles across years (and across the best simulations for a
+calibration result). If \code{TRUE}, each selected year is plotted in a
+separate panel, with shading across the best simulations for a calibration result.}
 }
 \description{
 Plots the daily growth rates simulated by VSM: the temperature-related
 (\code{GrT}), moisture-related (\code{GrW}), and day-length-related
 (\code{GrE}) growth rates, and the overall growth rate
-\code{Gr = GrE * min(GrT, GrW)}.
+\code{Gr = GrE * min(GrT, GrW * stm)}, where \code{stm} is the soil depth
+modifier.
 }
 \examples{
 \dontrun{
 plot_vsm_growth(vsm_single_out)
-plot_vsm_growth(vsm_calibration_mc, year = c(1959, 1967), by_year = TRUE)
+plot_vsm_growth(vsm_calibration_mc, year = c(1959, 1967), by_year = FALSE)
 }
 
 }
