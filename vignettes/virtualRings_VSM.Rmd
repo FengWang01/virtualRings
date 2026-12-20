@@ -1,7 +1,7 @@
 ---
 title: "The virtualRings R package: VSM examples"
 author: "Feng Wang, Jeff Atkins, Kevin Anchukaitis, Matthew Dannenberg"
-date: "2026-12-19"
+date: "2026-12-20"
 abstract: "This vignette provides an overview of the virtualRings R package functions and workflow. We provide working examples to demonstrate the basic functionality of the package using example data."
 bibliography: ../inst/REFERENCES.bib
 output: 
@@ -47,7 +47,17 @@ data(wmclim)
 data(wmcrn)
 ```
 
-Then, prepare parameter inputs. Users need to load the VSM parameters in the `VSM_parameter_sheet.csv` file. In this file, users can modify the default parameter values and their bounds.
+Then, prepare parameter inputs. Users need to load the VSM parameters from the `VSM_parameter_sheet.csv` file, in which the default values and their bounds can be modified. The default parameters can also be loaded with `data(vsm_param)`.
+
+
+``` r
+## Build parameter inputs
+file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
+vsm_param <- read.csv(file_path)
+
+## Parameters can also be accessed using:
+# data(vsm_param)
+```
 
 ### Single run
 
@@ -55,10 +65,6 @@ The output of the `vsmR()` function is a list object containing two types of sim
 
 
 ``` r
-
-## Build parameter inputs
-file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
-vsm_param <- read.csv(file_path)
 
 ## For the single run, use n_sets = 1 and default parameters will be used.
 param_input_single <- build_parameter(vsm_param, method = "mc", n_sets = 1)
@@ -318,12 +324,12 @@ vsm_morris <- vsm_sens_test(clim = wm_clim_input,
 ## Summary statistics of the elementary effects
 head(vsm_morris$summary[vsm_morris$summary$stat == "r", ])
 #>   param stat n_ee          mu   mu_star mu_star_lo mu_star_hi     sigma
-#> 1   Tf1    r    7 -0.01145659 0.3796376  0.2885523  0.4726628 0.5039500
-#> 2   Tf2    r    6 -0.45433636 0.4543364  0.3457513  0.5481752 0.3201841
-#> 3   Tf3    r    8  0.00000000 0.0000000  0.0000000  0.0000000 0.0000000
-#> 4   Tf4    r    7  0.00000000 0.0000000  0.0000000  0.0000000 0.0000000
-#> 5   Wf1    r    7 -0.07650970 0.3108755  0.2507119  0.3763419 0.3876405
-#> 6   Wf2    r    5  0.08706029 0.1778955  0.1225347  0.2257555 0.2307521
+#> 1   Tf1    r    4 -0.04543213 0.2831300 0.24512195  0.3211381 0.3365675
+#> 2   Tf2    r    5 -0.20001617 0.2467723 0.06929641  0.4182108 0.4404299
+#> 3   Tf3    r    6  0.00000000 0.0000000 0.00000000  0.0000000 0.0000000
+#> 4   Tf4    r    7  0.00000000 0.0000000 0.00000000  0.0000000 0.0000000
+#> 5   Wf1    r    3 -0.20535032 0.2666528 0.20059801  0.3327075 0.2652800
+#> 6   Wf2    r    3  0.10524724 0.1052472 0.00000000  0.2104945 0.1822936
 
 ## Visualize the output: parameters ranked by mu_star (error bars show the
 ## 20th to 80th percentiles of bootstrap resamples) and mu_star versus sigma

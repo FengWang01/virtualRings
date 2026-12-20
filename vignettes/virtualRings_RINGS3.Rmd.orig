@@ -69,17 +69,22 @@ data(tornclim)
 data(torncrn)
 ```
 
-Then, prepare parameter inputs. Users need to load the RINGS3 parameters in the `RINGS3_parameter_sheet.csv` file. In this file, users can modify the default parameter values and their bounds. 
+Then, prepare parameter inputs. Users need to load the RINGS3 parameters from the `RINGS3_parameter_sheet.csv` file, in which the default values and their bounds can be modified. The default parameters can also be loaded with `data(rings3_param)`.
+
+```{r rings3-param-input}
+## Build parameter inputs
+file_path <- system.file("extdata", "RINGS3_parameter_sheet.csv", package = "virtualRings")
+rings3_param <- read.csv(file_path)
+
+## Parameters can also be accessed using:
+# data(rings3_param)
+```
 
 ### Single run
 
 The output of the `rings3R()` function is a list object containing several tree-ring metrics, including total tree-ring width (`trw`), mean tree-ring density (`meanden`), maximum density (`mxd`), minimum density (`mnd`), wood mass (`wmass`, i.e., the mass of cell wall), and number of xylem cells in each ring (`nXylem`). `trw` is in the unit of millimeter. Density parameters are in the unit of gram per cubic centimeter. Wood mass is for simulated radial files and has a unit of gram.
 
 ```{r rings3-original-single, fig.height = 7}
-## Build parameter inputs
-file_path <- system.file("extdata", "RINGS3_parameter_sheet.csv", package = "virtualRings")
-rings3_param <- read.csv(file_path)
-
 ## For the single run, use n_sets = 1 and default parameters will be used.
 param_input_single <- build_parameter(rings3_param, method = "mc", n_sets = 1)
 

@@ -3,7 +3,7 @@ Tf1,0,10,3,decimal,Minimum temperature (C) for growth
 Tf2,10,20,16,decimal,"Growth rate is max in the range T2-T3 (lower optimal temperature, C)  "
 Tf3,20,28,22,decimal,"Growth rate is max in the range T2-T3 (upper optimal temperature, C)"
 Tf4,28,40,30,decimal,Maximum temperature (C) for growth
-Wf1,0,0.015,0.01,decimal,Minimum soil moisture for growth (v/v)
+Wf1,0,0.05,0.01,decimal,Minimum soil moisture for growth (v/v)
 Wf2,0.015,0.4,0.015,decimal,"The growth rate is max in range W2-W3 (lower optimal soil moisture, v/v)"
 Wf3,0.7,0.85,0.8,decimal,"The growth rate is max in range W2-W3 (upper optimal soil moisture, v/v)"
 Wf4,0.85,1,0.9,decimal,Growth is stopped at this soil moisture (v/v)
@@ -18,15 +18,15 @@ k1,0.01,1,0.9,decimal,k1 (1-k1) is the interception precipitation by the tree cr
 k2,0.01,1,0.25,decimal,1st coefficient for calculation the transpiration
 k3,0.01,1,0.18,decimal,2nd coefficient for calculation the transpiration
 Tm,0,100,20,decimal,Sum of temperature to start soil melting (C)
-a1,1,20,10,decimal,1st coefficient of soil melting
-a2,1,20,0.006,decimal,2nd coefficient of soil melting
-Tg,0,50,30,decimal,Sum of temperature to start growth (C)
+a1,1,30,10,decimal,1st coefficient of soil melting
+a2,0.001,0.02,0.006,decimal,2nd coefficient of soil melting
+Tg,0,100,30,decimal,Sum of temperature to start growth (C)
 SNr,0,10,3,decimal,Rate of snow melting (mm/C/day)
 SNmt,0,10,0,decimal,Minimum temperature for snow melting
-K1,0,0,0,NA,Soil melting switch: yes = 1; no = 0
+K1,0,0,0,integer,Soil melting switch: yes = 1; no = 0
 K2,NA,NA,NA,NA,Not used in the current model
 K3,NA,NA,NA,NA,Not used in the current model
-K4,1,1,1,integer,Soil melting switch: yes = 1; no = 0
+K4,1,1,1,integer,Snow melting switch: yes = 1; no = 0
 K5,NA,NA,NA,NA,Not used in the current model
 K6,NA,NA,NA,NA,Not used in the current model
 K7,NA,NA,NA,NA,Not used in the current model

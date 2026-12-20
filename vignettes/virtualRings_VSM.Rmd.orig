@@ -60,17 +60,22 @@ data(wmclim)
 data(wmcrn)
 ```
 
-Then, prepare parameter inputs. Users need to load the VSM parameters in the `VSM_parameter_sheet.csv` file. In this file, users can modify the default parameter values and their bounds.
+Then, prepare parameter inputs. Users need to load the VSM parameters from the `VSM_parameter_sheet.csv` file, in which the default values and their bounds can be modified. The default parameters can also be loaded with `data(vsm_param)`.
+
+```{r VSM-param-input}
+## Build parameter inputs
+file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
+vsm_param <- read.csv(file_path)
+
+## Parameters can also be accessed using:
+# data(vsm_param)
+```
 
 ### Single run
 
 The output of the `vsmR()` function is a list object containing two types of simulated ring width. `trw` is an index normalized using the number of simulated xylem cells in each year divided by the average number of xylem cells across the full simulation periods. `trws` is an index based on simulated cell dimensions. However, the cell dimensions are not calibrated, thus, additional uncertainties may be introduced. Simulated daily growth rates due to temperature, moisture, and sunlight change are also provided in the `vsmR` output.
 
 ```{r VSM-single}
-
-## Build parameter inputs
-file_path <- system.file("extdata", "VSM_parameter_sheet.csv", package = "virtualRings")
-vsm_param <- read.csv(file_path)
 
 ## For the single run, use n_sets = 1 and default parameters will be used.
 param_input_single <- build_parameter(vsm_param, method = "mc", n_sets = 1)
