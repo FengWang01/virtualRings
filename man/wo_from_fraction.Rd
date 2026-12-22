@@ -14,9 +14,9 @@ wo_from_fraction(parameter_list)
 The list with \code{Wo} as initial soil moisture (v/v).
 }
 \description{
-When \code{Wo} is calibrated or tested, it is sampled as a fraction (0-1) of
-the range between the wilting point (\code{Wmin}) and field capacity
-(\code{Wmax}), so that the initial soil moisture always lies within this range.
+When \code{Wo} is calibrated or tested, it is sampled between the wilting
+point (\code{Wmin}) and field capacity (\code{Wmax}) of the same parameter
+set. Internally, it is sampled as a fraction (0-1) of this range.
 This function converts that fraction to the initial soil moisture (v/v).
 }
 \keyword{internal}

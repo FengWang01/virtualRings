@@ -58,14 +58,12 @@
 #' (2020).
 #'
 #' For VSM, the initial soil moisture \code{Wo} is treated differently from
-#' other parameters. When \code{Wo} is not fixed, its \code{lower_bnd} and
-#' \code{upper_bnd} are fractions (0-1) of the range between \code{Wmin} and
-#' \code{Wmax}: a fraction \eqn{f} is sampled and converted to
-#' \eqn{Wo = Wmin + f (Wmax - Wmin)}, so that the initial soil moisture always
-#' lies between the wilting point and field capacity of the same parameter set.
-#' With the default bounds (0 and 1), \code{Wo} is thus sampled uniformly
-#' between \code{Wmin} and \code{Wmax}. Its \code{default_value} is the initial
-#' soil moisture (v/v) itself, used when \code{Wo} is fixed, for the default
+#' other parameters. Its \code{lower_bnd} and \code{upper_bnd} only indicate
+#' whether \code{Wo} is fixed (equal bounds) or not (different bounds); their
+#' values are otherwise not used. When \code{Wo} is not fixed, it is sampled
+#' between \code{Wmin} and \code{Wmax} of the same parameter set, i.e. between
+#' the wilting point and field capacity. Its \code{default_value} is the initial
+#' soil moisture (v/v), used when \code{Wo} is fixed, for the default
 #' parameter set (\code{n_sets = 1}), and as the starting point of CMA-ES.
 #'
 #' The default values in \code{RINGS3_parameter_sheet.csv} are the Tornetrask
@@ -150,15 +148,15 @@ build_parameter <- function(param, method = c("cmaes", "mc", "oat", "morris"), n
     is.na(param_df$lower_bnd) |
     is.na(param_df$upper_bnd)
 
-  ## VSM initial soil moisture (Wo): when not fixed, its bounds are fractions
-  ## (0-1) of the range between Wmin and Wmax, so that sampled Wo always lies
-  ## within this range. A fixed Wo uses default_value (v/v) directly.
+  ## VSM initial soil moisture (Wo): when not fixed, it is sampled between Wmin
+  ## and Wmax of the same parameter set. Internally, a fraction f (0-1) of the
+  ## range Wmin-Wmax is sampled (Wo = Wmin + f (Wmax - Wmin)), so the bounds in
+  ## the sheet only flag whether Wo is fixed. A fixed Wo uses default_value (v/v).
   wo_row <- which(param_df$parameter == "Wo")
   wo_sampled <- is_vsm && !param_df$is_fixed[wo_row]
-  if (wo_sampled &&
-      (param_df$lower_bnd[wo_row] < 0 || param_df$upper_bnd[wo_row] > 1)) {
-    stop("The bounds of 'Wo' must be within 0-1: when not fixed, 'Wo' is sampled ",
-         "as a fraction of the range between 'Wmin' and 'Wmax'.")
+  if (wo_sampled) {
+    param_df$lower_bnd[wo_row] <- 0
+    param_df$upper_bnd[wo_row] <- 1
   }
 
   ## =========================
@@ -181,8 +179,7 @@ build_parameter <- function(param, method = c("cmaes", "mc", "oat", "morris"), n
         wmin0 <- param_df$initial[param_df$parameter == "Wmin"]
         wmax0 <- param_df$initial[param_df$parameter == "Wmax"]
         f0 <- (param_df$default_value[wo_row] - wmin0) / (wmax0 - wmin0)
-        param_df$initial[wo_row] <- min(max(f0, param_df$lower_bnd[wo_row]),
-                                        param_df$upper_bnd[wo_row])
+        param_df$initial[wo_row] <- min(max(f0, 0), 1)
       } else {
         param_df$initial[wo_row] <- param_df$default_value[wo_row]
       }
