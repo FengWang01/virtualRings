@@ -56,7 +56,18 @@
 #' The default values in \code{VSM_parameter_sheet.csv} are the White Mountains
 #' bristlecone pine (\emph{Pinus longaeva}) parameters of Anchukaitis et al.
 #' (2020).
-#' 
+#'
+#' For VSM, the initial soil moisture \code{Wo} is treated differently from
+#' other parameters. When \code{Wo} is not fixed, its \code{lower_bnd} and
+#' \code{upper_bnd} are fractions (0-1) of the range between \code{Wmin} and
+#' \code{Wmax}: a fraction \eqn{f} is sampled and converted to
+#' \eqn{Wo = Wmin + f (Wmax - Wmin)}, so that the initial soil moisture always
+#' lies between the wilting point and field capacity of the same parameter set.
+#' With the default bounds (0 and 1), \code{Wo} is thus sampled uniformly
+#' between \code{Wmin} and \code{Wmax}. Its \code{default_value} is the initial
+#' soil moisture (v/v) itself, used when \code{Wo} is fixed, for the default
+#' parameter set (\code{n_sets = 1}), and as the starting point of CMA-ES.
+#'
 #' The default values in \code{RINGS3_parameter_sheet.csv} are the Tornetrask
 #' Scots pine (\emph{Pinus sylvestris}) parameters of Friend et al. (2022).
 #'
@@ -138,12 +149,23 @@ build_parameter <- function(param, method = c("cmaes", "mc", "oat", "morris"), n
     (param_df$lower_bnd == param_df$upper_bnd) |
     is.na(param_df$lower_bnd) |
     is.na(param_df$upper_bnd)
-  
+
+  ## VSM initial soil moisture (Wo): when not fixed, its bounds are fractions
+  ## (0-1) of the range between Wmin and Wmax, so that sampled Wo always lies
+  ## within this range. A fixed Wo uses default_value (v/v) directly.
+  wo_row <- which(param_df$parameter == "Wo")
+  wo_sampled <- is_vsm && !param_df$is_fixed[wo_row]
+  if (wo_sampled &&
+      (param_df$lower_bnd[wo_row] < 0 || param_df$upper_bnd[wo_row] > 1)) {
+    stop("The bounds of 'Wo' must be within 0-1: when not fixed, 'Wo' is sampled ",
+         "as a fraction of the range between 'Wmin' and 'Wmax'.")
+  }
+
   ## =========================
   ## CMA-ES METHOD
   ## =========================
   if (method == "cmaes") {
-    
+
     param_df$initial <- ifelse(
       is.na(param_df$lower_bnd) & is.na(param_df$upper_bnd),
       param_df$default_value,
@@ -152,7 +174,20 @@ build_parameter <- function(param, method = c("cmaes", "mc", "oat", "morris"), n
              (param_df$lower_bnd + param_df$upper_bnd) / 2,
              param_df$default_value)
     )
-    
+
+    if (is_vsm) {
+      if (wo_sampled) {
+        # Start from the default Wo, expressed as a fraction of the initial Wmin-Wmax range
+        wmin0 <- param_df$initial[param_df$parameter == "Wmin"]
+        wmax0 <- param_df$initial[param_df$parameter == "Wmax"]
+        f0 <- (param_df$default_value[wo_row] - wmin0) / (wmax0 - wmin0)
+        param_df$initial[wo_row] <- min(max(f0, param_df$lower_bnd[wo_row]),
+                                        param_df$upper_bnd[wo_row])
+      } else {
+        param_df$initial[wo_row] <- param_df$default_value[wo_row]
+      }
+    }
+
     cali_idx <- !param_df$is_fixed
     fixed_idx <- param_df$is_fixed
     
@@ -217,8 +252,9 @@ build_parameter <- function(param, method = c("cmaes", "mc", "oat", "morris"), n
         )
         
         param_k <- setNames(as.list(random_para), param_df$parameter)
-        
+
         if (is_vsm) {
+          if (wo_sampled) param_k <- wo_from_fraction(param_k)
           param_list[[k]] <- reorder_para_vsm(param_k)
         } else {
           param_list[[k]] <- param_k
@@ -260,6 +296,7 @@ build_parameter <- function(param, method = c("cmaes", "mc", "oat", "morris"), n
       for (k in 1:s_points) {
         param_k <- insert_cali_par(stest_par_is[k], stest_par_i, para_full)
         if (is_vsm) {
+          if (stest_par_i == "Wo") param_k <- wo_from_fraction(param_k)
           param_list_i[[k]] <- reorder_para_vsm(param_k)
         } else {
           param_list_i[[k]] <- param_k
@@ -298,7 +335,9 @@ build_parameter <- function(param, method = c("cmaes", "mc", "oat", "morris"), n
     para_full <- setNames(as.list(param_df$default_value), param_df$parameter)
     param_sets <- lapply(seq_len(nrow(design)), function(i) {
       param_i <- insert_cali_par(design[i, ], free_df$parameter, para_full)
-      if (is_vsm) reorder_para_vsm(param_i) else param_i
+      if (!is_vsm) return(param_i)
+      if (wo_sampled) param_i <- wo_from_fraction(param_i)
+      reorder_para_vsm(param_i)
     })
     
     # Group parameter sets by trajectory, as in the OAT structure
@@ -309,6 +348,8 @@ build_parameter <- function(param, method = c("cmaes", "mc", "oat", "morris"), n
     # Bounds are needed to scale elementary effects
     attr(param_list, "lower_bnd") <- setNames(free_df$lower_bnd, free_df$parameter)
     attr(param_list, "upper_bnd") <- setNames(free_df$upper_bnd, free_df$parameter)
+    # Sampled fractions of Wo, used instead of Wo (v/v) to compute elementary effects
+    if (wo_sampled) attr(param_list, "wo_frac") <- as.numeric(design[, "Wo"])
     class(param_list) <- "morris_par_input"
     
     return(param_list)

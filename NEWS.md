@@ -26,6 +26,11 @@
 
 ## Bug fixes and minor changes
 
+* VSM initial soil moisture `Wo` is now kept between `Wmin` and `Wmax`.
+  When not fixed, `Wo` is sampled as a fraction (0-1) of the range
+  `Wmin`-`Wmax` in all `build_parameter()` methods and in CMA-ES calibration,
+  so its bounds in the parameter sheet are fractions; `default_value` is still
+  the initial soil moisture (v/v). `vsmR()` limits `Wo` to `Wmin`-`Wmax`.
 * `run_vsm_batch(return_all = TRUE)` now returns every element of `vsmR()`
   output with the same names (previously `nCambium` was returned as `NA`, and
   `snowdepth` and `snowmelt` were dropped).

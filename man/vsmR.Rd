@@ -22,7 +22,10 @@ Data for day 366 must be provided for leap years. The 366th row should be
 \item{eyear}{Integer. End year of simulation.}
 
 \item{parameters}{A list containing a single set of model parameters returned
-from \code{\link{build_parameter}} using \code{method = "mc"}.}
+from \code{\link{build_parameter}} using \code{method = "mc"}.
+The initial soil moisture \code{Wo} (v/v) is limited to the range between
+\code{Wmin} and \code{Wmax}; the value used is returned in
+\code{parameters}.}
 }
 \value{
 A 'vsm_out' object containing the VSM simulation output:

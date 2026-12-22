@@ -16,6 +16,9 @@
 #' @param eyear Integer. End year of simulation.
 #' @param parameters A list containing a single set of model parameters returned
 #'  from \code{\link{build_parameter}} using \code{method = "mc"}.
+#'  The initial soil moisture \code{Wo} (v/v) is limited to the range between
+#'  \code{Wmin} and \code{Wmax}; the value used is returned in
+#'  \code{parameters}.
 #'
 #' @return A 'vsm_out' object containing the VSM simulation output:
 #' \itemize{
@@ -119,6 +122,12 @@ vsmR <- function(Temp, Prec, phi, syear, eyear, parameters) {
   ## INITIALIZATION AND ERROR CATCHING
   # Unlist parameters to working environment
   list2env(parameters, envir = environment())
+
+  # Initial soil moisture must lie between the wilting point and field capacity
+  if (Wo < Wmin || Wo > Wmax) {
+    Wo <- min(max(Wo, Wmin), Wmax)
+    parameters$Wo <- Wo
+  }
   
   # Declare variables to satisfy R CMD check
   # These are extracted from the parameters list via list2env() above

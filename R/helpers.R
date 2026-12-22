@@ -27,6 +27,25 @@ reorder_para_vsm <- function(parameter_list){
   return(parameter_list)
 }
 
+#' Convert a Sampled Fraction to Initial Soil Moisture for VSM (Internal)
+#'
+#' When \code{Wo} is calibrated or tested, it is sampled as a fraction (0-1) of
+#' the range between the wilting point (\code{Wmin}) and field capacity
+#' (\code{Wmax}), so that the initial soil moisture always lies within this range.
+#' This function converts that fraction to the initial soil moisture (v/v).
+#'
+#' @param parameter_list A list of parameters to be used for the VSM, in which
+#'  \code{Wo} is a fraction (0-1).
+#'
+#' @return The list with \code{Wo} as initial soil moisture (v/v).
+#' @keywords internal
+
+wo_from_fraction <- function(parameter_list){
+  parameter_list[["Wo"]] <- parameter_list[["Wmin"]] +
+    parameter_list[["Wo"]] * (parameter_list[["Wmax"]] - parameter_list[["Wmin"]])
+  return(parameter_list)
+}
+
 #' Linear Scaling of Parameters for CMA-ES Calibration
 #' 
 #' @param x Numeric vector. A vector of parameters to be scaled.
@@ -180,14 +199,23 @@ morris_ee <- function(parameters, stat_df) {
   upper_bnd <- attr(parameters, "upper_bnd")
   free <- names(lower_bnd)
   stats <- setdiff(names(stat_df), "traj")
-  
+  # For VSM, a sampled Wo is a fraction of the range Wmin-Wmax; use that fraction
+  # rather than the converted initial soil moisture, which also changes with Wmin and Wmax
+  wo_frac <- attr(parameters, "wo_frac")
+  n_prev <- c(0, cumsum(lengths(parameters)))
+  par_value <- function(t, i) {
+    x <- unlist(parameters[[t]][[i]][free])
+    if (!is.null(wo_frac)) x["Wo"] <- wo_frac[n_prev[t] + i]
+    x
+  }
+
   do.call(rbind, lapply(seq_along(parameters), function(t) {
     sets <- parameters[[t]]
     y <- stat_df[stat_df$traj == t, stats, drop = FALSE]
     do.call(rbind, lapply(seq_len(length(sets) - 1), function(i) {
       # Change of each parameter as a fraction of its range
-      d <- linearscaling(unlist(sets[[i + 1]][free]), lower_bnd, upper_bnd, scale_factor = 1) -
-        linearscaling(unlist(sets[[i]][free]), lower_bnd, upper_bnd, scale_factor = 1)
+      d <- linearscaling(par_value(t, i + 1), lower_bnd, upper_bnd, scale_factor = 1) -
+        linearscaling(par_value(t, i), lower_bnd, upper_bnd, scale_factor = 1)
       j <- which(d != 0)
       if (length(j) != 1) return(NULL)
       ee <- (unlist(y[i + 1, , drop = FALSE]) - unlist(y[i, , drop = FALSE])) / d[j]

@@ -51,7 +51,12 @@ vsm_obj_function <- function(cali_par, parameters, scale_factor,
     params <- insert_cali_par(cali_par_inv, 
                               parameters$cali_names,
                               parameters$full_par_list)
-    
+
+    # A calibrated Wo is a fraction of the range Wmin-Wmax (see build_parameter)
+    if ("Wo" %in% parameters$cali_names) {
+      params <- wo_from_fraction(params)
+    }
+
     params_reordered <- reorder_para_vsm(params)
     parameters_inv[[i]] <- params_reordered
   }

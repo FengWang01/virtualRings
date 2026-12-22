@@ -77,6 +77,17 @@ The default values in \code{VSM_parameter_sheet.csv} are the White Mountains
 bristlecone pine (\emph{Pinus longaeva}) parameters of Anchukaitis et al.
 (2020).
 
+For VSM, the initial soil moisture \code{Wo} is treated differently from
+other parameters. When \code{Wo} is not fixed, its \code{lower_bnd} and
+\code{upper_bnd} are fractions (0-1) of the range between \code{Wmin} and
+\code{Wmax}: a fraction \eqn{f} is sampled and converted to
+\eqn{Wo = Wmin + f (Wmax - Wmin)}, so that the initial soil moisture always
+lies between the wilting point and field capacity of the same parameter set.
+With the default bounds (0 and 1), \code{Wo} is thus sampled uniformly
+between \code{Wmin} and \code{Wmax}. Its \code{default_value} is the initial
+soil moisture (v/v) itself, used when \code{Wo} is fixed, for the default
+parameter set (\code{n_sets = 1}), and as the starting point of CMA-ES.
+
 The default values in \code{RINGS3_parameter_sheet.csv} are the Tornetrask
 Scots pine (\emph{Pinus sylvestris}) parameters of Friend et al. (2022).
 }
